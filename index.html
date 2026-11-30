@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>공지사항</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.01e";</script>
+<script>var APP_VERSION = "2026.12.01f";</script>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -49,7 +49,7 @@
   /* ---------- 넓은 화면(태블릿 · PC · 펼친 폴더블): 앱 전체를 왼쪽 · 가운데 · 오른쪽으로 옮김 (예약 앱과 같음) ----------
      · --shift: 가운데에서 옆으로 옮긴 거리 (JS applyPos) → 본문 · 창 · 알림 · 쓰기 버튼이 같이 움직임
      · 옆 빈 곳의 손잡이를 누르거나, 빈 곳을 옆으로 쓸면 그쪽으로 한 칸 */
-  main, .sheet, .toast, .upd, .addbtn { translate: var(--shift, 0px) 0; }
+  main, .sheet, .toast, .upd { translate: var(--shift, 0px) 0; }
   main { transition: translate .42s cubic-bezier(.2, .8, .2, 1); }
   html.wide, html.wide body { touch-action: pan-y; }
   .mvh { display: none; }
@@ -68,13 +68,16 @@
   @media (hover: hover) { html.wide .mvh:hover { color: var(--hot); } html.wide .mvh:hover .grip { background: #f5a3b6; height: 68px; } }
   html.wide .mvh.tap .grip { background: var(--hot); }
   html.wide[data-pos="-1"] .mvh.l, html.wide[data-pos="1"] .mvh.r { opacity: 0; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .mvh svg { animation: none; } main, html.wide .mvh, .addbtn { transition: none; } }
-  /* ---------- PC (마우스): 가운데 고정 + 조금 넓게 · [넓게 보기] 를 누르면 더 넓게 + 공지 카드 2줄 ---------- */
+  @media (prefers-reduced-motion: reduce) { .mvh svg { animation: none; } main, html.wide .mvh { transition: none; } }
+  /* ---------- 넓게 보기 ([↔] 버튼) ----------
+     · PC(마우스): 가운데 고정 · 처음부터 넓게 (좁게 보기를 고르면 그 뒤로 좁게 · 기억함)
+     · 모바일 · 태블릿: 화면이 앱보다 넓을 때 [↔] 버튼이 생김 · 처음엔 좁게 (옆으로 옮기기) → 누르면 화면 가득 펴짐
+     · 넓게 볼 땐 메모지가 화면 폭에 맞춰 4 ~ 5장씩 · 공지 창은 읽기 좋은 폭 그대로 */
   html.pc { --maxw: 580px; }
-  html.pc.wideview { --maxw: 940px; }
-  html.pc .sheet { max-width: 580px; }                                   /* 창은 넓게 봐도 읽기 좋은 폭 그대로 */
-  html.pc main { transition: max-width .35s cubic-bezier(.2, .8, .2, 1); }
-  html.pc.wideview .memos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  html.wideview { --maxw: 940px; }
+  html.pc .sheet, html.wideview .sheet { max-width: 580px; }
+  main { transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s cubic-bezier(.2, .8, .2, 1); }
+  html.wideview .memos { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .ibtn.on { background: var(--soft); color: var(--hot); }
   /* ---------- 웹으로 열었을 때: 맨 위 앱 설치 띠 (X 로 닫아도 다음에 열면 다시 보임) ---------- */
   .inst { position: sticky; top: 0; z-index: 40; background: linear-gradient(90deg, #ffe4eb, #fff0f4); box-shadow: inset 0 -1px 0 #f6d3dd; }
@@ -126,7 +129,6 @@
   .ibtn svg { width: 16px; height: 16px; }
   .ibtn.spin svg { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .adm { height: 22px; padding: 0 8px 1px; border-radius: 999px; background: var(--soft); color: var(--hot); display: inline-flex; align-items: center; font: 700 11px var(--font-body); }
   .status { display: inline-flex; align-items: center; gap: 4px; font: 600 11.5px/1 var(--font-body); color: var(--sub); }
   .status.err { color: #c62828; }
   .status .ok { flex: none; color: #b5b5bf; position: relative; top: -.5px; }
@@ -196,9 +198,6 @@
   .nt-meta { display: flex; align-items: center; gap: 6px; margin-top: 8px; font: 600 12px var(--font-body); color: #9a8f96; }
   .nt-meta .sep { width: 3px; height: 3px; border-radius: 50%; background: #d2c4cb; }
   .nt-meta .ed { color: #b5a9b0; font-weight: 500; }
-  .dwait { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 9px; border-radius: 999px; background: #fff; color: var(--hot); font: 700 11.5px var(--font-body); }
-  .dwait i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: dotHop 1s ease-in-out infinite; }
-  .nt.pend { opacity: .75; }
   /* ---------- 공지 메모지: 3칸씩 · 위 가운데 빨간 압정에 매달림 (TIMELINE 메모지와 같은 압정 · 그림자) ----------
      · 기울기는 JS 가 정함 (처음엔 0° · 흔들린 뒤엔 살짝 제멋대로 · 다시 열면 0°)
      · 압정을 축으로 흔들림: 넓은 화면에서 앱을 옆으로 옮길 때 / 메모지를 손가락 · 마우스로 옆으로 밀 때 */
@@ -231,9 +230,6 @@
   .memo .mm .mc { color: var(--d); font-weight: 700; }
   .memo .mm .nw { margin-left: auto; padding: 2px 5px 2.5px; border-radius: 999px; background: var(--hot); color: #fff; font: 800 8.5px/1 var(--font-num); letter-spacing: .4px; }
   .memo .mm svg { flex: none; color: var(--d); }
-  .memo .mm .dwait { height: 16px; padding: 0 6px; font-size: 9.5px; margin-left: auto; box-shadow: inset 0 0 0 1px #f6c9d1; }
-  .memo .mm .dwait i { width: 4px; height: 4px; }
-  .memo.pend { opacity: .7; }
   .memos .empty { grid-column: 1 / -1; }
   /* 상세 창 사진 */
   .nt-ph { display: block; margin: -12px -14px 10px -19px; max-height: 46vh; overflow: hidden; background: #f3eef0; }
@@ -248,15 +244,6 @@
   #acCard .nt-body { display: block; -webkit-line-clamp: unset; max-height: 52vh; overflow: auto; font-size: 15.5px; line-height: 1.7; color: #3e3e48; white-space: pre-wrap; }
   #acCard .nt-body a { color: var(--rose); font-weight: 600; word-break: break-all; }
 
-  /* ---------- 오른쪽 아래 동그란 버튼 (관리자만) ---------- */
-  .addbtn {
-    position: fixed; z-index: 30; right: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); bottom: calc(20px + env(safe-area-inset-bottom));
-    width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: var(--hot); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 8px 18px -6px rgba(255, 90, 122, .65), 0 2px 5px rgba(196, 48, 79, .18); transition: transform .15s, translate .42s cubic-bezier(.2, .8, .2, 1); touch-action: manipulation;
-  }
-  .addbtn[hidden] { display: none; }
-  .addbtn:active { transform: scale(.93); }
 
   /* ---------- 아래에서 올라오는 창 ---------- */
   .sheetbg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(20, 20, 40, .35); overscroll-behavior: contain;
@@ -265,13 +252,6 @@
   .sheet { position: relative; width: 100%; max-width: var(--maxw); margin: 0 auto; max-height: 92vh; max-height: 92dvh; overflow: auto; overscroll-behavior: contain; background: #fff; border-radius: 20px 20px 0 0;
     padding: var(--sh-pad) 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
   .sheetbg.open .sheet { transform: none; }
-  /* 쓰기 창(동그란 버튼으로 열 때): 버튼 자리에서 톡 커지며 펼쳐짐 */
-  #sheetbg.fab .sheet { transform-origin: var(--fox, calc(100% - 47px)) var(--foy, calc(100% - 49px - env(safe-area-inset-bottom))); transform: scale(.12); opacity: 0; border-radius: 28px;
-    transition: transform .28s cubic-bezier(.4, 0, .6, 1), opacity .18s .1s, border-radius .28s; }
-  #sheetbg.fab.open .sheet { transform: none; opacity: 1; border-radius: 20px 20px 0 0; transition: transform .42s cubic-bezier(.2, .85, .25, 1), opacity .14s, border-radius .42s; }
-  #sheetbg.fab .sheet > * { opacity: 0; transform: translateY(8px); transition: opacity .12s, transform .12s; }
-  #sheetbg.fab.open .sheet > * { opacity: 1; transform: none; transition: opacity .26s .12s, transform .34s .12s cubic-bezier(.2, .7, .2, 1); }
-  @media (prefers-reduced-motion: reduce) { .sheet, #sheetbg.fab .sheet, #sheetbg.fab .sheet > * { transition: none; } }
   .sheet h3 { margin: 0; font: 700 19px var(--font-title); position: relative; padding-left: 13px; line-height: 1.15; }
   .sheet h3::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 1px; width: 4px; border-radius: 2px; background: var(--hot); }
   .achead { display: flex; align-items: center; gap: 10px; }
@@ -280,71 +260,11 @@
   .acx:active { background: rgba(40, 30, 60, .06); }
   .acnote { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: var(--sh-note); font: 600 13px/1.35 var(--font-body); color: #8a8a96; text-align: center; word-break: keep-all; }
   .acnote b { color: #4a4a55; }
-  .flab { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-top: 10px; font: 700 14px var(--font-body); color: var(--sub); }
-  .flab .cc { font: 600 12px var(--font-body); color: #c0c0c8; }
-  .frow { position: relative; display: flex; margin-top: 4px; }
-  .frow input, .frow textarea { width: 100%; min-width: 0; padding: 0 13px 1px; border: 1px solid #dedee6; border-radius: 12px; outline: none; background: #fff; color: var(--ink); font: 700 16px var(--font-body); }
-  .frow input { height: 46px; }
-  .frow textarea { min-height: 150px; max-height: 42vh; padding: 12px 13px; resize: none; font-weight: 500; line-height: 1.6; }
-  .frow input::placeholder, .frow textarea::placeholder { color: #cdcdd5; opacity: 1; font-weight: 500; }
-  .frow input:focus, .frow textarea:focus { border-color: transparent; }
-  /* 누른 칸: 분홍 → 라벤더 그라데이션 테두리가 빙글빙글 (예약하기 창과 같음) */
-  @property --ra { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-  .frow:focus-within::after {
-    content: ''; position: absolute; inset: 0; border-radius: 12px; padding: 2px; pointer-events: none;
-    background: conic-gradient(from var(--ra), #ff5a7a, #ffb8cb, #c08bff, #ffb8cb, #ff5a7a);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: sw2Rot 3s linear infinite;
-  }
-  @keyframes sw2Rot { to { --ra: 360deg; } }
-  /* 분류 고르기: 페인트 모양 (예약 색 고르기와 같은 그림) + 아래 이름 */
-  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
-  .sw { height: 64px; border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--sub); font: 600 12.5px var(--font-body); }
-  .sw svg { width: 34px; height: 38px; transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), filter .18s; transform: scale(.86); filter: saturate(.85); }
-  .sw .ck { opacity: 0; transition: opacity .15s; }
-  .sw.sel { color: var(--ink); font-weight: 700; }
-  .sw.sel svg { transform: scale(1.08); filter: drop-shadow(0 3px 4px rgba(30, 30, 60, .22)); }
-  .sw.sel .ck { opacity: 1; }
-  /* 상단 고정 스위치 */
-  .tgl { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--grey); text-align: left; color: var(--ink); font: 700 15px var(--font-body); }
-  .tgl .tx { flex: 1; }
-  .tgl small { display: block; margin-top: 2px; font: 500 12.5px var(--font-body); color: var(--sub); }
-  .tgl .knob { flex: none; position: relative; width: 46px; height: 28px; border-radius: 999px; background: #d9d9e0; transition: background .2s; }
-  .tgl .knob::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .22s cubic-bezier(.3, 1.4, .5, 1); }
-  .tgl.on { background: var(--soft); }
-  .tgl.on .knob { background: var(--hot); }
-  .tgl.on .knob::after { transform: translateX(18px); }
   .actions { display: flex; gap: 8px; margin-top: 16px; }
   .actions button { flex: 1; height: 48px; padding: 0 0 1px; border: 0; border-radius: 14px; font: 700 16px var(--font-body); }
   .b-save { background: var(--hot); color: #fff; }
   .b-cancel { background: var(--grey); color: var(--ink); }
-  .b-del { background: #fff; color: var(--rose); box-shadow: inset 0 0 0 1.5px var(--rose); }
   .actions button:disabled { opacity: .5; }
-  /* 상세 창 버튼: [삭제하기 | 수정하기] ↔ 삭제 확인 [삭제 | 취소] 가 같은 자리에서 바뀜 */
-  .hbtns { position: relative; margin-top: var(--sh-btn); }
-  .hbtns .actions { margin-top: 0; }
-  .hbtns .hlist { transition: opacity .2s, transform .3s cubic-bezier(.2, .7, .2, 1); }
-  .hbtns .delact { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: scale(.94); transition: opacity .2s, transform .3s, visibility 0s linear .3s; }
-  .sheet.delmode .hbtns .hlist { opacity: 0; transform: scale(.94); pointer-events: none; }
-  .sheet.delmode .hbtns .delact { opacity: 1; visibility: visible; transform: none; transition: opacity .25s .05s, transform .4s .05s cubic-bezier(.3, 1.4, .5, 1), visibility 0s; }
-  #acDone, .ro #acDel, .ro #acEdit { display: none; }
-  .ro #acDone { display: block; }
-  /* 삭제 확인: 카드 위 짙은 막 + 휴지통 */
-  .acbox { position: relative; }
-  .delov { position: absolute; inset: var(--sh-top) 0 0; border-radius: 3px 12px 12px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    background: rgba(40, 30, 50, .72); color: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); z-index: 5; }
-  .sheet.delmode .delov { opacity: 1; }
-  .delov svg { width: 34px; height: 34px; }
-  .sheet.delmode .delov .lid { animation: lid 1.2s ease-in-out infinite; transform-origin: 20px 6.5px; transform-box: view-box; }
-  @keyframes lid { 0%, 100% { transform: none; } 30% { transform: rotate(-14deg) translateY(-1px); } 60% { transform: none; } }
-  .delov .q { font: 700 16px var(--font-body); }
-  /* 삭제 버튼: 1.5초 동안 빨간색이 차오른 뒤에 눌림 (실수로 지우지 않게) */
-  .b-kill { position: relative; overflow: hidden; background: #fff; color: #e0344f; box-shadow: inset 0 0 0 1.5px #f6c9d1; }
-  .b-kill .kf { position: absolute; inset: 0; background: #e0344f; transform: scaleX(0); transform-origin: left; }
-  .b-kill span { position: relative; }
-  .sheet.delmode .b-kill .kf { transform: scaleX(1); transition: transform 1.5s linear; }
-  .b-kill.ready { color: #fff; }
-  .actions .b-kill:disabled { opacity: 1; }
 
   /* 알림 알약: TIMELINE 앱과 같은 모양 (위쪽 가장자리에 빛 · 얇은 테) */
   .toast {
@@ -406,7 +326,6 @@
   <!-- 넓은 화면: 앱 옆 빈 곳의 손잡이 (누르면 앱이 그쪽으로 옮겨감) -->
   <button class="mvh l" id="mvL" aria-label="앱을 왼쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="2" width="8.5" height="14" rx="2.2"/><path d="M15.5 13.2h1.5"/><path d="M9 9H1.8M4.6 6.2L1.8 9l2.8 2.8"/></svg></button>
   <button class="mvh r" id="mvR" aria-label="앱을 오른쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="8.5" height="14" rx="2.2"/><path d="M5 13.2h1.5"/><path d="M13 9h7.2M17.4 6.2L20.2 9l-2.8 2.8"/></svg></button>
-  <button class="addbtn" id="addBtn" aria-label="공지 쓰기" title="공지 쓰기" hidden><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
 
   <!-- 공지를 눌렀을 때: 전체 내용 + (관리자) 삭제하기 · 수정하기 -->
   <div class="sheetbg" id="actbg">
@@ -417,41 +336,9 @@
       </div>
       <div class="acbox">
         <div id="acCard"></div>
-        <div class="delov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="lid"><path d="M4 6.5h16"/><path d="M9.5 6.5V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7"/></g><path d="M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h7a1.5 1.5 0 0 0 1.5-1.4l1-13"/><path d="M10 10.5v6.5M14 10.5v6.5"/></svg><div class="q">이 공지를 삭제할까요?</div></div>
       </div>
       <div class="acnote" id="acNote"></div>
-      <div class="hbtns">
-        <div class="actions hlist">
-          <button class="b-del" id="acDel">삭제하기</button>
-          <button class="b-save" id="acEdit">수정하기</button>
-          <button class="b-cancel" id="acDone">닫기</button>
-        </div>
-        <div class="actions delact">
-          <button class="b-kill" id="delOk" disabled><i class="kf"></i><span>삭제</span></button>
-          <button class="b-cancel" id="delCancel">취소</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 공지 쓰기 / 수정 -->
-  <div class="sheetbg" id="sheetbg">
-    <div class="sheet">
-      <div class="achead">
-        <h3 id="edTitle">공지 쓰기</h3>
-        <button class="acx" id="edClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-      </div>
-      <div class="flab">제목 <span class="cc" id="edTc"></span></div>
-      <div class="frow"><input type="text" id="edT" maxlength="80" placeholder="공지 제목" autocomplete="off" enterkeyhint="next"></div>
-      <div class="flab">분류</div>
-      <div class="swatches" id="edCats"></div>
-      <div class="flab">내용 <span class="cc" id="edBc"></span></div>
-      <div class="frow"><textarea id="edB" maxlength="5000" placeholder="알릴 내용을 적어 주세요&#10;(링크도 붙여 넣을 수 있어요)"></textarea></div>
-      <button class="tgl" id="edPin" type="button"><span class="tx">맨 위에 고정<small>게시판 위 고정 공지에 늘 보여요</small></span><span class="knob"></span></button>
-      <div class="actions">
-        <button class="b-cancel" id="edCancel">취소</button>
-        <button class="b-save" id="edSave">올리기</button>
-      </div>
+      <div class="actions" style="margin-top:var(--sh-btn)"><button class="b-cancel" id="acDone">닫기</button></div>
     </div>
   </div>
 
@@ -480,21 +367,21 @@
 <script>
   // =============================================================
   // 서버 부르기 (Apps Script doPost) — 예약 앱과 같은 방식
-  //  · 요청: { k: 관리자 열쇠(없으면 ""), fn: 함수명, args: [인자] } / 응답: { ok, data } 또는 { ok: false, error, auth }
+  //  · 요청: { fn: 함수명, args: [인자] } / 응답: { ok, data } 또는 { ok: false, error }
   // =============================================================
   function callApi(fn, args) {
     var ac = window.AbortController ? new AbortController() : null, to = ac ? setTimeout(function () { ac.abort(); }, 20000) : 0;
     return fetch(API_URL, {
       method: "POST", redirect: "follow", signal: ac ? ac.signal : undefined,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ k: window.NOTICE_KEY || "", fn: fn, args: args || [] })
+      body: JSON.stringify({ fn: fn, args: args || [] })
     }).then(function (r) {
       clearTimeout(to);
       if (!r.ok) throw new Error("서버 오류 " + r.status);
       return r.json();
     }, function (e) { clearTimeout(to); throw e; }).then(function (j) {
       if (j && j.ok) return j.data;
-      var e = new Error((j && j.error) || "서버 오류"); e.auth = !!(j && j.auth); throw e;
+      throw new Error((j && j.error) || "서버 오류");
     });
   }
   // 아이콘 (확성기) — 탭 · 업데이트 알림 · 설치 안내에서 같이 씀
@@ -508,28 +395,12 @@
   window.toast = toast;
 </script>
 <script>
-// ---------- 관리자 링크 열쇠 (보는 사람은 열쇠 없이 바로) ----------
-//  · 관리자 링크(#k=…)로 들어온 그 창(탭)에서만 관리자 → 공지 쓰기 버튼이 보임
-//  · 기기에 저장하지 않음: 그냥 주소 · 홈 화면 앱으로 열면 늘 보는 사람 화면 (쓰려면 관리자 링크로 다시 들어오기)
-//  · 같은 탭에서 새로고침은 관리자 그대로 (sessionStorage) · 탭을 닫으면 끝
-//  · 열쇠가 끊기면(KEYS 시트 체크 해제) 열쇠를 지우고 보통 화면으로
+// ---------- 시작: 안드로이드 표시 · 웹앱 주소가 없을 때 안내 ----------
+//  · 공지는 구글 시트(NOTICE)에서 직접 씀 → 앱은 보기만 (관리자 · 열쇠 없음)
 (function () {
-  var KEY_STORE = "notice_key";
   if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("android");
-  function store(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
-  function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-  try { localStorage.removeItem(KEY_STORE); } catch (e) {}              // 예전 버전이 기기에 저장해 둔 열쇠 지우기
-  var m = (location.search + "&" + location.hash.replace(/^#/, "")).match(/[?&]k=([A-Za-z0-9_-]{16,})/);
-  if (m) store(KEY_STORE, m[1]);
-  var key = load(KEY_STORE);
-  var base = location.origin + location.pathname;
-  if (location.search || location.hash) history.replaceState(null, "", base);   // 주소창에서 열쇠 지우기 (남의 눈에 안 띄게)
-  window.NOTICE_KEY = key;
-  window.noticeDenied = function () {
-    store(KEY_STORE, null); window.NOTICE_KEY = key = null;
-    if (location.search) history.replaceState(null, "", base);
-    toast("관리자 링크가 끊겼어요");
-  };
+  try { localStorage.removeItem("notice_key"); sessionStorage.removeItem("notice_key"); } catch (e) {}   // 예전 버전이 남긴 관리자 열쇠 지우기
+  if (location.search || location.hash) history.replaceState(null, "", location.origin + location.pathname);   // 예전 관리자 링크(#k=…)로 열어도 주소 정리
   if (!API_URL) {
     var gate = document.getElementById("gate");
     gate.hidden = false;
@@ -553,7 +424,7 @@
     ["행사", "#f2905f", "#fff1e8", "#a24e1f", "#ffdcc8"],
     ["안내", "#1fb894", "#eafaf4", "#0b6650", "#c6eedf"]
   ];
-  var state = { all: null, cat: -1, mode: "all", q: "", loading: false, lastLoad: null, err: null, act: null, edit: null, saving: false, pend: [] };
+  var state = { all: null, cat: -1, mode: "all", q: "", loading: false, lastLoad: null, err: null, act: null };
   var read = {};
   try { read = JSON.parse(localStorage.getItem(READ_KEY) || "{}") || {}; } catch (e) {}
 
@@ -572,7 +443,6 @@
     return days < 7 ? days + "일 전" : md(d);
   }
   function ampm(d) { var h = d.getHours(); return (h < 12 ? "오전 " : "오후 ") + ((h + 11) % 12 + 1) + ":" + pad(d.getMinutes()); }
-  function isAdmin() { return !!(window.NOTICE_KEY && state.all && state.all.me && state.all.me.admin); }
   function isNew(n) { return !read[n.id] && (Date.now() - parseAt(n.at).getTime()) < NEW_DAYS * 864e5; }
   function markRead(n) { if (read[n.id]) return; read[n.id] = 1; try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }
   function catOf(n) { return CATS[n.cat] || CATS[0]; }
@@ -582,12 +452,10 @@
   }
   // 정렬: 고정 먼저 → 최신 순
   function sorted() {
-    var list = (state.all ? state.all.notices.slice() : []).concat(state.pend.filter(function (p) { return p.mode === "add"; }).map(function (p) { return p.n; }));
+    var list = state.all ? state.all.notices.slice() : [];
     return list.sort(function (a, b) { return (b.pin - a.pin) || (b.at < a.at ? -1 : b.at > a.at ? 1 : b.id - a.id); });
   }
   function find(id) { return sorted().filter(function (n) { return n.id === id; })[0]; }
-  function pendOf(id) { return state.pend.filter(function (p) { return p.n.id === id; })[0]; }
-  function view(n) { var p = pendOf(n.id); return p && p.mode === "edit" ? p.n : n; }
 
   // ---------- 불러오기 ----------
   try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c && c.notices) state.all = c; } catch (e) {}
@@ -596,8 +464,6 @@
     state.loading = true; updateStatus();
     callApi("getAll").then(function (d) { state.loading = false; onAll(d); }, function (e) {
       state.loading = false;
-      if (e.auth && window.NOTICE_KEY) { window.noticeDenied(); return load(); }   // 끊긴 관리자 열쇠: 지우고 보통으로 다시
-      if (e.auth) { state.err = true; updateStatus(); if (!state.all) render(); toast("서버가 예전 버전이에요 (Code.gs 새로 붙여 넣기 · 새 배포)"); return; }
       state.err = true; updateStatus();
       if (!state.all) render();
     });
@@ -622,7 +488,6 @@
   function render() {
     var m = $("main");
     if (!state.all) { m.innerHTML = '<div class="loading">' + (state.err ? '<img class="chr" src="img/meh.webp" alt="" style="animation:none">불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.' : '<img class="chr" src="img/face.webp" alt="">불러오는 중…') + "</div>"; return; }
-    $("addBtn").hidden = !isAdmin();
     var all = sorted(), t = new Date();
     var counts = [all.length, 0, 0, 0, 0];
     all.forEach(function (n) { counts[n.cat + 1]++; });
@@ -636,7 +501,6 @@
     h += '<div class="pins">';
     if (!pins.length) h += '<div class="none">고정된 공지가 없어요</div>';
     pins.forEach(function (n) {
-      n = view(n);
       h += '<button class="pin" data-id="' + n.id + '" style="' + vars(n) + '"><span class="pi">' + ICON_PIN + '</span><span class="pt">' + esc(n.title) + "</span>" +
         (isNew(n) ? '<span class="newdot"></span>' : "") + '<span class="pd">' + md(parseAt(n.at)).slice(0, 6) + "</span></button>";
     });
@@ -645,7 +509,7 @@
     var list = all.filter(function (n) { return state.cat < 0 || n.cat === state.cat; });
     var unread = list.filter(isNew);
     if (state.mode === "new") list = unread;
-    if (state.q) { var q = state.q.toLowerCase(); list = list.filter(function (n) { n = view(n); return (n.title + "\n" + n.body).toLowerCase().indexOf(q) >= 0; }); }
+    if (state.q) { var q = state.q.toLowerCase(); list = list.filter(function (n) { return (n.title + "\n" + n.body).toLowerCase().indexOf(q) >= 0; }); }
     h += '<div class="seg">' +
       '<button class="segb' + (state.mode === "all" ? " on" : "") + '" data-mode="all">' + (state.cat < 0 ? "전체" : CATS[state.cat][0]) + '<span class="cnt">' + counts[state.cat + 1] + "</span></button>" +
       '<button class="segb' + (state.mode === "new" ? " on" : "") + '" data-mode="new">안 읽음' + (unread.length ? '<span class="cnt">' + unread.length + "</span>" : "") + "</button>" +
@@ -665,18 +529,16 @@
     var t = new Date();
     var h = '<div class="top"><div class="tab"><span class="nm">' + ICON_MEGA + "<span>공지사항</span></span>" +
       '<span class="dt">' + pad(t.getMonth() + 1) + ". " + pad(t.getDate()) + "<small>" + DAYS_KO[t.getDay()] + "</small></span></div>" +
-      '<span class="tright">' + (isAdmin() ? '<span class="adm">관리자</span>' : "") + '<span class="status"></span>' +
-      (document.documentElement.classList.contains("pc") ? '<button class="ibtn' + (wideView ? " on" : "") + '" data-act="widen" title="' + (wideView ? "좁게 보기" : "넓게 보기") + '">' + (wideView ? ICON_NARROW : ICON_WIDEN) + "</button>" : "") +
+      '<span class="tright"><span class="status"></span>' +
+      (canWiden() ? '<button class="ibtn' + (wideView ? " on" : "") + '" data-act="widen" title="' + (wideView ? "좁게 보기" : "넓게 보기") + '">' + (wideView ? ICON_NARROW : ICON_WIDEN) + "</button>" : "") +
       '<button class="ibtn' + (state.loading ? " spin" : "") + '" data-act="refresh" title="새로고침">' + ICON_REFRESH + "</button></span></div>";
     return bare ? "" : h;
   }
   // 목록의 메모지 한 장: [압정] [사진] 제목 · 내용 몇 줄 · 날짜 · 분류 · NEW
   function memoHtml(n) {
-    var p = pendOf(n.id); n = view(n);
     var c = catOf(n), d = parseAt(n.at), nw = isNew(n);
-    var tail = p ? '<span class="dwait"><i></i>' + ({ add: "올리는 중", edit: "고치는 중", "delete": "지우는 중" })[p.mode] + "</span>"
-      : (nw ? '<span class="nw">NEW</span>' : "");
-    return '<div class="memo' + (n.photo ? "" : " nophoto") + (!nw ? " read" : "") + (p ? " pend" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
+    var tail = nw ? '<span class="nw">NEW</span>' : "";
+    return '<div class="memo' + (n.photo ? "" : " nophoto") + (!nw ? " read" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
       '<i class="tack"></i>' +
       (n.photo ? '<div class="mph"><img src="' + esc(n.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\';this.closest(\'.memo\').classList.add(\'nophoto\')"></div>' : "") +
       '<div class="mt">' + esc(n.title) + "</div>" +
@@ -684,13 +546,11 @@
       '<div class="mm"><span class="mc">' + c[0] + "</span><span>" + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + "</span>" + tail + "</div></div>";
   }
   function cardHtml(n, full) {
-    var p = pendOf(n.id); n = view(n);
     var c = catOf(n), d = parseAt(n.at), nw = !full && isNew(n);
     var st = (n.pin ? '<span class="st pinst" title="고정">' + ICON_PIN + "</span>" : "") +
       (nw ? '<span class="st new">NEW</span>' : "") + '<span class="st">' + c[0] + "</span>";
-    if (p) st = '<span class="dwait"><i></i>' + ({ add: "올리는 중", edit: "고치는 중", "delete": "지우는 중" })[p.mode] + "</span>";
-    var live = nw && n.cat === 1 && !p;
-    return '<div class="nt' + (live ? " live" : "") + (!nw && !full ? " read" : "") + (p ? " pend" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
+    var live = nw && n.cat === 1;
+    return '<div class="nt' + (live ? " live" : "") + (!nw && !full ? " read" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
       (full && n.photo ? '<a class="nt-ph" href="' + esc(n.photo) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(n.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></a>' : "") +
       '<div class="nt-top"><div class="nt-title">' + esc(n.title) + "</div>" + st + "</div>" +
       (n.body ? '<div class="nt-body">' + (full ? linkify(n.body) : esc(n.body)) + "</div>" : "") +
@@ -731,17 +591,17 @@
   function openBg(id) { $(id).classList.add("open"); document.body.style.overflow = "hidden"; }
   function closeBg(id) {
     $(id).classList.remove("open");
-    if (id === "actbg") { state.act = null; closeDel(); }
+    if (id === "actbg") state.act = null;
     if (!document.querySelector(".sheetbg.open")) document.body.style.overflow = "";
   }
-  ["actbg", "sheetbg", "instbg"].forEach(function (id) {
+  ["actbg", "instbg"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === this) closeBg(id); });
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if ($("instbg").classList.contains("open")) closeBg("instbg"); else if ($("sheetbg").classList.contains("open")) closeBg("sheetbg"); else if ($("actbg").classList.contains("open")) closeBg("actbg");
+    if ($("instbg").classList.contains("open")) closeBg("instbg"); else if ($("actbg").classList.contains("open")) closeBg("actbg");
   });
-  window.appBusy = function () { return state.saving || !!document.querySelector("#actbg.open, #sheetbg.open"); };
+  window.appBusy = function () { return !!document.querySelector("#actbg.open"); };
 
   // ---------- 공지 보기 ----------
   function openAct(id) {
@@ -753,116 +613,22 @@
     if (wasNew) { markRead(n); render(); }
   }
   function fillAct(n) {
-    var v = view(n), d = parseAt(v.at);
+    var v = n, d = parseAt(v.at);
     $("acTitle").textContent = catOf(v)[0] + " 공지";
     $("acCard").innerHTML = cardHtml(n, true);
     $("acNote").innerHTML = "<b>" + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + ampm(d) + "</b>에 올라왔어요 · " + ago(d);
-    var ro = !isAdmin() || !!pendOf(n.id);
-    $("actbg").querySelector(".sheet").classList.toggle("ro", ro);
   }
   $("acClose").onclick = $("acDone").onclick = function () { closeBg("actbg"); };
-  $("acEdit").onclick = function () { var n = find(state.act); if (n) { closeBg("actbg"); setTimeout(function () { openEdit(n); }, 120); } };
-  // 삭제: 버튼이 1.5초 동안 차오른 뒤에 눌림
-  var delT = 0;
-  $("acDel").onclick = function () {
-    var sh = $("actbg").querySelector(".sheet"), b = $("delOk");
-    b.disabled = true; b.classList.remove("ready");
-    sh.classList.add("delmode");
-    if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
-    clearTimeout(delT); delT = setTimeout(function () { b.disabled = false; b.classList.add("ready"); }, 1500);
-  };
-  function closeDel() { clearTimeout(delT); $("actbg").querySelector(".sheet").classList.remove("delmode"); $("delOk").classList.remove("ready"); }
-  $("delCancel").onclick = closeDel;
-  $("delOk").onclick = function () {
-    var n = find(state.act); if (!n) return;
-    closeBg("actbg");
-    save({ mode: "delete", id: n.id, ver: n.ver }, n);
-  };
-
-  // ---------- 쓰기 / 수정 ----------
-  function paintSvg(col) {
-    return '<svg viewBox="0 0 40 44"><path fill="' + col + '" d="M9 3h22a5 5 0 0 1 5 5v13.5c0 2.3-1.3 3.5-3.2 3.5-1.6 0-2.4 1-2.4 2.6v5.4a3.2 3.2 0 0 1-6.4 0v-2.2c0-1.5-.8-2.3-2-2.3s-2 .8-2 2.3v8a3.2 3.2 0 0 1-6.4 0v-9.6c0-1.6-.9-2.4-2.5-2.5C6 25.6 4 24 4 21.3V8a5 5 0 0 1 5-5z"/>' +
-      '<rect x="8" y="7" width="7" height="3" rx="1.5" fill="#fff" opacity=".35"/>' +
-      '<path class="ck" d="M13.5 14.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  }
-  function openEdit(n, fromFab) {
-    state.edit = n ? { id: n.id, ver: n.ver, cat: n.cat, pin: n.pin, orig: n } : { id: null, cat: state.cat >= 0 ? state.cat : 0, pin: false };
-    var v = n ? view(n) : null;
-    $("edTitle").textContent = n ? "공지 수정" : "공지 쓰기";
-    $("edSave").textContent = n ? "저장" : "올리기";
-    $("edT").value = v ? v.title : "";
-    $("edB").value = v ? v.body : "";
-    renderEdit();
-    $("sheetbg").classList.toggle("fab", !!fromFab);
-    if (fromFab) fabOrigin();
-    openBg("sheetbg");
-    grow();
-    if (!n) setTimeout(function () { $("edT").focus(); }, fromFab ? 380 : 300);
-  }
-  function renderEdit() {
-    var ed = state.edit;
-    $("edCats").innerHTML = CATS.map(function (c, i) {
-      return '<button class="sw' + (ed.cat === i ? " sel" : "") + '" data-c="' + i + '" type="button">' + paintSvg(c[1]) + "<span>" + c[0] + "</span></button>";
-    }).join("");
-    $("edPin").classList.toggle("on", !!ed.pin);
-    counts();
-  }
-  function counts() {
-    var t = $("edT").value.length, b = $("edB").value.length;
-    $("edTc").textContent = t ? t + " / 80" : "";
-    $("edBc").textContent = b ? b + " / 5000" : "";
-    $("edSave").disabled = !$("edT").value.trim();
-  }
-  function grow() { var ta = $("edB"); ta.style.height = "auto"; ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px"; }
-  $("edT").addEventListener("input", counts);
-  $("edB").addEventListener("input", function () { counts(); grow(); });
-  $("edT").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("edB").focus(); } });
-  $("edCats").addEventListener("click", function (e) { var c = e.target.closest("[data-c]"); if (c) { state.edit.cat = +c.getAttribute("data-c"); renderEdit(); } });
-  $("edPin").onclick = function () { state.edit.pin = !state.edit.pin; renderEdit(); };
-  $("edClose").onclick = $("edCancel").onclick = function () { closeBg("sheetbg"); };
-  $("addBtn").onclick = function () { openEdit(null, true); };
-  $("edSave").onclick = function () {
-    var ed = state.edit, title = $("edT").value.trim(), body = $("edB").value.trim();
-    if (!title) { toast("제목을 입력해 주세요"); return; }
-    var req = { mode: ed.id ? "edit" : "add", id: ed.id, ver: ed.ver, title: title, body: body, cat: ed.cat, pin: !!ed.pin };
-    var now = new Date(), at = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "T" + hhmm(now);
-    var n = ed.id ? Object.assign({}, ed.orig, { title: title, body: body, cat: ed.cat, pin: !!ed.pin })
-      : { id: -Date.now(), at: at, cat: ed.cat, pin: !!ed.pin, title: title, body: body, by: state.all.me ? state.all.me.name : "", edited: false };
-    closeBg("sheetbg");
-    save(req, n);
-  };
-
-  // 저장: 화면에는 바로 보이고 (○○ 중 표시), 서버가 답하면 새 목록으로 바꿈
-  function save(req, n) {
-    var p = { mode: req.mode, n: n };
-    state.pend.push(p); state.saving = true;
-    if (n.id < 0) read[n.id] = 1;
-    render();
-    callApi("saveNotice", [req]).then(function (d) {
-      state.pend.splice(state.pend.indexOf(p), 1); state.saving = state.pend.length > 0;
-      toast({ add: "공지를 올렸어요", edit: "공지를 고쳤어요", "delete": "공지를 지웠어요" }[req.mode]);
-      if (req.mode === "add") {   // 내가 쓴 공지는 읽은 것으로
-        var mine = d.notices.filter(function (x) { return x.title === n.title; }).sort(function (a, b) { return b.id - a.id; })[0];
-        if (mine) markRead(mine);
-      }
-      onAll(d);
-    }, function (e) {
-      state.pend.splice(state.pend.indexOf(p), 1); state.saving = state.pend.length > 0;
-      if (e.auth && window.NOTICE_KEY) { window.noticeDenied(); load(); return; }
-      toast(e && e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "저장하지 못했어요. 다시 해 주세요");
-      render();
-    });
-  }
 
   // ---------- 메모지 흔들기: 압정에 매달린 진자 ----------
   //  · 각도 a, 속도 v, 쉬는 각도 r (공지 번호마다) · 화면을 다시 그려도(30초 새로고침) 그대로 이어짐
-  //  · 처음 열 때 모두 0° · 한 번 흔들리면 쉬는 각도가 -3.5° ~ 3.5° 아무 값으로 바뀜 (저장 안 함 → 다시 열면 0°)
+  //  · 처음 열 때 모두 0° · 한 번 흔들리면 쉬는 각도가 -3° ~ 3° 아무 값으로 바뀜 (저장 안 함 → 다시 열면 0°)
   //  · 앱이 옆으로 옮겨 갈 때: 반대쪽으로 휙 (메모지마다 힘 · 시작 시각이 조금씩 달라 자연스럽게)
   //  · 메모지를 옆으로 밀면(손가락 · 마우스): 따라 기울었다가 놓으면 그 속도로 흔들흔들 (위아래로 밀면 그냥 스크롤)
-  var SW = {}, swingRaf = 0, swingLast = 0, swingNoClick = 0, SW_K = 58, SW_C = 2.1;
+  var SW = {}, swingRaf = 0, swingLast = 0, swingNoClick = 0, SW_K = 58, SW_C = 2.8;                     // C: 멈추는 힘 (클수록 빨리 잦아듦)
   var swingCalm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function swingOf(id) { return SW[id] || (SW[id] = { a: 0, v: 0, r: 0, drag: false }); }
-  function newRest() { var r = (Math.random() * 2 - 1) * 3.5; return Math.abs(r) < .6 ? (r < 0 ? -.8 : .8) : r; }
+  function newRest() { var r = (Math.random() * 2 - 1) * 3; return Math.abs(r) < .5 ? (r < 0 ? -.7 : .7) : r; }
   function swingEl(id) { return document.querySelector('.memos .memo[data-id="' + id + '"]'); }
   function swingSet(el, a) { el.style.transform = "rotate(" + a.toFixed(2) + "deg)"; }
   function swingApply() {                                                 // 다시 그린 뒤: 지금 각도 그대로
@@ -880,7 +646,7 @@
       for (var k = 0; k < 2; k++) {                                         // 반씩 두 번 계산 (빠르게 흔들어도 튀지 않게)
         var h = dt / 2; s.v += (-SW_K * (s.a - s.r) - SW_C * s.v) * h; s.a += s.v * h;
       }
-      s.a = Math.max(-48, Math.min(48, s.a));
+      s.a = Math.max(-36, Math.min(36, s.a));
       var el = swingEl(id); if (el) swingSet(el, s.a);
       busy = true;
     }
@@ -892,7 +658,7 @@
       var s = swingOf(el.getAttribute("data-id"));
       s.r = newRest();
       if (swingCalm) { s.a = s.r; s.v = 0; swingSet(el, s.a); return; }
-      s.v += dir * power * (150 + Math.random() * 110);                     // 앱이 오른쪽으로 가면 메모지 아래쪽이 왼쪽으로 처짐 = 시계 방향(+)
+      s.v += dir * power * (105 + Math.random() * 75);                     // 앱이 오른쪽으로 가면 메모지 아래쪽이 왼쪽으로 처짐 = 시계 방향(+)
       s.wait = Math.random() * .09 + (i % 3) * .015;                        // 조금씩 늦게 출발
     });
     swingRun();
@@ -916,7 +682,7 @@
         cur.el.classList.add("grab"); try { cur.el.setPointerCapture(e.pointerId); } catch (x) {}
       }
       var s = swingOf(cur.id);
-      s.a = Math.max(-45, Math.min(45, s.base + Math.atan2(dx, cur.L) * 180 / Math.PI));
+      s.a = Math.max(-32, Math.min(32, s.base + Math.atan2(dx, cur.L) * 180 / Math.PI * .8));
       swingSet(cur.el, s.a);
       cur.hist.push({ t: performance.now(), a: s.a }); if (cur.hist.length > 6) cur.hist.shift();
       e.preventDefault();
@@ -926,7 +692,7 @@
       if (cur.on) {
         var s = swingOf(cur.id), h = cur.hist, v = 0;
         if (h.length > 1) { var a0 = h[0], a1 = h[h.length - 1], dt = (a1.t - a0.t) / 1000; if (dt > 0) v = (a1.a - a0.a) / dt; }
-        s.v = Math.max(-500, Math.min(500, v)); s.drag = false; s.r = newRest();
+        s.v = Math.max(-340, Math.min(340, v * .8)); s.drag = false; s.r = newRest();
         cur.el.classList.remove("grab");
         swingNoClick = Date.now() + 350;
         if (swingCalm) { s.a = s.r; s.v = 0; swingSet(cur.el, s.a); } else swingRun();
@@ -938,27 +704,32 @@
   })();
 
   // ---------- 넓은 화면: 앱 위치 (왼쪽 -1 · 가운데 0 · 오른쪽 1) — 예약 앱과 같음 ----------
-  //  · PC(마우스)는 옮기지 않고 가운데 고정 + 조금 넓게 · [넓게 보기] 버튼으로 더 넓게 (기억함)
-  //  · 태블릿 · 펼친 폴더블(손가락)만 좌우로 옮김
-  var POS_KEY = "notice_pos", WIDE_KEY = "notice_wide", WIDE_MIN = 600, appPos = 0, wideView = false;
+  //  · PC(마우스): 옮기지 않고 가운데 고정 · 처음부터 넓게 보기
+  //  · 모바일 · 태블릿(손가락): 화면이 앱보다 넓으면 [↔ 넓게 보기] 버튼 · 좁게 볼 땐 좌우로 옮기기 (600px 이상)
+  //  · 넓게 · 좁게 고른 것은 기억 (고른 적 없으면 PC = 넓게, 모바일 = 좁게)
+  var POS_KEY = "notice_pos", WIDE_KEY = "notice_wide", WIDE_MIN = 600, WIDEN_MIN = 520, appPos = 0, wideSaved = null, wideView = false, layoutKey = "";
   var PC_MQ = window.matchMedia ? matchMedia("(hover: hover) and (pointer: fine)") : { matches: false };
-  try { appPos = Math.max(-1, Math.min(1, parseInt(localStorage.getItem(POS_KEY), 10) || 0)); wideView = localStorage.getItem(WIDE_KEY) === "1"; } catch (e) {}
+  try { appPos = Math.max(-1, Math.min(1, parseInt(localStorage.getItem(POS_KEY), 10) || 0)); wideSaved = localStorage.getItem(WIDE_KEY); } catch (e) {}
   function isPC() { return PC_MQ.matches && document.documentElement.clientWidth >= WIDE_MIN; }
+  function canWiden() { return document.documentElement.clientWidth >= WIDEN_MIN; }   // 앱(470)보다 넓은 화면
   function appShift() {
     var root = document.documentElement, mw = parseFloat(getComputedStyle(root).getPropertyValue("--maxw")) || 470, vw = root.clientWidth;
-    return vw >= WIDE_MIN && !isPC() ? Math.round(appPos * Math.max(0, (vw - mw) / 2 - 8)) : 0;
+    return root.classList.contains("wide") ? Math.round(appPos * Math.max(0, (vw - mw) / 2 - 8)) : 0;
   }
   function setWide(on) {
-    wideView = on;
-    try { localStorage.setItem(WIDE_KEY, on ? "1" : "0"); } catch (e) {}
+    wideSaved = on ? "1" : "0";
+    try { localStorage.setItem(WIDE_KEY, wideSaved); } catch (e) {}
     applyPos(); render();
     swingKick(Math.random() < .5 ? -1 : 1, .55);                           // 넓게 · 좁게: 살짝 흔들림
   }
   function applyPos() {
-    var root = document.documentElement, pc = isPC(), was = root.classList.contains("pc"), wide = root.clientWidth >= WIDE_MIN && !pc;
+    var root = document.documentElement, pc = isPC();
+    wideView = canWiden() && (wideSaved == null ? pc : wideSaved === "1");
+    var wide = root.clientWidth >= WIDE_MIN && !pc && !wideView;         // 옆으로 옮기기: 태블릿 · 폴더블에서 좁게 볼 때만
     root.classList.toggle("pc", pc);
-    root.classList.toggle("wideview", pc && wideView);
-    if (was !== pc && state.all) setTimeout(render, 0);               // PC ↔ 태블릿 크기가 바뀌면 [넓게 보기] 버튼을 넣거나 뺌
+    root.classList.toggle("wideview", wideView);
+    var k = pc + "|" + canWiden() + "|" + wideView;
+    if (k !== layoutKey) { if (layoutKey && state.all) setTimeout(render, 0); layoutKey = k; }   // 화면 크기가 바뀌어 [↔] 버튼이 생기거나 없어지면 다시 그림
     root.classList.toggle("wide", wide);
     root.setAttribute("data-pos", wide ? appPos : 0);
     root.style.setProperty("--shift", appShift() + "px");
@@ -981,7 +752,7 @@
     var sx = null, sy = 0, st = 0;
     function outside(e) {
       if (!document.documentElement.classList.contains("wide") || document.body.style.overflow === "hidden") return false;
-      if (e.target.closest && e.target.closest(".mvh, .addbtn, .sheetbg, .upd, #gate")) return false;
+      if (e.target.closest && e.target.closest(".mvh, .sheetbg, .upd, .inst, #gate")) return false;
       var r = $("main").getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right;
     }
@@ -996,22 +767,15 @@
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - st < 900) movePos(dx > 0 ? 1 : -1);
     });
   })();
-  // 쓰기 창이 버튼 자리에서 펼쳐지게: 버튼 가운데를 창 기준 좌표로
-  function fabOrigin() {
-    var sh = $("sheetbg").querySelector(".sheet"), f = $("addBtn").getBoundingClientRect();
-    sh.style.setProperty("--fox", (f.left + f.width / 2 - sh.offsetLeft - appShift()) + "px");
-    sh.style.setProperty("--foy", (f.top + f.height / 2 - sh.offsetTop) + "px");
-  }
 
   // ---------- 폰 뒤로가기 (예약 앱과 같음) ----------
-  //  · 창이 열려 있으면: 맨 위 창만 닫힘 (삭제 확인 → 공지 보기, 쓰기 창)
+  //  · 창이 열려 있으면: 그 창만 닫힘 (공지 보기 · 설치 방법)
   //  · 목록 화면에서: 한 번 누르면 안내만, 2초 안에 한 번 더 누르면 앱이 꺼짐
   (function () {
     if (!window.history || !history.pushState) return;
     var depth = 0, skip = false, lastBack = 0, syncQ = false;
     function want() {
-      var sh = $("actbg").querySelector(".sheet");
-      return (($("actbg").classList.contains("open") || $("sheetbg").classList.contains("open") || $("instbg").classList.contains("open")) ? 1 : 0) + (sh.classList.contains("delmode") ? 1 : 0);
+      return ($("actbg").classList.contains("open") || $("instbg").classList.contains("open")) ? 1 : 0;
     }
     function sync() {
       syncQ = false;
@@ -1023,17 +787,14 @@
     function later() { if (!syncQ) { syncQ = true; setTimeout(sync, 0); } }
     try { history.replaceState({ app: "base" }, ""); history.pushState({ app: "guard" }, ""); } catch (e) { return; }
     var mo = new MutationObserver(later);
-    ["actbg", "sheetbg"].forEach(function (id) { mo.observe($(id), { attributes: true, attributeFilter: ["class"] }); });
-    mo.observe($("actbg").querySelector(".sheet"), { attributes: true, attributeFilter: ["class"] });
+    mo.observe($("actbg"), { attributes: true, attributeFilter: ["class"] });
     mo.observe($("instbg"), { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("popstate", function () {
       if (skip) { skip = false; sync(); return; }
       if (depth > 0) {
         depth--;
         if ($("updbg").classList.contains("open")) { later(); return; }
-        if ($("actbg").querySelector(".sheet").classList.contains("delmode")) closeDel();
-        else if ($("instbg").classList.contains("open")) closeBg("instbg");
-        else if ($("sheetbg").classList.contains("open")) closeBg("sheetbg");
+        if ($("instbg").classList.contains("open")) closeBg("instbg");
         else closeBg("actbg");
         later();
         return;
@@ -1048,7 +809,8 @@
 
   // ---------- 웹으로 열었을 때: 맨 위 앱 설치 띠 ----------
   //  · 앱(홈 화면)으로 연 게 아니면 늘 보임 · X 로 닫으면 이번에만 숨김 (다음에 열면 다시 보임)
-  //  · [설치]: 크롬 · 엣지 · 삼성 인터넷(안드로이드 · PC)은 바로 설치 창 / 아이폰 · 카톡 · 다른 앱 안 브라우저는 방법 안내
+  //  · 휴대폰 · 태블릿에서만 보임 (PC 는 안내 없음)
+  //  · [설치]: 크롬 · 삼성 인터넷(안드로이드)은 바로 설치 창 / 아이폰 · 카톡 · 다른 앱 안 브라우저는 방법 안내
   (function () {
     var ua = navigator.userAgent;
     var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -1060,7 +822,7 @@
     var PLUS = '<span class="ico" style="color:#2b2b33"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>';
     var DOTS3 = '<span class="ico" style="color:#2b2b33;font-weight:900">⋮</span>';
     function hidden() { try { return sessionStorage.getItem("notice_inst_x") === "1"; } catch (e) { return false; } }
-    function show() { bar.hidden = standalone || hidden() || !API_URL; }
+    function show() { bar.hidden = standalone || hidden() || !API_URL || !(isIOS || isAndroid); }   // 휴대폰 · 태블릿에서만 (PC 는 안 띄움)
     show();
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); bip = e; });
     window.addEventListener("appinstalled", function () { bar.hidden = true; closeBg("instbg"); toast("설치됐어요! 홈 화면에서 열어 주세요"); });
@@ -1098,9 +860,7 @@
         '<button class="b-cancel" data-i="copy">주소 복사</button><button class="b-save" data-i="chrome">Chrome으로 열기</button>');
       if (isIOS) return guide("홈 화면에 추가하기", steps(["화면 아래(또는 위) " + SHARE + " <b>공유</b> 버튼 누르기", "아래로 내려서 " + PLUS + " <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b> 누르기"]) +
         (isInApp ? '<p class="imsg">이 앱 안에서 안 보이면 <b>···</b> → <b>Safari로 열기</b> 뒤에 해 주세요.</p>' : ""));
-      if (isAndroid) return guide("앱 설치하기", steps(["오른쪽 위 " + DOTS3 + " 메뉴 누르기", "<b>앱 설치</b> 또는 <b>홈 화면에 추가</b> 누르기"]));
-      guide("앱 설치하기", steps(["<b>Chrome</b> 또는 <b>Edge</b>로 열기", "주소창 오른쪽 끝의 <b>설치 아이콘</b>(모니터 + 화살표) 누르기", "<b>설치</b> 누르기"]) +
-        '<p class="imsg">Safari · Firefox 는 PC 설치를 지원하지 않아요.</p>', '<button class="b-cancel" data-i="copy">주소 복사</button><button class="b-save" data-i="close">확인</button>');
+      guide("앱 설치하기", steps(["오른쪽 위 " + DOTS3 + " 메뉴 누르기", "<b>앱 설치</b> 또는 <b>홈 화면에 추가</b> 누르기"]));   // 안드로이드
     };
   })();
 
@@ -1119,7 +879,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "공지가 메모지로 바뀌었어요 · 사진 · 흔들기";
+  var UPD_NOTE = "넓게 보기 · 흔들림 조절";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
