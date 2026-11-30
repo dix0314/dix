@@ -8,23 +8,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>공지사항</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.01b";</script>
+<script>var APP_VERSION = "2026.12.01d";</script>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공지사항">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json" id="mf">
-<script>
-  // 아이폰 Safari + 관리자: manifest 를 떼야 "홈 화면에 추가"가 관리자 열쇠(?k=)가 붙은 지금 주소로 저장됨
-  //  (아이폰 홈 화면 앱은 Safari 와 저장 공간이 따로라서) · 그냥 보는 사람은 그대로
-  (function () {
-    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    var sa = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-    var k = /[?&#]k=/.test(location.search + location.hash); try { k = k || !!localStorage.getItem("notice_key"); } catch (e) {}
-    if (ios && !sa && k) { var m = document.getElementById("mf"); if (m) m.parentNode.removeChild(m); }
-  })();
-</script>
+
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com">
@@ -78,6 +69,33 @@
   html.wide .mvh.tap .grip { background: var(--hot); }
   html.wide[data-pos="-1"] .mvh.l, html.wide[data-pos="1"] .mvh.r { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .mvh svg { animation: none; } main, html.wide .mvh, .addbtn { transition: none; } }
+  /* ---------- PC (마우스): 가운데 고정 + 조금 넓게 · [넓게 보기] 를 누르면 더 넓게 + 공지 카드 2줄 ---------- */
+  html.pc { --maxw: 580px; }
+  html.pc.wideview { --maxw: 940px; }
+  html.pc .sheet { max-width: 580px; }                                   /* 창은 넓게 봐도 읽기 좋은 폭 그대로 */
+  html.pc main { transition: max-width .35s cubic-bezier(.2, .8, .2, 1); }
+  html.pc.wideview .list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4px; align-items: start; }
+  html.pc.wideview .list .empty { grid-column: 1 / -1; }
+  .ibtn.on { background: var(--soft); color: var(--hot); }
+  /* ---------- 웹으로 열었을 때: 맨 위 앱 설치 띠 (X 로 닫아도 다음에 열면 다시 보임) ---------- */
+  .inst { position: sticky; top: 0; z-index: 40; background: linear-gradient(90deg, #ffe4eb, #fff0f4); box-shadow: inset 0 -1px 0 #f6d3dd; }
+  .inst[hidden] { display: none; }
+  .inst .in { max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px; translate: var(--shift, 0px) 0; transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s; }
+  .inst img { flex: none; width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 3px 8px -4px rgba(196, 48, 79, .6); }
+  .inst .tx { flex: 1; min-width: 0; line-height: 1.25; }
+  .inst b { display: block; font: 700 14px var(--font-body); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inst small { display: block; margin-top: 1px; font: 500 12px var(--font-body); color: #9a7f8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inst .go { flex: none; height: 32px; padding: 0 14px 1px; border: 0; border-radius: 999px; background: var(--hot); color: #fff; font: 700 13.5px var(--font-body); box-shadow: 0 4px 10px -5px rgba(255, 90, 122, .9); }
+  .inst .go:active { transform: scale(.96); }
+  .inst .x { flex: none; width: 30px; height: 30px; margin-right: -4px; padding: 0; border: 0; border-radius: 50%; background: none; color: #b9a3ad; display: inline-flex; align-items: center; justify-content: center; }
+  .inst .x:active { background: rgba(196, 48, 79, .08); }
+  /* 설치 방법 창 */
+  .isteps { margin: 12px 0 0; padding: 0; list-style: none; }
+  .isteps li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 8px; border-radius: 14px; background: var(--soft); font: 600 15.5px/1.45 var(--font-body); word-break: keep-all; }
+  .isteps .no { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--hot); color: #fff; font: 800 14px var(--font-body); display: flex; align-items: center; justify-content: center; }
+  .isteps .ico { display: inline-flex; vertical-align: -6px; width: 26px; height: 26px; border-radius: 7px; background: #fff; align-items: center; justify-content: center; color: #1a73e8; box-shadow: 0 0 0 1px #e3e3ea; }
+  .imsg { margin: 12px 0 0; font: 600 15px/1.55 var(--font-body); color: #55555f; word-break: keep-all; }
+  .imsg b { color: var(--rose); }
   .loading { text-align: center; color: var(--sub); padding: 60px 0; font: 600 15px var(--font-body); }
   /* 캐릭터 그림 (DIX): 불러오는 중 · 빈 목록 · 안내 화면 */
   .chr { display: block; margin: 0 auto 10px; height: auto; -webkit-user-drag: none; user-select: none; }
@@ -335,6 +353,12 @@
 <body>
   <div id="gate" hidden></div>
   <div id="arrow" hidden><svg viewBox="0 0 56 70" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M28 6v54M8 40l20 20 20-20"/></svg></div>
+  <div class="inst" id="inst" hidden><div class="in">
+    <img src="icon-192.png" alt="">
+    <span class="tx"><b>공지사항 앱으로 보기</b><small>홈 화면에 두면 바로 열 수 있어요</small></span>
+    <button class="go" id="instGo">설치</button>
+    <button class="x" id="instX" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+  </div></div>
   <main id="main"><div class="loading"><img class="chr" src="img/face.webp" alt="">불러오는 중…</div></main>
   <!-- 넓은 화면: 앱 옆 빈 곳의 손잡이 (누르면 앱이 그쪽으로 옮겨감) -->
   <button class="mvh l" id="mvL" aria-label="앱을 왼쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="2" width="8.5" height="14" rx="2.2"/><path d="M15.5 13.2h1.5"/><path d="M9 9H1.8M4.6 6.2L1.8 9l2.8 2.8"/></svg></button>
@@ -388,6 +412,17 @@
     </div>
   </div>
 
+  <!-- 앱 설치 방법 (자동 설치가 안 되는 브라우저) -->
+  <div class="sheetbg" id="instbg">
+    <div class="sheet">
+      <div class="achead">
+        <h3 id="instT">앱 설치하기</h3>
+        <button class="acx" id="instClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+      </div>
+      <div id="instBody"></div>
+      <div class="actions" id="instAct"></div>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
   <div class="sheetbg" id="updbg">
     <div class="sheet">
@@ -431,23 +466,21 @@
 </script>
 <script>
 // ---------- 관리자 링크 열쇠 (보는 사람은 열쇠 없이 바로) ----------
-//  · 관리자 링크(#k=…)로 한 번 열면 이 기기에 열쇠를 저장 → 공지 쓰기 버튼이 보임
+//  · 관리자 링크(#k=…)로 들어온 그 창(탭)에서만 관리자 → 공지 쓰기 버튼이 보임
+//  · 기기에 저장하지 않음: 그냥 주소 · 홈 화면 앱으로 열면 늘 보는 사람 화면 (쓰려면 관리자 링크로 다시 들어오기)
+//  · 같은 탭에서 새로고침은 관리자 그대로 (sessionStorage) · 탭을 닫으면 끝
 //  · 열쇠가 끊기면(KEYS 시트 체크 해제) 열쇠를 지우고 보통 화면으로
 (function () {
   var KEY_STORE = "notice_key";
-  var ua = navigator.userAgent;
-  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (/Android/i.test(ua)) document.documentElement.classList.add("android");
-  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
-  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("android");
+  function store(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  try { localStorage.removeItem(KEY_STORE); } catch (e) {}              // 예전 버전이 기기에 저장해 둔 열쇠 지우기
   var m = (location.search + "&" + location.hash.replace(/^#/, "")).match(/[?&]k=([A-Za-z0-9_-]{16,})/);
   if (m) store(KEY_STORE, m[1]);
   var key = load(KEY_STORE);
   var base = location.origin + location.pathname;
-  // 주소창에서 열쇠 지우기 (남의 눈에 안 띄게) — 단, 아이폰 Safari 관리자는 홈 화면에 추가할 때 필요해서 남겨 둠
-  if (isIOS && !standalone && key) { if (location.href !== base + "?k=" + key) history.replaceState(null, "", base + "?k=" + key); }
-  else if (location.search || location.hash) history.replaceState(null, "", base);
+  if (location.search || location.hash) history.replaceState(null, "", base);   // 주소창에서 열쇠 지우기 (남의 눈에 안 띄게)
   window.NOTICE_KEY = key;
   window.noticeDenied = function () {
     store(KEY_STORE, null); window.NOTICE_KEY = key = null;
@@ -496,7 +529,7 @@
     return days < 7 ? days + "일 전" : md(d);
   }
   function ampm(d) { var h = d.getHours(); return (h < 12 ? "오전 " : "오후 ") + ((h + 11) % 12 + 1) + ":" + pad(d.getMinutes()); }
-  function isAdmin() { return !!(state.all && state.all.me && state.all.me.admin); }
+  function isAdmin() { return !!(window.NOTICE_KEY && state.all && state.all.me && state.all.me.admin); }
   function isNew(n) { return !read[n.id] && (Date.now() - parseAt(n.at).getTime()) < NEW_DAYS * 864e5; }
   function markRead(n) { if (read[n.id]) return; read[n.id] = 1; try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }
   function catOf(n) { return CATS[n.cat] || CATS[0]; }
@@ -539,6 +572,8 @@
   var ICON_REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
   var ICON_OK = '<svg class="ok" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var ICON_PIN = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M15.6 2.9a1 1 0 0 1 1.4 0l4.1 4.1a1 1 0 0 1 0 1.4l-1.3 1.3a1 1 0 0 1-1 .25l-2.4 2.4.2 3.4a1 1 0 0 1-.3.8l-1 1a1 1 0 0 1-1.4 0L4.8 8.4a1 1 0 0 1 0-1.4l1-1a1 1 0 0 1 .8-.3l3.4.2 2.4-2.4a1 1 0 0 1 .25-1z"/><path d="M8.6 14.4L3.5 19.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var ICON_WIDEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>';
+  var ICON_NARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h7M22 12h-7M5 8l4 4-4 4M19 8l-4 4 4 4"/></svg>';
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
 
   function render() {
@@ -572,9 +607,11 @@
       '<button class="segb' + (state.mode === "all" ? " on" : "") + '" data-mode="all">' + (state.cat < 0 ? "전체" : CATS[state.cat][0]) + '<span class="cnt">' + counts[state.cat + 1] + "</span></button>" +
       '<button class="segb' + (state.mode === "new" ? " on" : "") + '" data-mode="new">안 읽음' + (unread.length ? '<span class="cnt">' + unread.length + "</span>" : "") + "</button>" +
       '<label class="search">' + ICON_SEARCH + '<input id="q" type="search" placeholder="찾기" value="' + esc(state.q) + '" autocomplete="off" enterkeyhint="search"></label></div>';
+    h += '<div class="list">';
     if (!list.length) h += '<div class="empty">' + (state.mode === "new" && !state.q ? '<img class="chr wide" src="img/wink.webp" alt="">새 공지를 모두 읽었어요!' :
       '<img class="chr" src="img/meh.webp" alt="">' + (state.q ? "찾는 공지가 없어요" : "아직 공지가 없어요")) + "</div>";
     list.forEach(function (n) { h += cardHtml(n, false); });
+    h += "</div>";
     var hadFocus = document.activeElement && document.activeElement.id === "q", pos = hadFocus ? document.activeElement.selectionStart : 0;
     m.innerHTML = h;
     if (hadFocus) { var qi = $("q"); qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (e) {} }
@@ -584,7 +621,9 @@
     var t = new Date();
     var h = '<div class="top"><div class="tab"><span class="nm">' + ICON_MEGA + "<span>공지사항</span></span>" +
       '<span class="dt">' + pad(t.getMonth() + 1) + ". " + pad(t.getDate()) + "<small>" + DAYS_KO[t.getDay()] + "</small></span></div>" +
-      '<span class="tright">' + (isAdmin() ? '<span class="adm">관리자</span>' : "") + '<span class="status"></span><button class="ibtn' + (state.loading ? " spin" : "") + '" data-act="refresh" title="새로고침">' + ICON_REFRESH + "</button></span></div>";
+      '<span class="tright">' + (isAdmin() ? '<span class="adm">관리자</span>' : "") + '<span class="status"></span>' +
+      (document.documentElement.classList.contains("pc") ? '<button class="ibtn' + (wideView ? " on" : "") + '" data-act="widen" title="' + (wideView ? "좁게 보기" : "넓게 보기") + '">' + (wideView ? ICON_NARROW : ICON_WIDEN) + "</button>" : "") +
+      '<button class="ibtn' + (state.loading ? " spin" : "") + '" data-act="refresh" title="새로고침">' + ICON_REFRESH + "</button></span></div>";
     return bare ? "" : h;
   }
   function cardHtml(n, full) {
@@ -619,6 +658,7 @@
   $("main").addEventListener("click", function (e) {
     var t = e.target;
     if (t.closest('[data-act="refresh"]')) { load(); return; }
+    if (t.closest('[data-act="widen"]')) { setWide(!wideView); return; }
     var cat = t.closest("[data-cat]");
     if (cat) { state.cat = +cat.getAttribute("data-cat"); state.mode = "all"; render(); return; }
     var sb = t.closest("[data-mode]");
@@ -635,12 +675,12 @@
     if (id === "actbg") { state.act = null; closeDel(); }
     if (!document.querySelector(".sheetbg.open")) document.body.style.overflow = "";
   }
-  ["actbg", "sheetbg"].forEach(function (id) {
+  ["actbg", "sheetbg", "instbg"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === this) closeBg(id); });
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if ($("sheetbg").classList.contains("open")) closeBg("sheetbg"); else if ($("actbg").classList.contains("open")) closeBg("actbg");
+    if ($("instbg").classList.contains("open")) closeBg("instbg"); else if ($("sheetbg").classList.contains("open")) closeBg("sheetbg"); else if ($("actbg").classList.contains("open")) closeBg("actbg");
   });
   window.appBusy = function () { return state.saving || !!document.querySelector("#actbg.open, #sheetbg.open"); };
 
@@ -756,14 +796,26 @@
   }
 
   // ---------- 넓은 화면: 앱 위치 (왼쪽 -1 · 가운데 0 · 오른쪽 1) — 예약 앱과 같음 ----------
-  var POS_KEY = "notice_pos", WIDE_MIN = 600, appPos = 0;
-  try { appPos = Math.max(-1, Math.min(1, parseInt(localStorage.getItem(POS_KEY), 10) || 0)); } catch (e) {}
+  //  · PC(마우스)는 옮기지 않고 가운데 고정 + 조금 넓게 · [넓게 보기] 버튼으로 더 넓게 (기억함)
+  //  · 태블릿 · 펼친 폴더블(손가락)만 좌우로 옮김
+  var POS_KEY = "notice_pos", WIDE_KEY = "notice_wide", WIDE_MIN = 600, appPos = 0, wideView = false;
+  var PC_MQ = window.matchMedia ? matchMedia("(hover: hover) and (pointer: fine)") : { matches: false };
+  try { appPos = Math.max(-1, Math.min(1, parseInt(localStorage.getItem(POS_KEY), 10) || 0)); wideView = localStorage.getItem(WIDE_KEY) === "1"; } catch (e) {}
+  function isPC() { return PC_MQ.matches && document.documentElement.clientWidth >= WIDE_MIN; }
   function appShift() {
     var root = document.documentElement, mw = parseFloat(getComputedStyle(root).getPropertyValue("--maxw")) || 470, vw = root.clientWidth;
-    return vw >= WIDE_MIN ? Math.round(appPos * Math.max(0, (vw - mw) / 2 - 8)) : 0;
+    return vw >= WIDE_MIN && !isPC() ? Math.round(appPos * Math.max(0, (vw - mw) / 2 - 8)) : 0;
+  }
+  function setWide(on) {
+    wideView = on;
+    try { localStorage.setItem(WIDE_KEY, on ? "1" : "0"); } catch (e) {}
+    applyPos(); render();
   }
   function applyPos() {
-    var root = document.documentElement, wide = root.clientWidth >= WIDE_MIN;
+    var root = document.documentElement, pc = isPC(), was = root.classList.contains("pc"), wide = root.clientWidth >= WIDE_MIN && !pc;
+    root.classList.toggle("pc", pc);
+    root.classList.toggle("wideview", pc && wideView);
+    if (was !== pc && state.all) setTimeout(render, 0);               // PC ↔ 태블릿 크기가 바뀌면 [넓게 보기] 버튼을 넣거나 뺌
     root.classList.toggle("wide", wide);
     root.setAttribute("data-pos", wide ? appPos : 0);
     root.style.setProperty("--shift", appShift() + "px");
@@ -815,7 +867,7 @@
     var depth = 0, skip = false, lastBack = 0, syncQ = false;
     function want() {
       var sh = $("actbg").querySelector(".sheet");
-      return (($("actbg").classList.contains("open") || $("sheetbg").classList.contains("open")) ? 1 : 0) + (sh.classList.contains("delmode") ? 1 : 0);
+      return (($("actbg").classList.contains("open") || $("sheetbg").classList.contains("open") || $("instbg").classList.contains("open")) ? 1 : 0) + (sh.classList.contains("delmode") ? 1 : 0);
     }
     function sync() {
       syncQ = false;
@@ -829,12 +881,14 @@
     var mo = new MutationObserver(later);
     ["actbg", "sheetbg"].forEach(function (id) { mo.observe($(id), { attributes: true, attributeFilter: ["class"] }); });
     mo.observe($("actbg").querySelector(".sheet"), { attributes: true, attributeFilter: ["class"] });
+    mo.observe($("instbg"), { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("popstate", function () {
       if (skip) { skip = false; sync(); return; }
       if (depth > 0) {
         depth--;
         if ($("updbg").classList.contains("open")) { later(); return; }
         if ($("actbg").querySelector(".sheet").classList.contains("delmode")) closeDel();
+        else if ($("instbg").classList.contains("open")) closeBg("instbg");
         else if ($("sheetbg").classList.contains("open")) closeBg("sheetbg");
         else closeBg("actbg");
         later();
@@ -846,6 +900,64 @@
       history.pushState({ app: "guard" }, "");
       toast("한 번 더 뒤로 가기를 누르면 종료돼요");
     });
+  })();
+
+  // ---------- 웹으로 열었을 때: 맨 위 앱 설치 띠 ----------
+  //  · 앱(홈 화면)으로 연 게 아니면 늘 보임 · X 로 닫으면 이번에만 숨김 (다음에 열면 다시 보임)
+  //  · [설치]: 크롬 · 엣지 · 삼성 인터넷(안드로이드 · PC)은 바로 설치 창 / 아이폰 · 카톡 · 다른 앱 안 브라우저는 방법 안내
+  (function () {
+    var ua = navigator.userAgent;
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua), isKakao = /KAKAOTALK/i.test(ua);
+    var isInApp = /NAVER|BAND\/|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+    var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    var bip = null, bar = $("inst");
+    var SHARE = '<span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg></span>';
+    var PLUS = '<span class="ico" style="color:#2b2b33"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>';
+    var DOTS3 = '<span class="ico" style="color:#2b2b33;font-weight:900">⋮</span>';
+    function hidden() { try { return sessionStorage.getItem("notice_inst_x") === "1"; } catch (e) { return false; } }
+    function show() { bar.hidden = standalone || hidden() || !API_URL; }
+    show();
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); bip = e; });
+    window.addEventListener("appinstalled", function () { bar.hidden = true; closeBg("instbg"); toast("설치됐어요! 홈 화면에서 열어 주세요"); });
+    $("instX").onclick = function () { try { sessionStorage.setItem("notice_inst_x", "1"); } catch (e) {} bar.hidden = true; };
+    function url() { return location.origin + location.pathname; }
+    function steps(list) { return '<ol class="isteps">' + list.map(function (t, i) { return '<li><span class="no">' + (i + 1) + "</span><span>" + t + "</span></li>"; }).join("") + "</ol>"; }
+    function guide(title, body, btns) {
+      $("instT").textContent = title; $("instBody").innerHTML = body;
+      $("instAct").innerHTML = btns || '<button class="b-cancel" data-i="close">닫기</button>';
+      openBg("instbg");
+    }
+    function copy() {
+      var t = url();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("주소를 복사했어요"); }, function () { toast(t); });
+      else toast(t);
+    }
+    $("instAct").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-i]"); if (!b) return;
+      var a = b.getAttribute("data-i");
+      if (a === "close") closeBg("instbg");
+      else if (a === "copy") copy();
+      else if (a === "kakao") location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url());
+      else if (a === "chrome") location.href = "intent://" + url().replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url()) + ";end";
+    });
+    $("instClose").onclick = function () { closeBg("instbg"); };
+    $("instGo").onclick = function () {
+      if (bip) {                                                           // 바로 설치 창
+        bip.prompt();
+        bip.userChoice.then(function (c) { if (c.outcome === "accepted") bar.hidden = true; });
+        bip = null; return;
+      }
+      if (isKakao) return guide("다른 브라우저로 열어 주세요", '<p class="imsg">카카오톡 안에서는 설치가 안 돼요.<br>아래 버튼으로 ' + (isIOS ? "<b>Safari</b>" : "<b>Chrome</b>") + "에서 열고 다시 [설치]를 눌러 주세요.</p>",
+        '<button class="b-cancel" data-i="copy">주소 복사</button><button class="b-save" data-i="kakao">' + (isIOS ? "Safari로 열기" : "Chrome으로 열기") + "</button>");
+      if (isInApp && isAndroid) return guide("Chrome으로 열어 주세요", '<p class="imsg">이 앱 안에서는 설치가 안 돼요.<br><b>Chrome</b>에서 열고 다시 [설치]를 눌러 주세요.</p>',
+        '<button class="b-cancel" data-i="copy">주소 복사</button><button class="b-save" data-i="chrome">Chrome으로 열기</button>');
+      if (isIOS) return guide("홈 화면에 추가하기", steps(["화면 아래(또는 위) " + SHARE + " <b>공유</b> 버튼 누르기", "아래로 내려서 " + PLUS + " <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b> 누르기"]) +
+        (isInApp ? '<p class="imsg">이 앱 안에서 안 보이면 <b>···</b> → <b>Safari로 열기</b> 뒤에 해 주세요.</p>' : ""));
+      if (isAndroid) return guide("앱 설치하기", steps(["오른쪽 위 " + DOTS3 + " 메뉴 누르기", "<b>앱 설치</b> 또는 <b>홈 화면에 추가</b> 누르기"]));
+      guide("앱 설치하기", steps(["<b>Chrome</b> 또는 <b>Edge</b>로 열기", "주소창 오른쪽 끝의 <b>설치 아이콘</b>(모니터 + 화살표) 누르기", "<b>설치</b> 누르기"]) +
+        '<p class="imsg">Safari · Firefox 는 PC 설치를 지원하지 않아요.</p>', '<button class="b-cancel" data-i="copy">주소 복사</button><button class="b-save" data-i="close">확인</button>');
+    };
   })();
 
   // ---------- 자동 새로고침 ----------
@@ -863,7 +975,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "넓은 화면 좌우 이동 · 뒤로가기 추가";
+  var UPD_NOTE = "앱 설치 띠 · PC 넓게 보기 추가";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
