@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>공지사항</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.11.30a";</script>
+<script>var APP_VERSION = "2026.12.01a";</script>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,11 +16,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json" id="mf">
 <script>
-  // 아이폰 Safari: manifest 를 떼야 "홈 화면에 추가"가 초대 열쇠(?k=)가 붙은 지금 주소로 저장됨
+  // 아이폰 Safari + 관리자: manifest 를 떼야 "홈 화면에 추가"가 관리자 열쇠(?k=)가 붙은 지금 주소로 저장됨
+  //  (아이폰 홈 화면 앱은 Safari 와 저장 공간이 따로라서) · 그냥 보는 사람은 그대로
   (function () {
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var sa = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-    if (ios && !sa) { var m = document.getElementById("mf"); if (m) m.parentNode.removeChild(m); }
+    var k = /[?&#]k=/.test(location.search + location.hash); try { k = k || !!localStorage.getItem("notice_key"); } catch (e) {}
+    if (ios && !sa && k) { var m = document.getElementById("mf"); if (m) m.parentNode.removeChild(m); }
   })();
 </script>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -84,6 +86,7 @@
   .ibtn svg { width: 16px; height: 16px; }
   .ibtn.spin svg { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .adm { height: 22px; padding: 0 8px 1px; border-radius: 999px; background: var(--soft); color: var(--hot); display: inline-flex; align-items: center; font: 700 11px var(--font-body); }
   .status { display: inline-flex; align-items: center; gap: 4px; font: 600 11.5px/1 var(--font-body); color: var(--sub); }
   .status.err { color: #c62828; }
   .status .ok { flex: none; color: #b5b5bf; position: relative; top: -.5px; }
@@ -285,7 +288,7 @@
   .navfill { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: env(safe-area-inset-bottom); z-index: 200; background: var(--hot); pointer-events: none; }
   .android .navfill { display: block; }
 
-  /* ---------- 설치 안내 · 초대 링크 화면 ---------- */
+  /* ---------- 안내 화면 (웹앱 주소가 없을 때) ---------- */
   #gate[hidden], #arrow[hidden] { display: none !important; }
   #gate { position: fixed; inset: 0; z-index: 100; overflow: auto; background: #fff; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     padding: calc(32px + env(safe-area-inset-top)) 24px calc(130px + env(safe-area-inset-bottom)); font-family: var(--font-body); color: var(--ink); }
@@ -373,7 +376,7 @@
 <script>
   // =============================================================
   // 서버 부르기 (Apps Script doPost) — 예약 앱과 같은 방식
-  //  · 요청: { k: 초대 링크 열쇠, fn: 함수명, args: [인자] } / 응답: { ok, data } 또는 { ok: false, error, auth }
+  //  · 요청: { k: 관리자 열쇠(없으면 ""), fn: 함수명, args: [인자] } / 응답: { ok, data } 또는 { ok: false, error, auth }
   // =============================================================
   function callApi(fn, args) {
     var ac = window.AbortController ? new AbortController() : null, to = ac ? setTimeout(function () { ac.abort(); }, 20000) : 0;
@@ -401,116 +404,35 @@
   window.toast = toast;
 </script>
 <script>
-// ---------- 초대 링크 열쇠 + 설치 안내 화면 (예약 앱과 같음) ----------
+// ---------- 관리자 링크 열쇠 (보는 사람은 열쇠 없이 바로) ----------
+//  · 관리자 링크(#k=…)로 한 번 열면 이 기기에 열쇠를 저장 → 공지 쓰기 버튼이 보임
+//  · 열쇠가 끊기면(KEYS 시트 체크 해제) 열쇠를 지우고 보통 화면으로
 (function () {
   var KEY_STORE = "notice_key";
   var ua = navigator.userAgent;
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var isAndroid = /Android/i.test(ua);
-  if (isAndroid) document.documentElement.classList.add("android");
-  var isKakao = /KAKAOTALK/i.test(ua);
-  var isInApp = /NAVER|BAND\/|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
-  var isIOSOther = isIOS && /CriOS|FxiOS|EdgiOS|Whale|NAVER|GSA\//.test(ua);
+  if (/Android/i.test(ua)) document.documentElement.classList.add("android");
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-  var mobile = isIOS || isAndroid;
-  var gate = document.getElementById("gate");
-  function $(id) { return document.getElementById(id); }
-  function openApp() { gate.hidden = true; $("arrow").hidden = true; }
-  var ICON = '<img class="chr" src="img/hello.webp" alt="">';
-  var SHARE = '<span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg></span>';
-  var PLUS = '<span class="ico" style="color:#2b2b33"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>';
-  var DOTS3 = '<span class="ico" style="color:#2b2b33;font-weight:900">⋮</span>';
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-
   var m = (location.search + "&" + location.hash.replace(/^#/, "")).match(/[?&]k=([A-Za-z0-9_-]{16,})/);
   if (m) store(KEY_STORE, m[1]);
   var key = load(KEY_STORE);
   var base = location.origin + location.pathname;
-  var keyUrl = key ? base + "?k=" + key : base;
-  if (isIOS && !standalone) {
-    if (key && location.href !== keyUrl) history.replaceState(null, "", keyUrl);
-  } else if (location.search || location.hash) {
-    history.replaceState(null, "", base);
-  }
-  function copy(text) {
-    function done() { toast("주소를 복사했어요"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
-    function fallback() {
-      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("주소를 길게 눌러 복사해 주세요"); }
-      document.body.removeChild(ta);
-    }
-  }
-  function show(html, arrow) { gate.hidden = false; $("arrow").hidden = !arrow; gate.innerHTML = ICON + html; }
-  function btn(id, cls, text) { return '<button class="btn ' + cls + '" id="' + id + '">' + text + "</button>"; }
-  function on(id, fn) { var el = $(id); if (el) el.onclick = fn; }
-  var skipBtn = btn("skip", "link", "설치 없이 바로 쓰기");
-  function screenNoUrl() { show("<h1>웹앱 주소를 넣어 주세요</h1><p class=\"msg\">index.html 맨 위<br><b>API_URL</b> 따옴표 안에 /exec 주소를 넣어 주세요.</p>"); }
-  function screenNoKey(cut) {
-    show("<h1>" + (cut ? "초대 링크가 끊겼어요" : "초대 링크로 열어 주세요") + "</h1><p class=\"msg\">" +
-      (cut ? "새 초대 링크를 받아서 다시 열어 주세요." : "받은 <b>초대 링크</b>를 눌러서 열어 주세요.") + "</p>");
-  }
-  function screenKakao() {
-    location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(keyUrl);
-    show("<h1>다른 브라우저로 열어 주세요</h1><p class=\"msg\">카카오톡 안에서는 설치가 안 돼요.<br>아래 버튼을 눌러 주세요.</p><div class=\"btns\">" +
-      btn("ext", "main", isIOS ? "Safari로 열기" : "Chrome으로 열기") + btn("cp", "sub", "주소 복사") + skipBtn + "</div>");
-    on("ext", function () { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(keyUrl); });
-    on("cp", function () { copy(keyUrl); });
-  }
-  function intentUrl() { return "intent://" + keyUrl.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(keyUrl) + ";end"; }
-  function screenInApp() {
-    if (isAndroid) {
-      location.href = intentUrl();
-      show("<h1>Chrome으로 열어 주세요</h1><p class=\"msg\">이 앱 안에서는 설치가 안 돼요.</p><div class=\"btns\">" + btn("ext", "main", "Chrome으로 열기") + btn("cp", "sub", "주소 복사") + skipBtn + "</div>");
-      on("ext", function () { location.href = intentUrl(); });
-    } else {
-      show("<h1>Safari로 열어 주세요</h1><ol class=\"steps\">" +
-        '<li><span class="no">1</span><span>화면 아래나 위의 <b>···</b> 또는 ' + SHARE + " 누르기</span></li>" +
-        '<li><span class="no">2</span><span><b>Safari로 열기</b> 누르기</span></li></ol><div class="btns">' + btn("cp", "sub", "주소 복사") + skipBtn + "</div>");
-    }
-    on("cp", function () { copy(keyUrl); });
-  }
-  function screenIOSOther() {
-    show("<h1>Safari로 열어 주세요</h1><p class=\"msg\">아이폰은 <b>Safari</b>에서만<br>홈 화면에 앱을 둘 수 있어요.</p><div class=\"btns\">" + btn("cp", "main", "주소 복사") + skipBtn + "</div>");
-    on("cp", function () { copy(keyUrl); });
-  }
-  function screenIOS() {
-    show("<h1>홈 화면에 앱 추가하기</h1><ol class=\"steps\">" +
-      '<li><span class="no">1</span><span>화면 아래 ' + SHARE + " 공유 버튼 누르기</span></li>" +
-      '<li><span class="no">2</span><span>아래로 내려서 ' + PLUS + " <b>홈 화면에 추가</b></span></li>" +
-      '<li><span class="no">3</span><span>오른쪽 위 <b>추가</b> 누르기</span></li></ol><div class="btns">' + skipBtn + "</div>", true);
-  }
-  var bip = null;
-  function screenAndroid() {
-    show("<h1>공지사항 앱 설치</h1><p class=\"msg\">버튼을 누르고 <b>설치</b>를 누르면<br>홈 화면에 앱이 생겨요.</p><div class=\"btns\">" +
-      btn("inst", "main", "앱 설치하기") + skipBtn + '</div><ol class="steps" id="manual" hidden>' +
-      '<li><span class="no">1</span><span>오른쪽 위 ' + DOTS3 + " 누르기</span></li>" +
-      '<li><span class="no">2</span><span><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> 누르기</span></li></ol>');
-    on("inst", function () {
-      if (bip) { bip.prompt(); bip.userChoice.then(function (c) { if (c.outcome === "accepted") screenInstalled(); }); bip = null; }
-      else { $("manual").hidden = false; $("inst").hidden = true; }
-    });
-  }
-  function screenInstalled() {
-    show("<h1>설치됐어요</h1><p class=\"msg\">이제 홈 화면의<br><b>공지사항</b> 아이콘으로 열어 주세요.</p><div class=\"btns\">" + btn("go", "sub", "여기서 바로 쓰기") + "</div>");
-    on("go", openApp);
-  }
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); bip = e; });
-  window.addEventListener("appinstalled", function () { if (!gate.hidden) screenInstalled(); });
-  document.addEventListener("click", function (e) { if (e.target.id === "skip") { try { sessionStorage.setItem("notice_skip", "1"); } catch (x) {} openApp(); } });
-
-  var skipped = false; try { skipped = sessionStorage.getItem("notice_skip") === "1"; } catch (e) {}
+  // 주소창에서 열쇠 지우기 (남의 눈에 안 띄게) — 단, 아이폰 Safari 관리자는 홈 화면에 추가할 때 필요해서 남겨 둠
+  if (isIOS && !standalone && key) { if (location.href !== base + "?k=" + key) history.replaceState(null, "", base + "?k=" + key); }
+  else if (location.search || location.hash) history.replaceState(null, "", base);
   window.NOTICE_KEY = key;
-  window.noticeDenied = function () { store(KEY_STORE, null); window.NOTICE_KEY = key = null; screenNoKey(true); };
-  if (!API_URL) screenNoUrl();
-  else if (!key) screenNoKey(false);
-  else if (isKakao) screenKakao();
-  else if (isInApp && !standalone) screenInApp();
-  else if (standalone || !mobile || skipped) openApp();
-  else if (isIOSOther) screenIOSOther();
-  else if (isIOS) screenIOS();
-  else screenAndroid();
+  window.noticeDenied = function () {
+    store(KEY_STORE, null); window.NOTICE_KEY = key = null;
+    if (location.search) history.replaceState(null, "", base);
+    toast("관리자 링크가 끊겼어요");
+  };
+  if (!API_URL) {
+    var gate = document.getElementById("gate");
+    gate.hidden = false;
+    gate.innerHTML = '<img class="chr" src="img/meh.webp" alt=""><h1>웹앱 주소를 넣어 주세요</h1><p class="msg">index.html 맨 위<br><b>API_URL</b> 따옴표 안에 /exec 주소를 넣어 주세요.</p>';
+  }
 })();
 </script>
 <script>
@@ -568,11 +490,11 @@
   // ---------- 불러오기 ----------
   try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c && c.notices) state.all = c; } catch (e) {}
   function load() {
-    if (state.loading || !window.NOTICE_KEY || !API_URL) return;
+    if (state.loading || !API_URL) return;
     state.loading = true; updateStatus();
     callApi("getAll").then(function (d) { state.loading = false; onAll(d); }, function (e) {
       state.loading = false;
-      if (e.auth) return window.noticeDenied();
+      if (e.auth) { window.noticeDenied(); return load(); }
       state.err = true; updateStatus();
       if (!state.all) render();
     });
@@ -635,7 +557,7 @@
     var t = new Date();
     var h = '<div class="top"><div class="tab"><span class="nm">' + ICON_MEGA + "<span>공지사항</span></span>" +
       '<span class="dt">' + pad(t.getMonth() + 1) + ". " + pad(t.getDate()) + "<small>" + DAYS_KO[t.getDay()] + "</small></span></div>" +
-      '<span class="tright"><span class="status"></span><button class="ibtn' + (state.loading ? " spin" : "") + '" data-act="refresh" title="새로고침">' + ICON_REFRESH + "</button></span></div>";
+      '<span class="tright">' + (isAdmin() ? '<span class="adm">관리자</span>' : "") + '<span class="status"></span><button class="ibtn' + (state.loading ? " spin" : "") + '" data-act="refresh" title="새로고침">' + ICON_REFRESH + "</button></span></div>";
     return bare ? "" : h;
   }
   function cardHtml(n, full) {
@@ -799,7 +721,7 @@
       onAll(d);
     }, function (e) {
       state.pend.splice(state.pend.indexOf(p), 1); state.saving = state.pend.length > 0;
-      if (e.auth) return window.noticeDenied();
+      if (e.auth) { window.noticeDenied(); load(); return; }
       toast(e && e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "저장하지 못했어요. 다시 해 주세요");
       render();
     });
@@ -820,7 +742,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "공지사항 앱 첫 버전";
+  var UPD_NOTE = "누구나 볼 수 있게 바뀌었어요";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
