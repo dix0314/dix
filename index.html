@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>공지사항</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.01d";</script>
+<script>var APP_VERSION = "2026.12.01e";</script>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -74,8 +74,7 @@
   html.pc.wideview { --maxw: 940px; }
   html.pc .sheet { max-width: 580px; }                                   /* 창은 넓게 봐도 읽기 좋은 폭 그대로 */
   html.pc main { transition: max-width .35s cubic-bezier(.2, .8, .2, 1); }
-  html.pc.wideview .list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4px; align-items: start; }
-  html.pc.wideview .list .empty { grid-column: 1 / -1; }
+  html.pc.wideview .memos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ibtn.on { background: var(--soft); color: var(--hot); }
   /* ---------- 웹으로 열었을 때: 맨 위 앱 설치 띠 (X 로 닫아도 다음에 열면 다시 보임) ---------- */
   .inst { position: sticky; top: 0; z-index: 40; background: linear-gradient(90deg, #ffe4eb, #fff0f4); box-shadow: inset 0 -1px 0 #f6d3dd; }
@@ -200,6 +199,45 @@
   .dwait { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 9px; border-radius: 999px; background: #fff; color: var(--hot); font: 700 11.5px var(--font-body); }
   .dwait i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: dotHop 1s ease-in-out infinite; }
   .nt.pend { opacity: .75; }
+  /* ---------- 공지 메모지: 3칸씩 · 위 가운데 빨간 압정에 매달림 (TIMELINE 메모지와 같은 압정 · 그림자) ----------
+     · 기울기는 JS 가 정함 (처음엔 0° · 흔들린 뒤엔 살짝 제멋대로 · 다시 열면 0°)
+     · 압정을 축으로 흔들림: 넓은 화면에서 앱을 옆으로 옮길 때 / 메모지를 손가락 · 마우스로 옆으로 밀 때 */
+  .memos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; margin: 4px 4px 0; padding-top: 6px; }
+  .memo {
+    position: relative; aspect-ratio: 3 / 4; padding: 13px 8px 8px; cursor: pointer; display: flex; flex-direction: column; overflow: visible;
+    background: linear-gradient(165deg, #fffefa 0%, #fff 45%, var(--tint) 100%); border-radius: 2px;
+    box-shadow: 0 8px 12px -8px rgba(90, 40, 60, .32), 0 1px 2px rgba(0, 0, 0, .05);
+    transform-origin: 50% 5px; will-change: transform; touch-action: pan-y;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  }
+  .memo::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--c); opacity: .85; border-radius: 2px 2px 0 0; }   /* 분류 색 띠 */
+  .memo::after {   /* 왼쪽 아래 접힌 귀퉁이 */
+    content: ''; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px;
+    background: linear-gradient(45deg, #fff 50%, var(--pill) 50%); box-shadow: 1px -1px 2px rgba(0, 0, 0, .07);
+  }
+  .memo .tack { position: absolute; z-index: 3; top: -4px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #ff9b9b 0, #e3262f 45%, #9b0d15 100%); box-shadow: 0 2px 3px rgba(0, 0, 0, .3); }
+  .memo.grab { cursor: grabbing; }
+  .memo .mph { flex: none; aspect-ratio: 4 / 3; margin-bottom: 7px; border-radius: 2px; overflow: hidden; background: var(--pill); box-shadow: 0 0 0 1px rgba(0, 0, 0, .04); }
+  .memo .mph img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; }
+  .memo .mt { flex: none; font: 700 13px/1.3 var(--font-title); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .memo.read .mt { font-weight: 400; -webkit-text-stroke: .25px currentColor; }
+  .memo .mb { flex: 1 1 auto; min-height: 0; margin-top: 4px; font: 500 11px/1.45 var(--font-body); color: #7a7a86; word-break: keep-all; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .memo.nophoto .mb { -webkit-line-clamp: 6; }
+  .memo.nophoto .mt { font-size: 14px; -webkit-line-clamp: 3; }
+  .memo .mm { flex: none; display: flex; align-items: center; gap: 4px; margin-top: 5px; padding-left: 9px; font: 600 10px/1 var(--font-body); color: #a597a0; white-space: nowrap; overflow: hidden; }
+  .memo .mm .mc { color: var(--d); font-weight: 700; }
+  .memo .mm .nw { margin-left: auto; padding: 2px 5px 2.5px; border-radius: 999px; background: var(--hot); color: #fff; font: 800 8.5px/1 var(--font-num); letter-spacing: .4px; }
+  .memo .mm svg { flex: none; color: var(--d); }
+  .memo .mm .dwait { height: 16px; padding: 0 6px; font-size: 9.5px; margin-left: auto; box-shadow: inset 0 0 0 1px #f6c9d1; }
+  .memo .mm .dwait i { width: 4px; height: 4px; }
+  .memo.pend { opacity: .7; }
+  .memos .empty { grid-column: 1 / -1; }
+  /* 상세 창 사진 */
+  .nt-ph { display: block; margin: -12px -14px 10px -19px; max-height: 46vh; overflow: hidden; background: #f3eef0; }
+  .nt-ph img { display: block; width: 100%; max-height: 46vh; object-fit: contain; }
   .empty { margin: 4px 4px 0; padding: 22px 16px; border: 1px dashed #e9d3da; border-radius: 14px; text-align: center; color: var(--sub); font: 600 15px/1.5 var(--font-body); }
 
   /* 상세 창 안의 공지 (전체 내용) */
@@ -308,10 +346,15 @@
   .b-kill.ready { color: #fff; }
   .actions .b-kill:disabled { opacity: 1; }
 
-  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 120; max-width: 90%; color: #fff; border-radius: 999px; padding: 12px 22px 14px; line-height: 1.25;
-    background: linear-gradient(180deg, rgba(66, 64, 80, .9), rgba(40, 38, 50, .9)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    font: 600 16px var(--font-body); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 24px -10px rgba(20,20,40,.55);
-    opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  /* 알림 알약: TIMELINE 앱과 같은 모양 (위쪽 가장자리에 빛 · 얇은 테) */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 120;
+    width: max-content; min-width: min(78%, 300px); max-width: 92%; box-sizing: border-box; text-align: center;
+    background: linear-gradient(180deg, rgba(58, 58, 72, .94), rgba(36, 36, 46, .94)); color: #fff; border-radius: 999px; padding: 12px 26px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 24px -10px rgba(20, 20, 40, .55);
+    font: 400 13px var(--font-body); letter-spacing: .1px; opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
   .toast.show { opacity: 1; }
   /* 새 버전 알림 알약 · 강제 업데이트 창 */
   .upd { position: fixed; z-index: 90; left: 50%; top: calc(10px + env(safe-area-inset-top)); max-width: calc(100% - 28px); display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border: 0; border-radius: 999px;
@@ -460,7 +503,7 @@
   function toast(msg) {
     var t = document.getElementById("toast");
     t.textContent = msg; t.classList.add("show");
-    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
   window.toast = toast;
 </script>
@@ -607,14 +650,15 @@
       '<button class="segb' + (state.mode === "all" ? " on" : "") + '" data-mode="all">' + (state.cat < 0 ? "전체" : CATS[state.cat][0]) + '<span class="cnt">' + counts[state.cat + 1] + "</span></button>" +
       '<button class="segb' + (state.mode === "new" ? " on" : "") + '" data-mode="new">안 읽음' + (unread.length ? '<span class="cnt">' + unread.length + "</span>" : "") + "</button>" +
       '<label class="search">' + ICON_SEARCH + '<input id="q" type="search" placeholder="찾기" value="' + esc(state.q) + '" autocomplete="off" enterkeyhint="search"></label></div>';
-    h += '<div class="list">';
+    h += '<div class="list memos">';
     if (!list.length) h += '<div class="empty">' + (state.mode === "new" && !state.q ? '<img class="chr wide" src="img/wink.webp" alt="">새 공지를 모두 읽었어요!' :
       '<img class="chr" src="img/meh.webp" alt="">' + (state.q ? "찾는 공지가 없어요" : "아직 공지가 없어요")) + "</div>";
-    list.forEach(function (n) { h += cardHtml(n, false); });
+    list.forEach(function (n) { h += memoHtml(n); });
     h += "</div>";
     var hadFocus = document.activeElement && document.activeElement.id === "q", pos = hadFocus ? document.activeElement.selectionStart : 0;
     m.innerHTML = h;
     if (hadFocus) { var qi = $("q"); qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (e) {} }
+    swingApply();
     updateStatus();
   }
   function topHtml(bare) {
@@ -626,6 +670,19 @@
       '<button class="ibtn' + (state.loading ? " spin" : "") + '" data-act="refresh" title="새로고침">' + ICON_REFRESH + "</button></span></div>";
     return bare ? "" : h;
   }
+  // 목록의 메모지 한 장: [압정] [사진] 제목 · 내용 몇 줄 · 날짜 · 분류 · NEW
+  function memoHtml(n) {
+    var p = pendOf(n.id); n = view(n);
+    var c = catOf(n), d = parseAt(n.at), nw = isNew(n);
+    var tail = p ? '<span class="dwait"><i></i>' + ({ add: "올리는 중", edit: "고치는 중", "delete": "지우는 중" })[p.mode] + "</span>"
+      : (nw ? '<span class="nw">NEW</span>' : "");
+    return '<div class="memo' + (n.photo ? "" : " nophoto") + (!nw ? " read" : "") + (p ? " pend" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
+      '<i class="tack"></i>' +
+      (n.photo ? '<div class="mph"><img src="' + esc(n.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\';this.closest(\'.memo\').classList.add(\'nophoto\')"></div>' : "") +
+      '<div class="mt">' + esc(n.title) + "</div>" +
+      (n.body ? '<div class="mb">' + esc(n.body) + "</div>" : '<div class="mb"></div>') +
+      '<div class="mm"><span class="mc">' + c[0] + "</span><span>" + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + "</span>" + tail + "</div></div>";
+  }
   function cardHtml(n, full) {
     var p = pendOf(n.id); n = view(n);
     var c = catOf(n), d = parseAt(n.at), nw = !full && isNew(n);
@@ -634,6 +691,7 @@
     if (p) st = '<span class="dwait"><i></i>' + ({ add: "올리는 중", edit: "고치는 중", "delete": "지우는 중" })[p.mode] + "</span>";
     var live = nw && n.cat === 1 && !p;
     return '<div class="nt' + (live ? " live" : "") + (!nw && !full ? " read" : "") + (p ? " pend" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
+      (full && n.photo ? '<a class="nt-ph" href="' + esc(n.photo) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(n.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></a>' : "") +
       '<div class="nt-top"><div class="nt-title">' + esc(n.title) + "</div>" + st + "</div>" +
       (n.body ? '<div class="nt-body">' + (full ? linkify(n.body) : esc(n.body)) + "</div>" : "") +
       '<div class="nt-meta"><span>' + md(d) + "</span>" + (n.by ? '<span class="sep"></span><span>' + esc(n.by) + "</span>" : "") +
@@ -664,6 +722,7 @@
     var sb = t.closest("[data-mode]");
     if (sb) { state.mode = sb.getAttribute("data-mode"); render(); return; }
     var it = t.closest("[data-id]");
+    if (it && it.classList.contains("memo") && Date.now() < swingNoClick) return;   // 옆으로 흔든 직후의 클릭은 열지 않음
     if (it) openAct(+it.getAttribute("data-id"));
   });
   $("main").addEventListener("input", function (e) { if (e.target.id === "q") { state.q = e.target.value.trim(); render(); } });
@@ -795,6 +854,89 @@
     });
   }
 
+  // ---------- 메모지 흔들기: 압정에 매달린 진자 ----------
+  //  · 각도 a, 속도 v, 쉬는 각도 r (공지 번호마다) · 화면을 다시 그려도(30초 새로고침) 그대로 이어짐
+  //  · 처음 열 때 모두 0° · 한 번 흔들리면 쉬는 각도가 -3.5° ~ 3.5° 아무 값으로 바뀜 (저장 안 함 → 다시 열면 0°)
+  //  · 앱이 옆으로 옮겨 갈 때: 반대쪽으로 휙 (메모지마다 힘 · 시작 시각이 조금씩 달라 자연스럽게)
+  //  · 메모지를 옆으로 밀면(손가락 · 마우스): 따라 기울었다가 놓으면 그 속도로 흔들흔들 (위아래로 밀면 그냥 스크롤)
+  var SW = {}, swingRaf = 0, swingLast = 0, swingNoClick = 0, SW_K = 58, SW_C = 2.1;
+  var swingCalm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function swingOf(id) { return SW[id] || (SW[id] = { a: 0, v: 0, r: 0, drag: false }); }
+  function newRest() { var r = (Math.random() * 2 - 1) * 3.5; return Math.abs(r) < .6 ? (r < 0 ? -.8 : .8) : r; }
+  function swingEl(id) { return document.querySelector('.memos .memo[data-id="' + id + '"]'); }
+  function swingSet(el, a) { el.style.transform = "rotate(" + a.toFixed(2) + "deg)"; }
+  function swingApply() {                                                 // 다시 그린 뒤: 지금 각도 그대로
+    Array.prototype.forEach.call(document.querySelectorAll(".memos .memo"), function (el) {
+      var s = SW[el.getAttribute("data-id")]; if (s) swingSet(el, s.a);
+    });
+  }
+  function swingRun() { if (!swingRaf) { swingLast = performance.now(); swingRaf = requestAnimationFrame(swingTick); } }
+  function swingTick(now) {
+    var dt = Math.min(.05, (now - swingLast) / 1000), busy = false; swingLast = now;
+    for (var id in SW) {
+      var s = SW[id]; if (s.drag) { busy = true; continue; }
+      if (s.wait > 0) { s.wait -= dt; busy = true; continue; }
+      if (Math.abs(s.a - s.r) < .02 && Math.abs(s.v) < .3) { if (s.a !== s.r) { s.a = s.r; s.v = 0; var e0 = swingEl(id); if (e0) swingSet(e0, s.a); } continue; }
+      for (var k = 0; k < 2; k++) {                                         // 반씩 두 번 계산 (빠르게 흔들어도 튀지 않게)
+        var h = dt / 2; s.v += (-SW_K * (s.a - s.r) - SW_C * s.v) * h; s.a += s.v * h;
+      }
+      s.a = Math.max(-48, Math.min(48, s.a));
+      var el = swingEl(id); if (el) swingSet(el, s.a);
+      busy = true;
+    }
+    swingRaf = busy ? requestAnimationFrame(swingTick) : 0;
+  }
+  function swingKick(dir, power) {
+    var els = document.querySelectorAll(".memos .memo");
+    Array.prototype.forEach.call(els, function (el, i) {
+      var s = swingOf(el.getAttribute("data-id"));
+      s.r = newRest();
+      if (swingCalm) { s.a = s.r; s.v = 0; swingSet(el, s.a); return; }
+      s.v += dir * power * (150 + Math.random() * 110);                     // 앱이 오른쪽으로 가면 메모지 아래쪽이 왼쪽으로 처짐 = 시계 방향(+)
+      s.wait = Math.random() * .09 + (i % 3) * .015;                        // 조금씩 늦게 출발
+    });
+    swingRun();
+  }
+  // 메모지를 옆으로 밀어서 흔들기
+  (function () {
+    var cur = null;
+    $("main").addEventListener("pointerdown", function (e) {
+      var el = e.target.closest && e.target.closest(".memos .memo");
+      if (!el || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var r = el.getBoundingClientRect();
+      cur = { el: el, id: el.getAttribute("data-id"), x: e.clientX, y: e.clientY, pid: e.pointerId, on: false, L: Math.max(60, r.height * .85), hist: [] };
+    });
+    $("main").addEventListener("pointermove", function (e) {
+      if (!cur || e.pointerId !== cur.pid) return;
+      var dx = e.clientX - cur.x, dy = e.clientY - cur.y;
+      if (!cur.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { cur = null; return; }   // 위아래 = 스크롤
+        if (Math.abs(dx) < 7) return;
+        cur.on = true; var s0 = swingOf(cur.id); s0.drag = true; s0.base = s0.a; s0.v = 0;
+        cur.el.classList.add("grab"); try { cur.el.setPointerCapture(e.pointerId); } catch (x) {}
+      }
+      var s = swingOf(cur.id);
+      s.a = Math.max(-45, Math.min(45, s.base + Math.atan2(dx, cur.L) * 180 / Math.PI));
+      swingSet(cur.el, s.a);
+      cur.hist.push({ t: performance.now(), a: s.a }); if (cur.hist.length > 6) cur.hist.shift();
+      e.preventDefault();
+    });
+    function end(e) {
+      if (!cur || e.pointerId !== cur.pid) return;
+      if (cur.on) {
+        var s = swingOf(cur.id), h = cur.hist, v = 0;
+        if (h.length > 1) { var a0 = h[0], a1 = h[h.length - 1], dt = (a1.t - a0.t) / 1000; if (dt > 0) v = (a1.a - a0.a) / dt; }
+        s.v = Math.max(-500, Math.min(500, v)); s.drag = false; s.r = newRest();
+        cur.el.classList.remove("grab");
+        swingNoClick = Date.now() + 350;
+        if (swingCalm) { s.a = s.r; s.v = 0; swingSet(cur.el, s.a); } else swingRun();
+      }
+      cur = null;
+    }
+    $("main").addEventListener("pointerup", end);
+    $("main").addEventListener("pointercancel", end);
+  })();
+
   // ---------- 넓은 화면: 앱 위치 (왼쪽 -1 · 가운데 0 · 오른쪽 1) — 예약 앱과 같음 ----------
   //  · PC(마우스)는 옮기지 않고 가운데 고정 + 조금 넓게 · [넓게 보기] 버튼으로 더 넓게 (기억함)
   //  · 태블릿 · 펼친 폴더블(손가락)만 좌우로 옮김
@@ -810,6 +952,7 @@
     wideView = on;
     try { localStorage.setItem(WIDE_KEY, on ? "1" : "0"); } catch (e) {}
     applyPos(); render();
+    swingKick(Math.random() < .5 ? -1 : 1, .55);                           // 넓게 · 좁게: 살짝 흔들림
   }
   function applyPos() {
     var root = document.documentElement, pc = isPC(), was = root.classList.contains("pc"), wide = root.clientWidth >= WIDE_MIN && !pc;
@@ -826,6 +969,7 @@
     appPos = n;
     try { localStorage.setItem(POS_KEY, String(n)); } catch (e) {}
     applyPos();
+    swingKick(d, 1);                                                       // 앱이 옆으로 가면 메모지가 반대로 휙 → 흔들흔들
   }
   function mvTap(el, d) { el.classList.add("tap"); setTimeout(function () { el.classList.remove("tap"); }, 180); el.blur(); movePos(d); }
   $("mvL").onclick = function () { mvTap(this, -1); };
@@ -975,7 +1119,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "앱 설치 띠 · PC 넓게 보기 추가";
+  var UPD_NOTE = "공지가 메모지로 바뀌었어요 · 사진 · 흔들기";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
