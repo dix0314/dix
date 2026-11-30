@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>공지사항</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.01f";</script>
+<script>var APP_VERSION = "2026.12.01g";</script>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -218,6 +218,8 @@
     background: radial-gradient(circle at 35% 32%, #ff9b9b 0, #e3262f 45%, #9b0d15 100%); box-shadow: 0 2px 3px rgba(0, 0, 0, .3); }
   .memo.grab { cursor: grabbing; }
   .memo .mph { flex: none; aspect-ratio: 4 / 3; margin-bottom: 7px; border-radius: 2px; overflow: hidden; background: var(--pill); box-shadow: 0 0 0 1px rgba(0, 0, 0, .04); }
+  .memo .mph.wait { background: linear-gradient(100deg, var(--pill) 30%, #fff 50%, var(--pill) 70%) 0 0 / 250% 100%; animation: phWait 1.3s linear infinite; }
+  @keyframes phWait { from { background-position: 100% 0; } to { background-position: -150% 0; } }
   .memo .mph img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; }
   .memo .mt { flex: none; font: 700 13px/1.3 var(--font-title); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -413,7 +415,7 @@
 // 공지 화면
 // =============================================================
 (function () {
-  var REFRESH_MS = 30000;
+  var REFRESH_MS = 20000;   // 시트를 고치면 늦어도 20 ~ 30초 안에 보임 (다시 열 때는 바로)
   var CACHE_KEY = "notice_cache_v1", READ_KEY = "notice_read_v1";
   var DAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
   var NEW_DAYS = 14;   // 이 날수 안에 올라온 공지 중 안 읽은 것만 NEW
@@ -446,6 +448,61 @@
   function isNew(n) { return !read[n.id] && (Date.now() - parseAt(n.at).getTime()) < NEW_DAYS * 864e5; }
   function markRead(n) { if (read[n.id]) return; read[n.id] = 1; try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }
   function catOf(n) { return CATS[n.cat] || CATS[0]; }
+
+  // ---------- 사진 (TIMELINE 앱과 같은 방식) ----------
+  //  · 시트 J열 사진은 서버가 받아서 data URL 로 보내 줌 (구글 사진 주소는 다른 사람 폰에서 바로 안 열릴 때가 많아서)
+  //  · 공지 번호로 부탁 → 받은 사진은 사진 주소별로 이 기기에 저장 (다음엔 바로 보임) · 시트에서 사진을 바꾸면 주소가 바뀌어 새로 받음
+  //  · 저장 공간이 모자라면 큰 사진만 긴 변 900px 로 줄여서 저장
+  var IMG_KEY = "notice_img_v1", imgCache = {}, imgFailed = {}, imgAsked = {}, imgQueue = [];
+  try { imgCache = JSON.parse(localStorage.getItem(IMG_KEY) || "{}") || {}; } catch (e) {}
+  function photoSrc(n) {                                               // 보여 줄 사진: data URL / "" (기다리는 중) / null (없음 · 실패)
+    if (!n.photo || imgFailed[n.photo]) return null;
+    if (imgCache[n.photo]) return imgCache[n.photo];
+    wantImg(n); return "";
+  }
+  function wantImg(n) {
+    if (imgAsked[n.photo]) return;
+    imgAsked[n.photo] = true; imgQueue.push(n);
+    clearTimeout(wantImg._t); wantImg._t = setTimeout(flushImgs, 0);
+  }
+  function flushImgs() {
+    var list = imgQueue.splice(0); if (!list.length) return;
+    callApi("getImages", [list.map(function (n) { return n.id; })]).then(function (map) {
+      var data = (map && map.data) || {};
+      list.forEach(function (n) { if (data[n.id]) imgCache[n.photo] = data[n.id]; else imgFailed[n.photo] = 1; });
+      saveImgs(); render();
+      if (state.act != null) { var a = find(state.act); if (a) fillAct(a); }
+    }, function () {
+      list.forEach(function (n) { delete imgAsked[n.photo]; });           // 서버 오류: 다음에 다시 부탁
+    });
+  }
+  function saveImgs() {
+    var keep = {};
+    (state.all ? state.all.notices : []).forEach(function (n) { if (imgCache[n.photo]) keep[n.photo] = imgCache[n.photo]; });
+    imgCache = keep;
+    try { localStorage.setItem(IMG_KEY, JSON.stringify(keep)); } catch (e) { shrinkImgs(keep); }
+  }
+  function shrinkImgs(keep) {
+    var urls = Object.keys(keep).filter(function (u) { return keep[u].length > 250000; }), left = urls.length;
+    function done() { if (--left > 0) return; try { localStorage.setItem(IMG_KEY, JSON.stringify(keep)); } catch (e) {} }
+    if (!left) return;
+    urls.forEach(function (u) {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var big = Math.max(im.naturalWidth, im.naturalHeight), k = big / 900;
+          if (k > 1) {
+            var c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth / k); c.height = Math.round(im.naturalHeight / k);
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+            var d = c.toDataURL("image/jpeg", .86);
+            if (d.length < keep[u].length) { keep[u] = d; imgCache[u] = d; }
+          }
+        } catch (e) {}
+        done();
+      };
+      im.onerror = done; im.src = keep[u];
+    });
+  }
   function vars(n) { var c = catOf(n); return "--c:" + c[1] + ";--tint:" + c[2] + ";--d:" + c[3] + ";--pill:" + c[4]; }
   function linkify(s) {
     return esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -538,9 +595,10 @@
   function memoHtml(n) {
     var c = catOf(n), d = parseAt(n.at), nw = isNew(n);
     var tail = nw ? '<span class="nw">NEW</span>' : "";
-    return '<div class="memo' + (n.photo ? "" : " nophoto") + (!nw ? " read" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
+    var ps = photoSrc(n);
+    return '<div class="memo' + (ps === null ? " nophoto" : "") + (!nw ? " read" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
       '<i class="tack"></i>' +
-      (n.photo ? '<div class="mph"><img src="' + esc(n.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\';this.closest(\'.memo\').classList.add(\'nophoto\')"></div>' : "") +
+      (ps === null ? "" : '<div class="mph' + (ps ? "" : " wait") + '">' + (ps ? '<img src="' + ps + '" alt="">' : "") + "</div>") +
       '<div class="mt">' + esc(n.title) + "</div>" +
       (n.body ? '<div class="mb">' + esc(n.body) + "</div>" : '<div class="mb"></div>') +
       '<div class="mm"><span class="mc">' + c[0] + "</span><span>" + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + "</span>" + tail + "</div></div>";
@@ -551,7 +609,7 @@
       (nw ? '<span class="st new">NEW</span>' : "") + '<span class="st">' + c[0] + "</span>";
     var live = nw && n.cat === 1;
     return '<div class="nt' + (live ? " live" : "") + (!nw && !full ? " read" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
-      (full && n.photo ? '<a class="nt-ph" href="' + esc(n.photo) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(n.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></a>' : "") +
+      (full && photoSrc(n) ? '<div class="nt-ph"><img src="' + photoSrc(n) + '" alt=""></div>' : "") +
       '<div class="nt-top"><div class="nt-title">' + esc(n.title) + "</div>" + st + "</div>" +
       (n.body ? '<div class="nt-body">' + (full ? linkify(n.body) : esc(n.body)) + "</div>" : "") +
       '<div class="nt-meta"><span>' + md(d) + "</span>" + (n.by ? '<span class="sep"></span><span>' + esc(n.by) + "</span>" : "") +
@@ -879,7 +937,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "넓게 보기 · 흔들림 조절";
+  var UPD_NOTE = "시트 사진이 보여요 · 더 빨리 반영";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
