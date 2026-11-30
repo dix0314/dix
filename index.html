@@ -494,7 +494,8 @@
     state.loading = true; updateStatus();
     callApi("getAll").then(function (d) { state.loading = false; onAll(d); }, function (e) {
       state.loading = false;
-      if (e.auth) { window.noticeDenied(); return load(); }
+      if (e.auth && window.NOTICE_KEY) { window.noticeDenied(); return load(); }   // 끊긴 관리자 열쇠: 지우고 보통으로 다시
+      if (e.auth) { state.err = true; updateStatus(); if (!state.all) render(); toast("서버가 예전 버전이에요 (Code.gs 새로 붙여 넣기 · 새 배포)"); return; }
       state.err = true; updateStatus();
       if (!state.all) render();
     });
@@ -721,7 +722,7 @@
       onAll(d);
     }, function (e) {
       state.pend.splice(state.pend.indexOf(p), 1); state.saving = state.pend.length > 0;
-      if (e.auth) { window.noticeDenied(); load(); return; }
+      if (e.auth && window.NOTICE_KEY) { window.noticeDenied(); load(); return; }
       toast(e && e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "저장하지 못했어요. 다시 해 주세요");
       render();
     });
