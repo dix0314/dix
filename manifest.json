@@ -1,15 +1,15 @@
 {
-  "name": "딕스 Dix",
-  "short_name": "딕스 Dix",
-  "description": "딕스 Dix 공지",
+  "name": "딕스Dix",
+  "short_name": "딕스Dix",
+  "description": "딕스Dix 공지",
   "lang": "ko",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1d2156",
-  "theme_color": "#1d2156",
+  "background_color": "#3b1a3a",
+  "theme_color": "#3b1a3a",
   "icons": [
     {
       "src": "icon-192.png",
