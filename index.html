@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.03b";</script>
+<script>var APP_VERSION = "2026.12.03c";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -147,27 +147,23 @@
   /* ---------- 티켓 카드: 왼쪽 큰 칸(사진 · 제목 · 내용 한 줄 · 남은 시간) + 오른쪽 떼는 칸(딕스 심볼 + 남은 시간 링) ----------
      · 색: 사진에서 가장 눈에 띄는 색을 뽑아서 (사진 없으면 공지 번호마다 돌아가는 색)
      · 안 읽은 공지: 테두리가 숨 쉬듯 빛나고 떼는 칸 위에 NEW / 읽은 공지: 딕스 우편 도장이 쾅
-     · 딕스 심볼 느낌: 흰 몸통 테두리 · 위 가운데 더듬이(여기에 매달려 흔들림) · 아이콘 줄무늬 · 꿰맨 자국(+) 절취선
-     · 넓은 카드라 흔들리는 각도는 폭에 맞춰 작게 */
+     · 위 가운데 압정에 매달려 흔들림 (넓은 카드라 각도는 폭에 맞춰 작게) */
   .tks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 16px; padding-top: 4px; }
-  .tks { gap: 30px 16px; padding-top: 14px; }
   .tk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 29%; height: 132px; cursor: pointer;
-    transform-origin: 50% -14px; will-change: transform; touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
-    filter: drop-shadow(0 7px 10px rgba(30, 6, 26, .38)); }
+    transform-origin: 50% 4px; will-change: transform; touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+    filter: drop-shadow(0 5px 0 rgba(30, 6, 26, .45)); }
   .tk.grab { cursor: grabbing; }
-  .tk .tack { position: absolute; z-index: 6; top: -21px; left: 50%; width: 54px; height: 24px; margin-left: -27px;   /* 더듬이: 딕스 모자처럼 */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 24'%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M21 24C20 14 15 7 5 6'/%3E%3Cpath d='M33 24C34 14 39 7 49 6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='5' cy='6' r='3.4'/%3E%3Ccircle cx='49' cy='6' r='3.4'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; filter: drop-shadow(0 2px 0 rgba(60, 12, 50, .45)); }
-  .tk .main, .tk .stub { position: relative; overflow: hidden; border: 3px solid rgba(255, 255, 255, .93); transition: border-color .4s; }
-  .tk .main { border-radius: 20px 6px 6px 20px; border-right-width: 0; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%); }
-  .tk .stub { border-radius: 6px 20px 20px 6px; border-left-width: 0;
+  .tk .tack { position: absolute; z-index: 6; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #ffe08a 0, #f2a91c 45%, #9c5a00 100%); box-shadow: 0 2px 3px rgba(0, 0, 0, .45); }
+  .tk .main, .tk .stub { position: relative; overflow: hidden; border: 3px solid var(--edge); transition: border-color .4s; }
+  .tk .main { border-radius: 16px 6px 6px 16px; border-right-width: 0; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%); }
+  .tk .stub { border-radius: 6px 16px 16px 6px; border-left: 2px dashed rgba(255, 255, 255, .5);
     background: linear-gradient(160deg, var(--s1) 0%, var(--s2) 100%);
     -webkit-mask: radial-gradient(circle 8px at 100% 50%, transparent 97%, #000), radial-gradient(circle 6px at 100% 20%, transparent 97%, #000), radial-gradient(circle 6px at 100% 80%, transparent 97%, #000);
     -webkit-mask-composite: source-in; mask: radial-gradient(circle 8px at 100% 50%, transparent 97%, #000), radial-gradient(circle 6px at 100% 20%, transparent 97%, #000), radial-gradient(circle 6px at 100% 80%, transparent 97%, #000);
     mask-composite: intersect; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding-right: 4px; }
-  .tk .main::before, .tk .stub::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;   /* 앱 아이콘과 같은 굵은 사선 줄무늬 */
-    background: repeating-linear-gradient(-62deg, rgba(255, 255, 255, .075) 0 20px, transparent 20px 40px); }
-  .tk .stitch { position: absolute; z-index: 4; top: 10px; bottom: 10px; right: calc(29% - 6px); width: 12px; pointer-events: none;   /* 절취선 = 날개 꿰맨 자국(+) */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cg stroke='%23fff' stroke-width='2.2' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M2 10h8M6 6v8'/%3E%3C/g%3E%3C/svg%3E") repeat-y center top / 12px 20px; }
+  .tk .main::before, .tk .stub::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 24px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 24px); }
   .tk .main::after, .tk .stub::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 42%; pointer-events: none; z-index: 1; background: linear-gradient(rgba(255, 255, 255, .16), transparent); }
   .tk .ph { position: absolute; right: 0; top: 0; bottom: 0; width: 56%; z-index: 0;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%); mask-image: linear-gradient(to right, transparent 0%, #000 55%); }
@@ -180,23 +176,23 @@
   .tk .ph.wait img { animation: phBob 1.3s ease-in-out infinite; }
   @keyframes phBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   @keyframes phWait { from { background-position: 100% 0; } to { background-position: -150% 0; } }
-  .tk .tt { position: absolute; z-index: 2; left: 16px; top: 14px; right: 16px; font-size: 21px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tk .ex { position: absolute; z-index: 2; left: 16px; right: 44%; top: 47px; font: 600 12.5px/1.5 var(--font-body);
+  .tk .tt { position: absolute; z-index: 2; left: 15px; top: 13px; right: 16px; font-size: 21px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tk .ex { position: absolute; z-index: 2; left: 15px; right: 44%; top: 46px; font: 600 12.5px/1.5 var(--font-body);
     white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tk.nophoto .ex { right: 14px; }
-  .tk .chip { position: absolute; z-index: 2; left: 11px; bottom: 11px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 4px; border-radius: 999px;
+  .tk .chip { position: absolute; z-index: 2; left: 10px; bottom: 11px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 4px; border-radius: 999px;
     background: var(--chip); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font: 800 12px var(--font-num); color: #fff; white-space: nowrap; letter-spacing: .2px; }
   .tk .chip i { width: 19px; height: 19px; border-radius: 50%; background: #fff4fa; color: #6a2160; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 #e8c3da; }
   .tk .chip i svg { width: 12px; height: 12px; }
   .tk .chip.soon { background: rgba(120, 0, 30, .6); }
   .tk .chip.soon i { color: #d4204a; }
   /* 떼는 칸: 남은 시간 링 + 가운데 딕스 심볼 + 아래 D-2 */
-  .tk .ring { position: relative; z-index: 2; width: 62px; height: 62px; }
+  .tk .ring { position: relative; z-index: 2; width: 58px; height: 58px; }
   .tk .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
   .tk .ring .tr { fill: none; stroke: rgba(40, 6, 34, .3); stroke-width: 5; }
   .tk .ring .pg { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .9s linear; }
-  .tk .ring img { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -20px 0 0 -19px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); -webkit-user-drag: none; }
+  .tk .ring img { position: absolute; left: 50%; top: 50%; width: 27px; height: 27px; margin: -14px 0 0 -13.5px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); -webkit-user-drag: none; }
   .tk .lab { position: relative; z-index: 2; font-size: 13px; line-height: 1; letter-spacing: .5px; -webkit-text-stroke-width: 1px; }
   .tk .nw { position: absolute; z-index: 4; top: 6px; right: 10px; padding: 3px 7px 4px; border-radius: 999px; background: linear-gradient(#ffe066, #ffb21e); color: #5a2d00;
     font: 900 9.5px/1 var(--font-num); letter-spacing: .8px; box-shadow: 0 2px 0 #a45f00; animation: nwHop 1.6s ease-in-out infinite; }
@@ -216,21 +212,19 @@
 
   /* ---------- 아래: SNS 바로가기 (유튜브 · 인스타그램 · 카페) ---------- */
   .sns { margin: 34px 0 0; text-align: center; }
-  .sns .row { display: flex; justify-content: center; gap: 20px; padding-top: 14px; }
+  .sns .row { display: flex; justify-content: center; gap: 18px; }
   .sns a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--sub); font: 700 12px var(--font-body); }
-  .sns a span.b { position: relative; width: 52px; height: 52px; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: #fff;
+  .sns a span.b { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -3px 0 rgba(0, 0, 0, .2), 0 4px 0 rgba(30, 6, 26, .5); transition: transform .15s; }
-  .sns a span.b::before {   /* 더듬이 (딕스 모자처럼) · 마우스를 올리면 살랑 */
-    content: ''; position: absolute; left: 50%; top: -15px; width: 40px; height: 18px; margin-left: -20px; transform-origin: 50% 100%;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 24'%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M21 24C20 14 15 7 5 6'/%3E%3Cpath d='M33 24C34 14 39 7 49 6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='5' cy='6' r='3.4'/%3E%3Ccircle cx='49' cy='6' r='3.4'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; filter: drop-shadow(0 1.5px 0 rgba(60, 12, 50, .5)); }
-  .sns a:hover span.b::before, .sns a:active span.b::before { animation: antWig .6s ease-in-out 2; }
-  @keyframes antWig { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
   .sns a:active span.b { transform: translateY(3px); }
   @media (hover: hover) { .sns a:hover span.b { transform: translateY(-2px); } .sns a:hover { color: #fff; } }
   .sns .yt span.b { background: linear-gradient(180deg, #ff4a4a, #d41d1d); }
   .sns .ig span.b { background: radial-gradient(circle at 30% 110%, #ffd776 0%, #f7754a 30%, #e2307f 60%, #8a3ad1 100%); }
   .sns .cf span.b { background: linear-gradient(180deg, #2fd16e, #03a94f); }
-  .sns svg { width: 28px; height: 28px; }
+  .sns svg { width: 32px; height: 32px; overflow: visible; }
+  .sns .ant { transform-origin: 12px 7px; }                               /* 아이콘 그림 안의 더듬이 · 마우스를 올리면 살랑 */
+  .sns a:hover .ant, .sns a:active .ant { animation: antWig .6s ease-in-out 2; }
+  @keyframes antWig { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
   .sns .cp { margin-top: 18px; font: 600 11px var(--font-body); color: rgba(226, 185, 211, .55); letter-spacing: .5px; }
 
   /* ---------- 아래에서 올라오는 창 (어두운 판) ---------- */
@@ -316,9 +310,9 @@
     <div id="listBox"><div class="loading"><img class="chr" src="img/face.webp" alt="">불러오는 중…</div></div>
     <footer class="sns">
       <div class="row">
-        <a class="yt" href="https://www.youtube.com/@%EB%94%95%EC%8A%A4" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15.1V8.9l5.2 3.1z"/></svg></span>유튜브</a>
-        <a class="ig" href="https://www.instagram.com/dix____xib/" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></span>인스타그램</a>
-        <a class="cf" href="https://cafe.naver.com/dixib" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9h12v5.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.2a2.3 2.3 0 0 1 0 4.6h-1.5"/><path d="M8.5 3.8c-.6.8.6 1.4 0 2.4M12 3.8c-.6.8.6 1.4 0 2.4"/></svg></span>카페</a>
+        <a class="yt" href="https://www.youtube.com/@%EB%94%95%EC%8A%A4" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10.2 6.2C9.8 3.9 8.3 2.4 6.2 2.2"/><path d="M13.8 6.2C14.2 3.9 15.7 2.4 17.8 2.2"/></g><g class="ant" fill="currentColor"><circle cx="6" cy="2.2" r="1.3"/><circle cx="18" cy="2.2" r="1.3"/></g><path fill="currentColor" d="M21.4 10.6a2.4 2.4 0 0 0-1.7-1.7C18.2 8.5 12 8.5 12 8.5s-6.2 0-7.7.4a2.4 2.4 0 0 0-1.7 1.7A23 23 0 0 0 2.3 14.8a23 23 0 0 0 .3 4.2 2.4 2.4 0 0 0 1.7 1.7c1.5.4 7.7.4 7.7.4s6.2 0 7.7-.4a2.4 2.4 0 0 0 1.7-1.7 23 23 0 0 0 .3-4.2 23 23 0 0 0-.3-4.2zM10 17.5v-5.4l4.6 2.7z"/></svg></span>유튜브</a>
+        <a class="ig" href="https://www.instagram.com/dix____xib/" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10.2 6.2C9.8 3.9 8.3 2.4 6.2 2.2"/><path d="M13.8 6.2C14.2 3.9 15.7 2.4 17.8 2.2"/></g><g class="ant" fill="currentColor"><circle cx="6" cy="2.2" r="1.3"/><circle cx="18" cy="2.2" r="1.3"/></g><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="7.5" width="14" height="14" rx="4.2"/><circle cx="12" cy="14.5" r="3.3"/></g><circle cx="16.1" cy="10.4" r=".95" fill="currentColor"/></svg></span>인스타그램</a>
+        <a class="cf" href="https://cafe.naver.com/dixib" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10.2 6.2C9.8 3.9 8.3 2.4 6.2 2.2"/><path d="M13.8 6.2C14.2 3.9 15.7 2.4 17.8 2.2"/></g><g class="ant" fill="currentColor"><circle cx="6" cy="2.2" r="1.3"/><circle cx="18" cy="2.2" r="1.3"/></g><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5h11v4.8a4.6 4.6 0 0 1-4.6 4.6H9.6A4.6 4.6 0 0 1 5 15.3z"/><path d="M16 11.8h1.1a2.1 2.1 0 0 1 0 4.2H16"/></g></svg></span>카페</a>
       </div>
       <div class="cp">© 딕스Dix</div>
     </footer>
@@ -679,7 +673,6 @@
         (n.body ? '<div class="ex">' + esc(n.body) + "</div>" : "") +
         '<span class="chip' + (ms >= 0 && ms < 3600000 ? " soon" : "") + '"><i>' + ICON_CLOCK + "</i>" + (ms >= 0 ? '<span class="cd">' + fmtLeft(ms) + "</span>" : "상시") + "</span>" +
       "</div>" +
-      '<i class="stitch"></i>' +
       '<div class="stub"><span class="ring"><svg viewBox="0 0 56 56"><circle class="tr" cx="28" cy="28" r="24"/><circle class="pg" cx="28" cy="28" r="24" stroke-dasharray="' + RING_C.toFixed(1) + '" stroke-dashoffset="' + ringOff(n).toFixed(1) + '"/></svg><img src="img/symbol.svg" alt=""></span>' +
         '<span class="lab chunky">' + (ms >= 0 ? shortLeft(ms) : "상시") + "</span></div>" +
       (nw ? '<span class="nw">NEW</span>' : "") +
@@ -1019,7 +1012,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "딕스 심볼 느낌으로 상자가 바뀌었어요";
+  var UPD_NOTE = "상자 크기 · 도장 · 아이콘 다듬음";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
