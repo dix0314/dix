@@ -1,21 +1,25 @@
 // =============================================================
-// 딕스Dix — 서버(API) v8  (시트 구조 바뀜: B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 사라지는 시간)
+// 딕스Dix — 서버(API) v9  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 시작 · H 사라지는 시간 · I 버튼 글자 · J 버튼 링크)
 //  · 화면은 GitHub 의 index.html. 여기는 '딕스의 소식' 목록만 보내 줌 (doPost)
 //  · 이 파일 하나만 Apps Script 에 붙여 넣으면 됨 (다른 파일 필요 없음)
 //  · 처음 배포할 때 '외부 서비스에 연결' 권한을 허용해 주세요 (사진을 서버가 받아 오는 데 필요)
 //
 //  · NOTICE 시트 (4행 머리글, 5행부터 한 줄에 소식 하나)
-//      B 번호 | C 제목 | D 요약 | E 내용 | F 사진 | G 사라지는 시간
+//      B 번호 | C 제목 | D 요약 | E 내용 | F 사진 | G 시작 | H 사라지는 시간 | I 버튼 글자 | J 버튼 링크
 //      → 꼭 쓸 것: C 제목 (제목이 없는 줄은 앱에 안 나옴)
 //      → D 요약: 메인 화면 티켓에 보이는 짧은 글 (두 줄까지) · 비우면 티켓엔 제목만
 //      → E 내용: 티켓을 눌렀을 때 보이는 전체 글 · 비우면 요약을 대신 보여 줌
 //      → F 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
-//      → G 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 앱에 남은 시간(1d 23h 20m)이 흘러감
-//               날짜만 쓰면(2026-12-05) 그날 밤 23:59:59 까지 · 비우면 계속 보임('상시')
+//      → G 시작: 이 시각부터 앱에 보임 (그 전엔 숨김) · 비우면 바로 보임
+//      → H 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 비우면 계속 보임(∞)
+//      → G · H 쓰는 법: 26. 12. 03 / 23시   (= 2026년 12월 3일 23시)
+//               26. 12. 03 / 23시 30분 · 2026. 12. 3 · 26.12.03 23:30 도 됨 · 시트 날짜 칸도 됨
+//               시각을 빼면: 시작은 그날 0시, 사라지는 시간은 그날 밤 23:59:59
+//      → I 버튼 글자 · J 버튼 링크: 소식을 열면 아래에 링크 버튼이 생김 (J 가 있어야 보임 · I 를 비우면 '바로 가기')
 //      → B 번호: 비워 두면 서버가 채움. 앱 순서 = 번호가 큰 것이 위
-//               (번호는 '읽음'을 기억하는 기준이기도 해서, 바꾸면 그 소식은 다시 '안 읽음'이 됨)
-//      → 올라온 시각 · 고친 시각은 시트에 칸이 없어서 서버가 따로 기억함 (처음 본 때 · 글이 바뀐 때)
+//               (번호는 '읽음' · '즐겨찾기'를 기억하는 기준이기도 해서, 바꾸면 그 소식은 처음 상태가 됨)
+//      → 올라온 시각 = G 시작 (비우면 서버가 이 소식을 처음 본 때)
 //      → 내용 안의 링크(https://…)는 앱에서 눌러짐 · 줄바꿈(Ctrl+Enter)도 그대로 보임
 //      → 지우려면 그 줄을 통째로 삭제
 //  · 시트를 고치면 앱에 자동으로 반영: 앱이 20초마다 새로 불러옴 → 늦어도 30초 안에 보임
@@ -29,7 +33,7 @@ const WEB_TITLE = "딕스Dix";
 const NOTICE_SHEET = "NOTICE";
 const HEAD_ROW = 4;           // 머리글 줄 (5행부터 내용)
 const FIRST_COL = 2;          // 첫 칸 = B열
-const N_COLS = 6;             // B ~ G
+const N_COLS = 9;             // B ~ J
 const PHOTO_COL = FIRST_COL + 4;   // F열: 사진
 const SEEN_KEY = "seen_v1";        // 서버가 기억하는 { 번호: [처음 본 시각, 글 지문, 고친 시각] }
 
@@ -109,7 +113,7 @@ function remember_(rows, seen) {
 // 글 지문: 제목 · 요약 · 내용 · 사진이 바뀌면 달라짐 (사라지는 시간만 바꾸면 '고침'으로 안 셈)
 function hashOf_(r) {
   const v = r.vals, ph = r.photoF || (typeof v[4] === "string" ? v[4] : (v[4] && typeof v[4] === "object" ? "img" : ""));
-  const raw = [v[1], v[2], v[3], ph].map(function (x) { return String(x); }).join("\u0001");
+  const raw = [v[1], v[2], v[3], ph, v[7], v[8]].map(function (x) { return String(x); }).join("\u0001");
   return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw, Utilities.Charset.UTF_8)).slice(0, 12);
 }
 
@@ -149,23 +153,50 @@ function nextId_(rows) {
   return max + 1;
 }
 
-// 한 줄 → 소식 (제목이 없거나 번호가 아직 없으면 null)
+// 한 줄 → 소식 (제목이 없거나 · 번호가 아직 없거나 · 시작 전이거나 · 사라질 시간이 지났으면 null)
 function rowToNotice_(r, tz, seen) {
   const v = r.vals, title = String(v[1]).trim(), id = Number(v[0]);
   if (!title || !(id > 0)) return null;
-  const m = seen[id] || [Date.now(), "", Date.now()];
-  const d = new Date(m[0]), u = new Date(m[2]);
-  let end = v[5] instanceof Date && !isNaN(v[5].getTime()) ? new Date(v[5].getTime()) : null;
-  if (end && end.getHours() === 0 && end.getMinutes() === 0 && end.getSeconds() === 0) end = new Date(end.getTime() + 86399000);   // 날짜만 → 그날 23:59:59
-  if (end && end.getTime() <= Date.now()) return null;                 // 사라지는 시간이 지난 소식은 보내지 않음
+  const now = Date.now();
+  const m = seen[id] || [now, "", now];
+  const start = when_(v[5], false), end = when_(v[6], true);
+  if (start && start.getTime() > now) return null;                     // 아직 시작 전: 보내지 않음 (내용도 미리 안 새게)
+  if (end && end.getTime() <= now) return null;                        // 사라지는 시간이 지남
+  const d = start || new Date(m[0]), u = new Date(Math.max(m[2], d.getTime()));
+  const url = String(v[8]).trim();
   return {
     id: id, at: Utilities.formatDate(d, tz, "yyyy-MM-dd'T'HH:mm"),
     start: d.getTime(), end: end ? end.getTime() : 0,                  // 남은 시간 계산용 (밀리초)
     title: title, sum: String(v[2]).trim(), body: String(v[3]),
     ver: Utilities.formatDate(u, tz, "yyyy-MM-dd'T'HH:mm:ss"),
     edited: u.getTime() - d.getTime() > 60000,
-    photo: photoUrl_(r.sh, v[4], r.photoF)
+    photo: photoUrl_(r.sh, v[4], r.photoF),
+    url: /^https?:\/\//i.test(url) ? url : "",
+    btn: String(v[7]).trim()
   };
+}
+
+// G · H 칸 → 시각 (없으면 null)
+//  · 시트 날짜 칸 그대로 · 또는 글자: "26. 12. 03 / 23시" · "26. 12. 03 / 23시 30분" · "2026. 12. 3" · "26.12.03 23:30" · "2026-12-03 23:30"
+//  · 시각이 없으면: 시작 = 그날 0시 / 끝 = 그날 23:59:59 (날짜 칸이 0시 정각일 때도 같음)
+function when_(v, isEnd) {
+  if (v instanceof Date) {
+    if (isNaN(v.getTime())) return null;
+    const d = new Date(v.getTime());
+    if (isEnd && d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) return new Date(d.getTime() + 86399000);
+    return d;
+  }
+  const t = String(v == null ? "" : v).trim();
+  if (!t) return null;
+  const m = /(\d{2,4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*(?:일)?\.?(?:\s*(?:\/|,)?\s*(?:(오전|오후)\s*)?(\d{1,2})\s*(?:시|:)\s*(?:(\d{1,2})\s*분?)?)?/.exec(t);
+  if (!m) return null;
+  let y = Number(m[1]); if (y < 100) y += 2000;
+  const mo = Number(m[2]) - 1, day = Number(m[3]);
+  if (m[5] == null) return isEnd ? new Date(y, mo, day, 23, 59, 59) : new Date(y, mo, day, 0, 0, 0);
+  let h = Number(m[5]); const mi = m[6] ? Number(m[6]) : 0;
+  if (m[4] === "오후" && h < 12) h += 12;
+  if (m[4] === "오전" && h === 12) h = 0;
+  return new Date(y, mo, day, h, mi, 0);                                // 24시 = 다음 날 0시
 }
 
 // 사진 칸 → 사진 주소 ("" = 사진 없음) — TIMELINE 앱의 webImageUrl_ 와 같은 순서
