@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05m";</script>
+<script>var APP_VERSION = "2026.12.05n";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,7 +51,8 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: var(--bg); overflow-x: clip; }
-  body { overflow-x: clip; }   /* 찢거나 떨어지는 조각이 화면 밖으로 나가도 옆으로 밀리지 않게 */
+  body { overflow-x: clip; }
+  body.locked { position: fixed; left: 0; right: 0; overflow: hidden; }   /* 창이 열렸을 때 뒤 화면 고정 */   /* 찢거나 떨어지는 조각이 화면 밖으로 나가도 옆으로 밀리지 않게 */
   body { margin: 0; min-height: 100vh; font-family: var(--font-body); color: var(--ink); font-size: 16px; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums;
     background: radial-gradient(120% 60% at 50% 0%, #5b2654 0%, rgba(91, 38, 84, 0) 62%), var(--bg); }
   button { font-family: inherit; cursor: pointer; }
@@ -259,7 +260,7 @@
   .tk .chip .cd, .dv-tm .cd { flex: none; }
   .chip i svg .hand, .dv-tm i svg .hand { transform-box: view-box; transform-origin: 12px 12px; animation: clkHand 4s infinite; }   /* 시계 바늘 1개: 12 → 3 → 6 → 9시로 똑딱 */
   @keyframes clkHand { 0%, 20% { transform: rotate(0); } 25%, 45% { transform: rotate(90deg); } 50%, 70% { transform: rotate(180deg); } 75%, 95% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
-  /* 24시간 안 남으면: 남은 시간 글자가 1.3초마다 살짝 부들부들 (아주 작게 → 눈 안 아프게) */
+  /* 1시간 안 남으면 (59:59 부터): 남은 시간 글자가 1.3초마다 살짝 부들부들 (아주 작게 → 눈 안 아프게) */
   .chip.day .cd, .dv-tm.day .cd { display: inline-block; animation: tmShake 1.3s ease-in-out infinite; }
   @keyframes tmShake { 0%, 64%, 100% { transform: none; } 70% { transform: translateX(-.8px) rotate(-1.4deg); } 76% { transform: translateX(.8px) rotate(1.4deg); } 82% { transform: translateX(-.6px) rotate(-.8deg); } 88% { transform: translateX(.3px) rotate(.4deg); } }
   .cd small { font-size: .8em; font-weight: 700; opacity: .85; }
@@ -413,7 +414,7 @@
   .sns .cp { margin-top: 18px; font: 600 11px var(--font-body); color: rgba(226, 185, 211, .55); letter-spacing: .5px; }
 
   /* ---------- 아래에서 올라오는 창 (어두운 판) ---------- */
-  .sheetbg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(30, 6, 26, .55); overscroll-behavior: contain;
+  .sheetbg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(20, 3, 17, .78); overscroll-behavior: contain;
     visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .28s ease, visibility 0s linear .3s; }
   .sheetbg.open { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .28s ease, visibility 0s; }
   .sheet { position: relative; width: 100%; max-width: var(--maxw); margin: 0 auto; max-height: 92vh; max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
@@ -455,7 +456,7 @@
   .fpick button.on { background: #e07ab0; box-shadow: inset 0 0 0 2.5px #ec4f93; }
   #acUnread { flex: 1 1 auto; height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1; background: rgba(255, 255, 255, .06); color: var(--sub); font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 3px 0 rgba(0, 0, 0, .38); }   /* 창 색을 따라감 */   /* 표정 버튼처럼 아래 4px 받침 → 두 버튼 위 · 아래 끝이 같은 높이 */
   #acUnread:active { box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 1px 0 rgba(0, 0, 0, .38); }
-  #acUnread .ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #f3b9d3;
+  #acUnread .ic { flex: none; width: 26px; height: 21px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #f3b9d3;
     background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px rgba(243, 185, 211, .35); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }   /* ↺ 아이콘: 차분하게 (누르거나 마우스를 올릴 때만 한 바퀴) */
   #acUnread:active .ic { transform: rotate(-360deg); }
   @media (hover: hover) { #acUnread:hover .ic { transform: rotate(-360deg); } }
@@ -1021,6 +1022,13 @@
   //  · 떼는 칸 링: 쓴 날 → 마감 중 남은 만큼 · 아래 D-2 / 5h / 23m · 마감 없으면 '상시'
   var RING_C = 2 * Math.PI * 24;
   function left(n) { return n.end ? Math.max(0, n.end - Date.now()) : -1; }
+  // 티켓 칩 (메인 화면): 딱 두 단위만 → 4일 22시간 · 1시간 13분 · 1시간 안 남으면 27:04
+  function fmtShort(ms) {
+    var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60;
+    if (d) return d + "일 " + h + "시간";
+    if (h) return h + "시간 " + m + "분";
+    return '<span class="x">' + (m < 10 ? "0" : "") + m + ":" + (s2 < 10 ? "0" : "") + s2 + "</span>";
+  }
   function fmtLeft(ms) {
     var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60;
     var ms2 = '<span class="x">' + (m < 10 ? "0" : "") + m + ":" + (s2 < 10 ? "0" : "") + s2 + "</span>";   // 분:초 = Exo 2 글꼴
@@ -1063,13 +1071,13 @@
       if (!n) { gone = true; return; }                                    // find() 는 마감 지난 공지를 빼고 찾음 → 못 찾으면 = 방금 마감 (예전엔 여기서 그냥 넘어가서 안 사라졌음)
       if (!n.end) return;
       var ms = left(n); if (ms <= 0) { gone = true; return; }
-      var cd = el.querySelector(".cd"), hp = el.querySelector(".hp"), chip = el.querySelector(".chip"), t = fmtLeft(ms);
+      var cd = el.querySelector(".cd"), hp = el.querySelector(".hp"), chip = el.querySelector(".chip"), t = fmtShort(ms);
       if (cd && cd.innerHTML !== t) { cd.innerHTML = t; sizeChip(chip); }
       if (hp) { hp.style.setProperty("--p", pctLeft(n).toFixed(4)); hp.classList.toggle("soon", ms < 3600000); }
       var fc = el.querySelector(".fc"), fs = faceOf(n); if (fc && !fc.classList.contains("sad") && fc.getAttribute("src") !== fs) fc.setAttribute("src", fs);
-      if (chip) { chip.classList.toggle("soon", ms < 3600000); chip.classList.toggle("day", ms < 864e5); }
+      if (chip) { chip.classList.toggle("soon", ms < 3600000); chip.classList.toggle("day", ms < 3600000); }
     });
-    if (state.act != null) { var a = find(state.act), dv = document.querySelector("#acCard .cd"); if (a && dv && a.end) { dv.innerHTML = fmtLeft(left(a)); dv.parentNode.classList.toggle("day", left(a) < 864e5); } }
+    if (state.act != null) { var a = find(state.act), dv = document.querySelector("#acCard .cd"); if (a && dv && a.end) { dv.innerHTML = fmtLeft(left(a)); dv.parentNode.classList.toggle("day", left(a) < 3600000); } }
     if (state.act != null && !find(state.act)) closeBg("actbg");             // 보고 있던 소식이 마감되면 창도 닫힘
     if (gone && !editing) slideList(function () { renderList(true); });     // 마감이 지난 공지: 0초가 되면 바로 빠지고 아래 티켓이 스르륵 올라옴
   }
@@ -1102,7 +1110,7 @@
             (ps === "" ? '<i class="spn">' + SPIN + "</i>" : "") + "</span></div>") +           // 받는 중: 스티커 딕스 + 머리 위 빙글 · 못 받음: 회색
         '<div class="tt chunky">' + esc(n.title) + "</div>" +
         (n.sum ? '<div class="ex">' + marks(esc(n.sum)) + "</div>" : "") +
-        (ms >= 0 ? '<span class="chip' + (ms < 3600000 ? " soon" : "") + (ms < 864e5 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
+        (ms >= 0 ? '<span class="chip' + (ms < 3600000 ? " soon" : "") + (ms < 3600000 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtShort(ms) + "</span></span>"
           : '<span class="chip inf"><i>' + ICON_INF + "</i></span>") +
       "</div>" +
       '<div class="stub"><i class="sbg"></i>' + '<img class="fc" src="' + faceOf(n) + '" alt="">' +
@@ -1117,7 +1125,7 @@
   function detailHtml(n) {
     var ps = photoSrc(n), ms = left(n), txt = n.body || n.sum;
     return (ps ? '<div class="dv-ph"><img src="' + ps + '" alt=""></div>' : "") +
-      '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + (ms < 864e5 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
+      '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + (ms < 3600000 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(parseAt(n.at)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
@@ -1150,14 +1158,21 @@
   });
 
   // ---------- 창 열고 닫기 ----------
-  function openBg(id) { $(id).classList.add("open"); document.body.style.overflow = "hidden"; }
+  // 창이 열려 있는 동안 뒤 화면이 스크롤되지 않게 고정 (아이폰 포함) · 닫으면 보던 자리로
+  var lockY = 0;
+  function lockScroll(on) {
+    var b = document.body;
+    if (on) { if (b.classList.contains("locked")) return; lockY = window.scrollY; b.style.top = -lockY + "px"; b.classList.add("locked"); }
+    else if (b.classList.contains("locked")) { b.classList.remove("locked"); b.style.top = ""; window.scrollTo(0, lockY); }
+  }
+  function openBg(id) { $(id).classList.add("open"); lockScroll(true); }
   function closeBg(id) {
     $(id).classList.remove("open");
     if (id === "actbg") {
       state.act = null;
       if (pendStamp != null) { stampNow = pendStamp; pendStamp = null; setTimeout(function () { renderList(); }, 220); }
     }
-    if (!document.querySelector(".sheetbg.open")) document.body.style.overflow = "";
+    if (!document.querySelector(".sheetbg.open")) lockScroll(false);
   }
   ["actbg", "instbg"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === this) closeBg(id); });
@@ -1706,7 +1721,7 @@
   (function () {
     var sx = null, sy = 0, st = 0;
     function outside(e) {
-      if (!document.documentElement.classList.contains("wide") || document.body.style.overflow === "hidden") return false;
+      if (!document.documentElement.classList.contains("wide") || document.body.style.overflow === "hidden" || document.body.classList.contains("locked")) return false;
       if (e.target.closest && e.target.closest(".mvh, .sheetbg, .upd, .inst, #gate")) return false;
       var r = $("main").getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right;
@@ -1851,7 +1866,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "하트 · 눈물 무작위 · 하트 뾰뵤뵹";
+  var UPD_NOTE = "남은 시간 두 단위로 · 창 열면 뒤 화면 고정";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
