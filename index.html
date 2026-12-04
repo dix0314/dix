@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05j";</script>
+<script>var APP_VERSION = "2026.12.05k";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -455,10 +455,11 @@
   .fpick button.on { background: #e07ab0; box-shadow: inset 0 0 0 2.5px #ec4f93; }
   #acUnread { flex: 1 1 auto; height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1; background: rgba(255, 255, 255, .06); color: var(--sub); font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 3px 0 rgba(0, 0, 0, .38); }   /* 창 색을 따라감 */   /* 표정 버튼처럼 아래 4px 받침 → 두 버튼 위 · 아래 끝이 같은 높이 */
   #acUnread:active { box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 1px 0 rgba(0, 0, 0, .38); }
-  #acUnread .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
-    background: linear-gradient(#ff86b8, #ec4f93); box-shadow: 0 2px 0 #a02462, inset 0 1px 0 rgba(255, 255, 255, .35); animation: icPop 3s ease-in-out infinite; }   /* ↺ 아이콘: 분홍 동그라미 · 가끔 통 튀며 한 바퀴 */
+  #acUnread .ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #f3b9d3;
+    background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px rgba(243, 185, 211, .35); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }   /* ↺ 아이콘: 차분하게 (누르거나 마우스를 올릴 때만 한 바퀴) */
+  #acUnread:active .ic { transform: rotate(-360deg); }
+  @media (hover: hover) { #acUnread:hover .ic { transform: rotate(-360deg); } }
   #acUnread .ic svg { width: 14px; height: 14px; }
-  @keyframes icPop { 0%, 78%, 100% { transform: none; } 84% { transform: translateY(-4px) rotate(-200deg) scale(1.12); } 90% { transform: translateY(0) rotate(-360deg) scale(.95); } 95% { transform: rotate(-360deg) scale(1.03); } }
   .b-cancel { background: linear-gradient(180deg, #8a3b80, #6f2d67); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 4px 0 #3e1539; }
   .actions button:active { transform: translateY(2px); }
   .actions button:disabled { opacity: .5; }
@@ -475,17 +476,18 @@
   .dvFx { position: absolute; z-index: 3; left: 50%; top: -64px; width: 86px; height: 86px; margin-left: -43px; pointer-events: none; }
   .dvFx i { position: absolute; display: none; }
   .dvFx i svg { display: block; width: 100%; height: 100%; }
-  .dvFx.love .h { display: block; width: 17px; height: 16px; bottom: 54px; opacity: 0; animation: fxHeart 2.1s ease-out infinite; }
-  .dvFx.love .h:nth-child(1) { left: 2px; }
-  .dvFx.love .h:nth-child(2) { left: 35px; width: 21px; height: 19px; animation-delay: .7s; }
-  .dvFx.love .h:nth-child(3) { left: 66px; animation-delay: 1.4s; }
+  .dvFx.love .h { display: block; left: var(--x, 35px); bottom: var(--y, 54px); width: calc(18px * var(--s, 1)); height: calc(17px * var(--s, 1)); opacity: 0;
+    animation: fxHeart var(--t, 2.1s) ease-out var(--d, 0s) infinite; }   /* 자리 · 크기 · 빠르기 · 시작은 한 번 돌 때마다 무작위 (JS) */
   @keyframes fxHeart { 0% { transform: translateY(10px) scale(.3); opacity: 0; } 15% { transform: translateY(0) scale(1.15); opacity: 1; } 30% { transform: translateY(-6px) scale(.95) rotate(-8deg); }
     60% { transform: translateY(-20px) rotate(8deg); opacity: 1; } 100% { transform: translateY(-38px) rotate(-6deg) scale(.85); opacity: 0; } }
-  .dvFx.cry .t { display: block; width: 9px; height: 12px; top: 58px; opacity: 0; animation: fxTear 1.6s ease-in infinite; }
-  .dvFx.cry .t:nth-child(4) { left: 24px; }
-  .dvFx.cry .t:nth-child(5) { left: 53px; animation-delay: .8s; }
+  .dvFx.cry .t { display: block; left: var(--x, 24px); top: 58px; width: calc(9px * var(--s, 1)); height: calc(12px * var(--s, 1)); opacity: 0;
+    animation: fxTear var(--t, 1.6s) ease-in var(--d, 0s) infinite; }
   @keyframes fxTear { 0% { transform: translateY(-4px) scale(.4); opacity: 0; } 15% { transform: translateY(0) scale(1); opacity: 1; } 35% { transform: translateY(2px); }
     100% { transform: translateY(46px) scale(.9); opacity: 0; } }
+  .hburst { position: fixed; z-index: 130; pointer-events: none; opacity: 0; animation: hBurst .95s cubic-bezier(.2, .8, .3, 1) both; }
+  .hburst svg { display: block; width: 100%; height: 100%; }
+  @keyframes hBurst { 0% { transform: translate(0, 0) scale(.2); opacity: 0; } 18% { opacity: 1; transform: translate(calc(var(--dx) * .3), calc(var(--dy) * .35)) scale(1.2) rotate(var(--r)); }
+    100% { transform: translate(var(--dx), var(--dy)) scale(.8) rotate(calc(var(--r) * -1)); opacity: 0; } }
   .sheetbg.open .dvHead { animation: dvPeek .6s .1s cubic-bezier(.3, 1.5, .5, 1) both, dvTug 2.6s 1s ease-in-out infinite; }
   .sheetbg.open .dvHands { animation: dvGrip .45s .05s cubic-bezier(.3, 1.5, .5, 1) both; }
   .sheetbg.open .dvHands .ef { animation: dvEf 1.3s .6s ease-in-out infinite; }
@@ -1203,9 +1205,36 @@
   $("acClose").onclick = function () { $("acPick").hidden = true; closeBg("actbg"); };
   // 표정 버튼: 이 소식 티켓(메인 화면)의 딕스 표정을 내가 고름 · 고른 걸 다시 누르면 '자동'(남은 시간 따라 바뀜)으로 (이 기기에 기억)
   var FACES = [["symbol", "보통"], ["symbol4", "신남"], ["symbol8", "윙크"], ["symbol5", "반함"], ["symbol0", "멍"], ["symbol2", "당황"], ["symbol3", "다급"], ["symbol6", "울먹"], ["symbol7", "뿌루퉁"], ["symbol1", "놀람"], ["symbol9", "메롱"]];
-  function headFx(src) {                                                  // 반함 → 하트 뿅뿅 · 울먹 → 눈물 또로록
-    var k = String(src).replace(/^img\/|\.svg$/g, "");
-    $("acFx").className = "dvFx" + (k === "symbol5" ? " love" : k === "symbol6" ? " cry" : "");
+  function headFx(src) {                                                  // 반함 → 하트 뿅뿅 · 울먹 → 눈물 또로록 (매번 조금씩 무작위)
+    var k = String(src).replace(/^img\/|\.svg$/g, ""), fx = $("acFx");
+    fx.className = "dvFx" + (k === "symbol5" ? " love" : k === "symbol6" ? " cry" : "");
+    Array.prototype.forEach.call(fx.children, function (el, i) { fxRand(el, true); });
+  }
+  function fxRand(el, first) {
+    var r = Math.random, st = el.style;
+    if (el.classList.contains("h")) {                                      // 하트: 머리 위 아무 데서나 · 크기 · 빠르기 제각각
+      st.setProperty("--x", (r() * 70 - 2).toFixed(0) + "px"); st.setProperty("--y", (46 + r() * 16).toFixed(0) + "px");
+      st.setProperty("--s", (.7 + r() * .6).toFixed(2)); st.setProperty("--t", (1.7 + r() * 1).toFixed(2) + "s");
+    } else {                                                               // 눈물: 왼눈 · 오른눈 근처에서 번갈아
+      st.setProperty("--x", ((el === el.parentNode.children[3] ? 22 : 51) + r() * 6).toFixed(0) + "px");
+      st.setProperty("--s", (.75 + r() * .45).toFixed(2)); st.setProperty("--t", (1.3 + r() * .9).toFixed(2) + "s");
+    }
+    if (first) st.setProperty("--d", (r() * 1.6).toFixed(2) + "s");
+  }
+  Array.prototype.forEach.call($("acFx").children, function (el) {          // 한 번 돌 때마다 자리 · 크기 다시 뽑기
+    el.addEventListener("animationiteration", function () { fxRand(el, false); });
+  });
+  // 표정을 반함으로 바꾸면: 표정 버튼에서 하트가 여러 개 뾰뵤뵹 튀어 오름
+  var HEART_SVG = '<svg viewBox="0 0 24 22"><path d="M12 21C5 15.6 1.5 12.2 1.5 7.6A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10.5 2.6c0 4.6-3.5 8-10.5 13.4z" fill="#ff5f9e" stroke="#fff" stroke-width="2"/><ellipse cx="7.5" cy="7.5" rx="2" ry="1.4" fill="#fff" opacity=".8"/></svg>';
+  function heartBurst(btn) {
+    var b = btn.getBoundingClientRect(), z = 1;
+    for (var i = 0; i < 7; i++) {
+      var h = document.createElement("i"), s = 12 + Math.random() * 12;
+      h.className = "hburst"; h.innerHTML = HEART_SVG;
+      h.style.cssText = "left:" + ((b.left + b.width / 2) * z - s / 2) + "px;top:" + ((b.top + b.height * .35) * z - s / 2) + "px;width:" + s + "px;height:" + s + "px;--dx:" + ((Math.random() * 2 - 1) * 46).toFixed(0) + "px;--dy:" + (-50 - Math.random() * 60).toFixed(0) + "px;--r:" + ((Math.random() * 2 - 1) * 30).toFixed(0) + "deg;animation-delay:" + (i * 55 + Math.random() * 60).toFixed(0) + "ms";
+      document.body.appendChild(h);
+      h.addEventListener("animationend", function () { this.remove(); });
+    }
   }
   function faceUi() {
     var id = state.act, n = id != null && find(id), cur = id != null ? myFaces[id] : null;
@@ -1222,6 +1251,7 @@
     try { localStorage.setItem(MYFACE_KEY, JSON.stringify(myFaces)); } catch (x) {}
     $("acPick").hidden = true; faceUi(); renderList(); toast("메인 표정을 변경했습니다");
     $("acHead").src = "img/" + f + ".svg"; headFx("img/" + f + ".svg");
+    if (f === "symbol5") heartBurst($("acFaceBtn"));
     [$("acFace"), $("acHead"), document.querySelector('.tks .tk[data-id="' + id + '"] .fc')].forEach(function (im) {
       if (!im) return; im.classList.remove("pop"); void im.offsetWidth; im.classList.add("pop");
       im.addEventListener("animationend", function () { im.classList.remove("pop"); }, { once: true });
@@ -1810,7 +1840,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "하트 뿅뿅 · 눈물 또로록 · 안 읽음 버튼 다듬기";
+  var UPD_NOTE = "하트 · 눈물 무작위 · 하트 뾰뵤뵹";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
