@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05z";</script>
+<script>var APP_VERSION = "2026.12.05za";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -97,38 +97,27 @@
   .inst[hidden] { display: none; }
   html.pc main { zoom: var(--pcz, 1.15); max-width: min(var(--maxw), calc(100vw / var(--pcz, 1.15) - 2px)); }   /* PC: 화면 크기에 맞춰 크게 (보통 1.15배 · 큰 모니터일수록 더 크게 · 창이 좁으면 넘치지 않게) */
   #bandBox { position: sticky; top: var(--instH, 0px); z-index: 35; }   /* 스크롤해도 위 띠는 고정 (설치 띠가 있으면 그 아래) */
-  /* PC · 넓은 화면: 띠를 양옆으로 조금만(18px) 더 빼고, 끝은 깃발 꼬리처럼 V자로 팜
-     · 끝 테두리 = '꺾임 라인': 위 · 아래 짧은 선 + V자 홈을 따라 꺾이는 선 (왼쪽 흰색 · 오른쪽 분홍)
-     · 아래 그림자 띠도 V자 홈을 그대로 따라감
-     · 화면 크기를 재지 않고 CSS로만 → 좌우로 옮기거나 넓게/좁게 바꿀 때 띠가 '탁탁' 바뀌지 않음 (화면 밖으로 나간 부분은 그냥 안 보임)
-     · 아이패드 · 아이폰: filter(번지는 그림자)를 안 씀 → 스크롤할 때 위로 번지던 것 없앰
-       화면 맨 위 시계 · 배터리 줄(--sat) 높이만큼은 앱 폭 그대로 올리고, 꼬리 · 꺾임 라인은 그 아래 70px 띠에만 → 홈이 위로 늘어나 보이던 것 없앰 */
+  /* PC · 넓은 화면: 띠 끝 = 사선 컷 + 스피드 스트라이프
+     · 양 끝을 같은 각도(가로 1 : 세로 3)로 비스듬히 자르고, 바깥에 사선 3줄 (왼쪽 밝은 분홍 · 오른쪽 진한 퍼플)
+     · 모든 모양은 '띠 아래쪽 70px' 기준 → 아이폰 · 아이패드 앱에서 맨 위 시계 줄만큼 띠가 위로 늘어나도 사선이 그대로 이어짐 (꺾이거나 튀어나오지 않음)
+     · 아래 그림자 띠도 같은 사선 · filter(번지는 그림자)는 안 씀
+     · 화면 크기를 재지 않고 CSS로만 → 좌우로 옮기거나 넓게/좁게 바꿀 때 띠가 '탁탁' 바뀌지 않음 */
   html { --sat: env(safe-area-inset-top, 0px); }
-  html.pc #bandBox, html.wide #bandBox, html.wideview #bandBox { margin: 0 -30px -6px; padding-bottom: 6px; isolation: isolate;
-    --bandClip: polygon(0 0, 100% 0, 100% var(--sat), calc(100% - 17px) calc(50% + var(--sat) / 2), 100% 100%, 0 100%, 17px calc(50% + var(--sat) / 2), 0 var(--sat));
-    /* 시계 줄이 있을 때(아이폰 · 아이패드 앱)만: 띠 끝은 그 높이만큼 곧게 위로 이어지고(꺾임 라인도 세로로), 위 짧은 선은 숨김 · 없으면 0 → PC 그대로 */
-    --cut: min(calc(var(--sat) * 100), 28px); }
+  html.pc #bandBox, html.wide #bandBox, html.wideview #bandBox { margin: 0 -48px -6px; padding-bottom: 6px; isolation: isolate;
+    --bandClip: polygon(calc(53.333px + var(--sat) / 3) 0, calc(100% - 30px + var(--sat) / 3) 0, calc(100% - 53.333px) 100%, 30px 100%); }
   html.pc #bandBox::before, html.wide #bandBox::before, html.wideview #bandBox::before {   /* 아래 그림자 띠: 띠 모양 그대로 6px 아래 */
     content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 6px; height: calc(70px + var(--sat)); background: rgba(30, 6, 26, .35);
     -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); pointer-events: none; }
+  html.pc #bandBox::after, html.wide #bandBox::after, html.wideview #bandBox::after {   /* 바깥 사선 3줄 (띠 아래 기준으로 그림 · 위는 띠 높이만큼만 보임) */
+    content: ''; position: absolute; z-index: 1; left: -40px; right: -40px; top: 0; height: calc(70px + var(--sat)); pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cpolygon points='59.00 200 64.00 200 130.67 0 125.67 0' fill='%23ff9fcf' opacity='0.95'/%3E%3Cpolygon points='50.00 200 54.00 200 120.67 0 116.67 0' fill='%23f58fc6' opacity='0.7'/%3E%3Cpolygon points='42.00 200 45.00 200 111.67 0 108.67 0' fill='%23ef86c0' opacity='0.45'/%3E%3C/svg%3E") 0 100% / 180px 200px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cpolygon points='92.67 200 97.67 200 164.33 0 159.33 0' fill='%23c45bc4' opacity='0.95'/%3E%3Cpolygon points='102.67 200 106.67 200 173.33 0 169.33 0' fill='%23b452b8' opacity='0.7'/%3E%3Cpolygon points='111.67 200 114.67 200 181.33 0 178.33 0' fill='%23a44aab' opacity='0.45'/%3E%3C/svg%3E") 100% 100% / 180px 200px no-repeat; }
   html.pc .band, html.wide .band, html.wideview .band { margin: 0; box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45);
-    -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); }   /* 끝: 깃발 · 리본처럼 V자로 파인 꼬리 */
-  html.pc .band::before, html.wide .band::before, html.wideview .band::before,
-  html.pc .band::after, html.wide .band::after, html.wideview .band::after {   /* 꺾임 라인 (선 굵기 절반은 띠 밖이라 잘려서 2.5px 로 보임) */
-    content: ''; position: absolute; z-index: 3; top: 0; width: 32px; height: calc(70px + var(--sat)); pointer-events: none; }
-  html.pc .band::before, html.wide .band::before, html.wideview .band::before { left: 0;   /* V 홈 선 + 위 짧은 선(시계 줄 있으면 0) + 아래 짧은 선 + 시계 줄 높이만큼 세로 선 */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='-5,-10.3 0,0 17,35 0,70 -5,80.3' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E"), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
-    background-repeat: no-repeat; background-position: 0 var(--sat), 0 var(--sat), 0 100%, 0 0;
-    background-size: 32px 70px, calc(28px - var(--cut)) 2.5px, 28px 2.5px, 2.5px var(--sat); }
-  html.pc .band::after, html.wide .band::after, html.wideview .band::after { right: 0;   /* V 홈 선 + 위 짧은 선(시계 줄 있으면 0) + 아래 짧은 선 + 시계 줄 높이만큼 세로 선 */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='37,-10.3 32,0 15,35 32,70 37,80.3' fill='none' stroke='%23f7a2cb' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E"), linear-gradient(#f7a2cb, #f7a2cb), linear-gradient(#f7a2cb, #f7a2cb), linear-gradient(#f7a2cb, #f7a2cb);
-    background-repeat: no-repeat; background-position: 100% var(--sat), 100% var(--sat), 100% 100%, 100% 0;
-    background-size: 32px 70px, calc(28px - var(--cut)) 2.5px, 28px 2.5px, 2.5px var(--sat); }
-  html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div {   /* 리본 끝이 살짝 접혀 들어간 듯한 그늘 */
-    box-shadow: inset 26px 0 18px -14px rgba(70, 14, 60, .35); }
-  html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { box-shadow: inset -26px 0 18px -14px rgba(255, 140, 200, .18); }
-  html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div { padding-left: 31px; }   /* 늘린 만큼 안쪽 여백 → 로고 · 시계 버튼은 원래 자리 */
-  html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { padding-right: 30px; }
+    -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); }
+  html.pc .band::before, html.wide .band::before, html.wideview .band::before {   /* 띠 안쪽 사선 테두리 (왼쪽 흰색 · 오른쪽 연보라) */
+    content: ''; position: absolute; z-index: 3; inset: 0; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cline x1='30' y1='200' x2='96.667' y2='0' stroke='%23fff' stroke-width='3' opacity='.85'/%3E%3C/svg%3E") 0 100% / 180px 200px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cline x1='126.667' y1='200' x2='193.333' y2='0' stroke='%23f2a6e0' stroke-width='3' opacity='.8'/%3E%3C/svg%3E") 100% 100% / 180px 200px no-repeat; }
+  html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div { padding-left: 49px; --lx: 40px; --lfs: 80px 70px; --hgs: 64px 64px; --hgy: 6px; }   /* 넓은 화면: 잎 덤불도 사선 안쪽으로 · 크게 (휴대폰은 로고를 가리지 않게 작게)   /* 늘린 만큼 안쪽 여백 → 로고 · 시계 버튼은 원래 자리 */
+  html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { padding-right: 48px; }
   .inst .in { max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px; translate: var(--shift, 0px) 0; transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s; }
   .inst img { flex: none; width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 3px 8px -4px rgba(0, 0, 0, .6); }
   .inst .tx { flex: 1; min-width: 0; line-height: 1.25; }
@@ -166,8 +155,13 @@
     box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45), 0 6px 0 rgba(30, 6, 26, .35); }
   .band .bl { flex: 1 1 0; min-width: max-content; position: relative; z-index: 1; filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(3px 0 4px rgba(110, 30, 90, .35)); }
   .band .bl > div { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 22px 4px 13px; clip-path: polygon(0 0, 100% 0.00%, calc(100% - 9px) 10.00%, 100% 20.00%, calc(100% - 9px) 30.00%, 100% 40.00%, calc(100% - 9px) 50.00%, 100% 60.00%, calc(100% - 9px) 70.00%, 100% 80.00%, calc(100% - 9px) 90.00%, 100% 100.00%, 0 100%);
-    background: radial-gradient(6px 6px at 78% 22%, rgba(255, 255, 255, .8), transparent 70%), radial-gradient(4px 4px at 18% 78%, rgba(255, 255, 255, .7), transparent 70%),
-      radial-gradient(80% 130% at 20% 120%, rgba(255, 210, 150, .55), transparent 60%), linear-gradient(115deg, #e88cbd 0%, #b65aa8 48%, #7b3d9d 100%); }
+    /* 왼쪽 판: 정글 노을 (심플) — 잎 실루엣 · 늘어진 잎 · 풀잎 · 작은 새 · 비스듬한 햇살 · 크림빛 해 · 분홍 보라 하늘 (모양은 모두 아래 70px 기준) */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='70' viewBox='0 0 80 70'%3E%3Cpath d='M0 0Q20.7 -8.0 46.0 0Q20.7 8.0 0 0Z' fill='%23d0608a' opacity='0.45' transform='translate(6.0 76.0) rotate(-66.0)'/%3E%3Cpath d='M0 0Q26.1 -9.0 58.0 0Q26.1 9.0 0 0Z' fill='%23c0507e' opacity='0.55' transform='translate(-6.0 30.0) rotate(-2.0)'/%3E%3Cpath d='M0 0Q31.5 -10.0 70.0 0Q31.5 10.0 0 0Z' fill='%234a1a4c' opacity='1' transform='translate(-6.0 74.0) rotate(-60.0)'/%3E%3Cpath d='M0 0Q27.9 -9.0 62.0 0Q27.9 9.0 0 0Z' fill='%232e0f33' opacity='1' transform='translate(0.0 74.0) rotate(-42.0)'/%3E%3Cpath d='M0 0Q24.3 -9.0 54.0 0Q24.3 9.0 0 0Z' fill='%234a1a4c' opacity='1' transform='translate(-8.0 62.0) rotate(-22.0)'/%3E%3Cpath d='M0 0Q21.6 -8.0 48.0 0Q21.6 8.0 0 0Z' fill='%232e0f33' opacity='1' transform='translate(8.0 76.0) rotate(-82.0)'/%3E%3Cpath d='M0 0Q18.0 -7.0 40.0 0Q18.0 7.0 0 0Z' fill='%234a1a4c' opacity='0.95' transform='translate(20.0 76.0) rotate(-104.0)'/%3E%3Cpath d='M0 0Q22.5 -8.0 50.0 0Q22.5 8.0 0 0Z' fill='%236b2a62' opacity='0.75' transform='translate(-4.0 38.0) rotate(-6.0)'/%3E%3Cpath d='M0 0Q27.9 -9.0 62.0 0Q27.9 9.0 0 0Z' fill='%232e0f33' opacity='1' transform='translate(-2.0 50.0) rotate(-14.0)'/%3E%3Cpath d='M0 0Q13.5 -6.0 30.0 0Q13.5 6.0 0 0Z' fill='%232e0f33' opacity='0.9' transform='translate(30.0 76.0) rotate(-122.0)'/%3E%3Cpath d='M0 0Q18.0 -6.0 40.0 0Q18.0 6.0 0 0Z' fill='%234a1a4c' opacity='0.7' transform='translate(-4.0 20.0) rotate(8.0)'/%3E%3C/svg%3E") var(--lx, 0px) 100% / var(--lfs, 56px 49px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'%3E%3Cpath d='M0 0Q15.3 -7.0 34.0 0Q15.3 7.0 0 0Z' fill='%232e0f33' opacity='0.95' transform='translate(10.0 -4.0) rotate(62.0)'/%3E%3Cpath d='M0 0Q13.5 -6.0 30.0 0Q13.5 6.0 0 0Z' fill='%234a1a4c' opacity='0.9' transform='translate(22.0 -4.0) rotate(88.0)'/%3E%3Cpath d='M0 0Q11.7 -6.0 26.0 0Q11.7 6.0 0 0Z' fill='%232e0f33' opacity='0.9' transform='translate(34.0 -4.0) rotate(112.0)'/%3E%3Cpath d='M0 0Q11.7 -6.0 26.0 0Q11.7 6.0 0 0Z' fill='%234a1a4c' opacity='0.85' transform='translate(4.0 -4.0) rotate(36.0)'/%3E%3Cpath d='M0 0Q9.0 -5.0 20.0 0Q9.0 5.0 0 0Z' fill='%236b2a62' opacity='0.7' transform='translate(46.0 -4.0) rotate(135.0)'/%3E%3Cpath d='M28 -2Q34 22 30 38Q28 48 33 56' stroke='%232e0f33' stroke-width='1.7' fill='none' opacity='.8'/%3E%3C/svg%3E") calc(var(--lx, 0px) - 4px) calc(100% - var(--hgy, 22px)) / var(--hgs, 48px 48px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='70' viewBox='0 0 46 70'%3E%3Cpath d='M0 0Q20.7 -5.0 46.0 0Q20.7 5.0 0 0Z' fill='%234a1a4c' opacity='0.75' transform='translate(30.0 74.0) rotate(-104.0)'/%3E%3Cpath d='M0 0Q17.1 -4.0 38.0 0Q17.1 4.0 0 0Z' fill='%232e0f33' opacity='0.8' transform='translate(38.0 74.0) rotate(-120.0)'/%3E%3Cpath d='M0 0Q13.5 -4.0 30.0 0Q13.5 4.0 0 0Z' fill='%234a1a4c' opacity='0.6' transform='translate(22.0 74.0) rotate(-86.0)'/%3E%3Cpath d='M0 0Q11.7 -4.0 26.0 0Q11.7 4.0 0 0Z' fill='%236b2a62' opacity='0.55' transform='translate(44.0 74.0) rotate(-140.0)'/%3E%3C/svg%3E") calc(100% - 6px) 100% / 46px 70px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='18' viewBox='0 0 34 18' opacity='.7'%3E%3Cpath d='M2.0 8.0q2.2 -2.2 4.4 0.4q2.0 -2.4 4.6 -1.2' stroke='%235a2558' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M14.0 4.0q1.8 -1.8 3.5 0.3q1.6 -1.9 3.7 -1.0' stroke='%235a2558' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M22.0 13.0q1.5 -1.5 3.1 0.3q1.4 -1.7 3.2 -0.8' stroke='%235a2558' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 82% calc(100% - 46px) / 34px 18px no-repeat,
+      linear-gradient(118deg, transparent 52%, rgba(255, 238, 214, .22) 52% 56%, transparent 56% 62%, rgba(255, 238, 214, .15) 62% 64.5%, transparent 64.5% 71%, rgba(255, 238, 214, .12) 71% 76%, transparent 76%),
+      radial-gradient(55% 95% at 80% 72%, rgba(255, 240, 214, .95), rgba(255, 196, 170, .55) 38%, transparent 72%),
+      linear-gradient(180deg, transparent 55%, rgba(70, 18, 70, .35)),
+      linear-gradient(100deg, #6f2f80 0%, #a24a9e 26%, #d27cc2 55%, #eba2cf 78%, #f2b0c8 100%); }
   .band h1 { margin: 0; line-height: 0; }
   .band h1 img { display: block; height: 38px; width: auto; filter: drop-shadow(0 3px 0 rgba(60, 12, 50, .55)); -webkit-user-drag: none; }   /* 딕스 로고 */
   .band .bm { flex: 0 1 100px; min-width: 70px; display: flex; align-items: center; justify-content: center; padding-bottom: 4px; }   /* 동그라미 둘레 번지는 고리 무늬는 뺌 (아이패드 위쪽에서 번져 보임) */
@@ -176,9 +170,15 @@
   .band .sym { width: 40px; height: 40px; -webkit-user-drag: none; }
   .band .br { flex: 1 1 0; min-width: max-content; position: relative; z-index: 1; filter: drop-shadow(-2.5px 0 0 #fff) drop-shadow(-3px 0 4px rgba(110, 30, 90, .35)); }
   .band .br > div { height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 12px 4px 24px; clip-path: polygon(100% 0, 100% 100%, 0 100.00%, 9px 90.00%, 0 80.00%, 9px 70.00%, 0 60.00%, 9px 50.00%, 0 40.00%, 9px 30.00%, 0 20.00%, 9px 10.00%, 0 0.00%);
-    background: radial-gradient(2px 2px at 30% 30%, #fff, transparent 70%), radial-gradient(2.5px 2.5px at 86% 64%, #ffd6ec, transparent 70%), radial-gradient(1.5px 1.5px at 58% 18%, #fff, transparent 70%),
-      repeating-conic-gradient(from 160deg at 72% -60%, rgba(255, 160, 215, 0) 0deg 4deg, rgba(255, 160, 215, .3) 5deg 7deg, rgba(255, 160, 215, 0) 8deg 13deg),
-      radial-gradient(120% 70% at 50% 125%, rgba(255, 96, 176, .6), transparent 70%), linear-gradient(180deg, #2d1233, #170a1b); }
+    /* 오른쪽 판: 콘서트 (심플 · 스포트라이트 빛줄기는 없음) — 반짝이 · 무대에서 번지는 분홍 빛 · 빛나는 무대 선 · 응원봉 관객석 두 줄 · 어두운 천장 */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8.0 1.0Q8.0 8.0 15.0 8.0Q8.0 8.0 8.0 15.0Q8.0 8.0 1.0 8.0Q8.0 8.0 8.0 1.0Z' fill='%23fff' opacity='1'/%3E%3C/svg%3E") 18% calc(100% - 44px) / 11px 11px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5.0 0.5Q5.0 5.0 9.5 5.0Q5.0 5.0 5.0 9.5Q5.0 5.0 0.5 5.0Q5.0 5.0 5.0 0.5Z' fill='%23fff' opacity='0.85'/%3E%3C/svg%3E") 46% calc(100% - 52px) / 7px 7px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8.0 1.0Q8.0 8.0 15.0 8.0Q8.0 8.0 8.0 15.0Q8.0 8.0 1.0 8.0Q8.0 8.0 8.0 1.0Z' fill='%23fff' opacity='1'/%3E%3C/svg%3E") 64% calc(100% - 30px) / 8px 8px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5.0 0.5Q5.0 5.0 9.5 5.0Q5.0 5.0 5.0 9.5Q5.0 5.0 0.5 5.0Q5.0 5.0 5.0 0.5Z' fill='%23fff' opacity='0.85'/%3E%3C/svg%3E") 33% calc(100% - 22px) / 6px 6px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5.0 0.5Q5.0 5.0 9.5 5.0Q5.0 5.0 5.0 9.5Q5.0 5.0 0.5 5.0Q5.0 5.0 5.0 0.5Z' fill='%23fff' opacity='0.85'/%3E%3C/svg%3E") 90% calc(100% - 54px) / 7px 7px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='20' viewBox='0 0 70 20'%3E%3Cline x1='4.6' y1='18.5' x2='2.4' y2='10.6' stroke='%23ff7fbf' stroke-width='2' stroke-linecap='round' opacity='0.59'/%3E%3Cline x1='18.1' y1='16.3' x2='16.5' y2='10.4' stroke='%23ffd1ea' stroke-width='2' stroke-linecap='round' opacity='0.58'/%3E%3Cline x1='26.3' y1='17.7' x2='24.2' y2='8.8' stroke='%23ff9fd0' stroke-width='2' stroke-linecap='round' opacity='0.83'/%3E%3Cline x1='41.4' y1='18.8' x2='39.2' y2='11.2' stroke='%23ff9fd0' stroke-width='2' stroke-linecap='round' opacity='0.57'/%3E%3Cline x1='55.0' y1='18.1' x2='53.6' y2='12.6' stroke='%23ffd1ea' stroke-width='2' stroke-linecap='round' opacity='0.80'/%3E%3Cline x1='65.4' y1='18.7' x2='63.9' y2='11.0' stroke='%23ff9fd0' stroke-width='2' stroke-linecap='round' opacity='0.80'/%3E%3C/svg%3E") 0 100% / 70px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M0 14V8Q3 4 6 7Q9 3 13 7Q16 5 19 8Q23 3 27 7Q30 4 34 8Q37 5 41 7Q44 3 48 7Q51 5 55 8Q58 5 60 7V14Z' fill='%2316071a' opacity='.85'/%3E%3C/svg%3E") 0 calc(100% - 2px) / 60px 14px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='12' viewBox='0 0 52 12'%3E%3Cline x1='2.1' y1='10.8' x2='2.5' y2='7.3' stroke='%23ff9fd0' stroke-width='1.4' stroke-linecap='round' opacity='0.57'/%3E%3Cline x1='12.8' y1='8.2' x2='12.2' y2='4.4' stroke='%23f472b6' stroke-width='1.4' stroke-linecap='round' opacity='0.54'/%3E%3Cline x1='20.3' y1='9.3' x2='21.3' y2='5.1' stroke='%23ff9fd0' stroke-width='1.4' stroke-linecap='round' opacity='0.40'/%3E%3Cline x1='32.8' y1='10.6' x2='33.5' y2='6.7' stroke='%23f472b6' stroke-width='1.4' stroke-linecap='round' opacity='0.63'/%3E%3Cline x1='38.6' y1='8.1' x2='38.7' y2='4.9' stroke='%23ff9fd0' stroke-width='1.4' stroke-linecap='round' opacity='0.42'/%3E%3Cline x1='46.9' y1='9.5' x2='45.6' y2='4.7' stroke='%23f472b6' stroke-width='1.4' stroke-linecap='round' opacity='0.63'/%3E%3C/svg%3E") 11px calc(100% - 14px) / 52px 12px repeat-x,
+      radial-gradient(38% 6px at 50% calc(100% - 27px), rgba(255, 240, 250, .9), rgba(255, 120, 190, .45) 60%, transparent 100%),
+      radial-gradient(75% 60% at 50% 100%, rgba(255, 105, 180, .6), rgba(200, 60, 160, .25) 55%, transparent 80%),
+      radial-gradient(40% 40% at 50% 62%, rgba(255, 170, 230, .28), transparent 75%),
+      linear-gradient(180deg, transparent 70%, rgba(18, 6, 20, .55)),
+      linear-gradient(180deg, #0f0611 0%, #22102a 50%, #3a1236 100%); }
   .band .rf { flex: none; height: 34px; padding: 0 6px 1px 11px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px;
     background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25), inset 0 2px 3px rgba(0, 0, 0, .2); }
   .band .rf .status { width: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 700 11.5px/1 var(--font-body); color: rgba(255, 255, 255, .85); white-space: nowrap; }
@@ -2070,7 +2070,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "아이패드 위 띠 끝 다듬기 · 자동 새로고침 때도 새 버전 검사";
+  var UPD_NOTE = "위 띠 새 디자인: 정글 노을 · 콘서트 · 사선 끝";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
