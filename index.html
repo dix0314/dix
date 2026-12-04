@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05t";</script>
+<script>var APP_VERSION = "2026.12.05u";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -54,7 +54,7 @@
   body { overflow-x: clip; }
   body.locked { position: fixed; left: 0; right: 0; overflow: hidden; }   /* 창이 열렸을 때 뒤 화면 고정 */   /* 찢거나 떨어지는 조각이 화면 밖으로 나가도 옆으로 밀리지 않게 */
   body { margin: 0; min-height: 100vh; font-family: var(--font-body); color: var(--ink); font-size: 16px; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums;
-    background: radial-gradient(120% 60% at 50% 0%, #5b2654 0%, rgba(91, 38, 84, 0) 62%), var(--bg); }
+    background: var(--bg); }   /* 위쪽 동그랗게 번지던 밝은 빛 빼고 한 가지 색으로 (넓은 화면에서 얼룩 · 네모처럼 보이던 것) */
   button { font-family: inherit; cursor: pointer; }
   /* 두꺼운 게임 글씨: 흰 글자 + 짙은 테두리 + 아래 그림자 */
   .chunky { font-family: var(--font-title); font-weight: 700; color: #fff; -webkit-text-stroke: 1.4px #3a0f33; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(50, 10, 42, .75); letter-spacing: .5px; }
@@ -998,7 +998,7 @@
       var k = b.firstChild.offsetWidth ? r.width / b.firstChild.offsetWidth : 1;   // 확대 배율
       var room = Math.min(r.left, root.clientWidth - r.right) / (k || 1);
       var x = Math.max(0, Math.min(140, Math.floor(room - 2)));
-      root.style.setProperty("--bandX", x + "px"); root.style.setProperty("--bandF", Math.round(70 + x * .9) + "px");
+      root.style.setProperty("--bandX", x + "px"); root.style.setProperty("--bandF", Math.round(30 + x * .15) + "px");   // 흐려지는 폭: 짧고 확 (끝에서 급하게 사라짐)
     }
     root.classList.toggle("bandfade", on);
   }
@@ -1809,10 +1809,10 @@
     applyPos(); render();
     swingKick(Math.random() < .5 ? -1 : 1, .55);                           // 넓게 · 좁게: 살짝 흔들림
   }
-  // PC: 화면이 클수록 앱 전체를 비율대로 키움 (가로 1100px 기준 · 세로도 같이 봐서 너무 길쭉해지지 않게 · 1.15 ~ 2.4배)
+  // PC: 화면이 클수록 앱 전체를 비율대로 키움 (가로 1400px · 세로 680px 기준 · 둘 중 작은 쪽 · 1.15 ~ 1.9배)
   function pcZoom(root) {
     var w = root.clientWidth, h = root.clientHeight || window.innerHeight;
-    var z = Math.max(1.15, Math.min(2.4, w / 1100, h / 560));
+    var z = Math.max(1.15, Math.min(1.9, w / 1400, h / 680));
     z = Math.round(z * 100) / 100;
     root.style.setProperty("--pcz", z); root.style.setProperty("--pcs", (z * 1.2 / 1.15).toFixed(3)); root.style.setProperty("--pcr", (z / 1.15).toFixed(3));
   }
