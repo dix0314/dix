@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05p";</script>
+<script>var APP_VERSION = "2026.12.05q";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -513,6 +513,7 @@
   .dvTop .acfav.pop svg { animation: favPop .45s cubic-bezier(.3, 1.8, .5, 1); }
   @keyframes favPop { 0% { transform: scale(.4) rotate(-30deg); } 100% { transform: none; } }
   .dvBody { padding: 4px 16px calc(14px + env(safe-area-inset-bottom) * .35); }   /* 아이폰 아래 여백 줄임 */
+  html.ios .dvBody { padding-bottom: 10px; }   /* 아이폰: 맨 아래 버튼 밑 여백 10px */
   .sheet.dv::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--panel2); box-shadow: inset 2px 0 0 var(--panelEdge), inset -2px 0 0 var(--panelEdge); pointer-events: none; }   /* 창 아래 틈이 생겨도 창 색으로 메움 */
   .dv-ph { position: relative; margin: 12px 0 0; border-radius: 14px; overflow: hidden; background: var(--deep); container-type: inline-size; }
   .dv-ph::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;      /* 안으로 파인 듯한 그림자 */
@@ -539,22 +540,30 @@
   .dv-b a { color: #ffd0e6; font-weight: 700; word-break: break-all; }
   .dv-b.none { min-height: 96px; color: rgba(255, 234, 245, .45); }   /* 내용 없으면 상자 낮게 */
   /* 링크 버튼 줄: [링크 버튼(남는 폭)] [공유 버튼(표정 버튼과 같은 46 정사각)] · 높이 46 = 안 읽음 버튼과 같음 */
+  /* 화면이 낮아 내용이 아래로 더 있을 때: 창 아래쪽이 살짝 흐려지고 ⌄ 가 통통 → 끝까지 내리면 사라짐 */
+  .dvMore { position: sticky; bottom: 0; height: 0; z-index: 3; pointer-events: none; }
+  .dvMore::before { content: ''; position: absolute; left: 2px; right: 2px; bottom: 0; height: 64px; background: linear-gradient(180deg, transparent, var(--panel2) 85%); opacity: 0; transition: opacity .25s; }
+  .dvMore i { position: absolute; left: 50%; bottom: 6px; width: 34px; height: 22px; margin-left: -17px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1.5px rgba(243, 185, 211, .45); color: #f3b9d3; opacity: 0; transition: opacity .25s; }
+  .dvMore i svg { width: 16px; height: 16px; }
+  .dvIn.more .dvMore::before, .dvIn.more .dvMore i { opacity: 1; }
+  .dvIn.more .dvMore i { animation: dvMoreBob 1.4s ease-in-out infinite; }
+  @keyframes dvMoreBob { 0%, 100% { transform: none; } 50% { transform: translateY(3px); } }
   .dv-acts { display: flex; justify-content: flex-end; gap: 8px; margin: 10px 0 0; }
   .dv-sh { flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 15px; color: #fff; background: linear-gradient(#ff86b8, #ec4f93);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 3px 0 #a02462; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .dv-sh:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 1px 0 #a02462; }
   .dv-sh svg { width: 23px; height: 23px; filter: drop-shadow(0 2px 0 rgba(90, 20, 60, .35)); }
-  .dv-link { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; height: 46px; padding: 0 12px 1px 6px; border-radius: 15px; text-decoration: none; color: #fff;
-    background: linear-gradient(180deg, #ff86b8, #ec4f93); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 3px 0 #a02462; font: 800 16px var(--font-body); text-shadow: 0 1.5px 0 rgba(140, 20, 72, .55), 0 0 6px rgba(140, 20, 72, .35); }
+  /* 링크 버튼: 아래 '안 읽음 설정' 줄과 같은 모양 (가운데 [작은 아이콘 칸] 글자 · 높이 46 · 아래 받침 3px) · 색만 분홍 */
+  .dv-link { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; height: 46px; padding: 0 16px; border-radius: 14px; text-decoration: none; color: #fff; line-height: 1;
+    background: linear-gradient(180deg, #ff86b8, #ec4f93); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 3px 0 #a02462; font: 800 14px var(--font-body); text-shadow: 0 1px 0 rgba(140, 20, 72, .5); }
   .dv-link:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 1px 0 #a02462; }
-  .dv-link i { flex: none; width: 32px; height: 32px; border-radius: 11px; background: #fff; color: #e2468a; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 #f6c6dc; }
-  .dv-link i svg { width: 20px; height: 20px; }
-  .dv-link span { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* 오른쪽 화살표: 동그란 반투명 배지 안에 굵은 → · 그림자 · 눌러 보면 오른쪽으로 쓱 */
-  .dv-link .go { flex: none; width: 28px; height: 28px; border-radius: 50%; background: rgba(150, 20, 80, .28); box-shadow: inset 0 2px 3px rgba(110, 10, 55, .55), inset 0 -1px 0 rgba(255, 255, 255, .25), 0 1px 0 rgba(255, 255, 255, .35);   /* → 배지: 안으로 파인 느낌 */
-    display: flex; align-items: center; justify-content: center; transition: transform .2s; }
-  .dv-link .go svg { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(110, 10, 55, .55)); }
-  @media (hover: hover) { .dv-link:hover .go { transform: translateX(3px); } }
+  .dv-link i { flex: none; width: 26px; height: 21px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff;
+    background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+  .dv-link i svg { width: 14px; height: 14px; }
+  .dv-link span { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dv-link:active i { transform: rotate(-12deg) scale(1.1); }
+  @media (hover: hover) { .dv-link:hover i { transform: rotate(-12deg) scale(1.1); } }
   .acnote .up { display: inline-flex; color: var(--hot); }
 
   /* 알림 알약: TIMELINE 앱과 같은 모양 */
@@ -636,6 +645,7 @@
           <div class="actions" style="margin-top:2px"><button class="b-cancel" id="acUnread"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11v5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H9"/><path d="M11.5 2.3 8.8 5l2.7 2.7"/></svg></span><span>안 읽음 설정</span></button>
             <span class="fcw"><button class="fcl" id="acFaceBtn" aria-label="이 소식의 딕스 표정 바꾸기"><img id="acFace" src="img/symbol.svg" alt=""></button><div class="fpick" id="acPick" hidden></div></span></div>
         </div>
+        <div class="dvMore" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></i></div>
       </div>
       <svg class="dvHands" viewBox="0 0 180 34" aria-hidden="true">
         <g class="ef" fill="none" stroke="#ffd0e6" stroke-width="2.4" stroke-linecap="round"><path d="M10 3l7 5"/><path d="M4 13l8 1"/><path d="M170 3l-7 5"/><path d="M176 13l-8 1"/></g>
@@ -975,6 +985,7 @@
   function renderBand() { $("bandBox").innerHTML = bandHtml(); updateStatus(); }
   function renderList(force) {
     if (editing) { editPend = true; return; }                              // 순서 바꾸는 중엔 다시 그리지 않음 (끝나면 그림)
+    if (leaving && !force) { leavePend = true; return; }                  // 공지가 날아가는 중: 끝나고 한 번에 그림
     var box = $("listBox");
     if (!state.all) {
       box.innerHTML = '<div class="loading">' + (state.err ? '<img class="chr" src="img/meh.webp" alt="" style="animation:none">불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.' : '<img class="chr" src="img/face.webp" alt="">불러오는 중…') + "</div>";
@@ -1132,7 +1143,7 @@
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(parseAt(n.at)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
-      '<div class="dv-acts">' + (n.url ? '<a class="dv-link" href="' + esc(n.url) + '" target="_blank" rel="noopener"><i>' + ICON_LINK + "</i><span>" + esc(n.btn || "바로 가기") + "</span>" + ICON_GO + "</a>" : "") +
+      '<div class="dv-acts">' + (n.url ? '<a class="dv-link" href="' + esc(n.url) + '" target="_blank" rel="noopener"><i>' + ICON_LINK + "</i><span>" + esc(n.btn || "바로 가기") + "</span></a>" : "") +
         '<button type="button" class="dv-sh" id="acShare" aria-label="이 소식 공유하기">' + ICON_SHARE + "</button></div>";
   }
   function statusHtml() {
@@ -1217,6 +1228,10 @@
     document.addEventListener("mousemove", function (e) { if (md) move(e.clientX, e.clientY, e); });
     document.addEventListener("mouseup", function () { if (md) { md = false; end(); } });
   })();
+  // 소식 창: 아래로 내용이 더 있으면 ⌄ 표시
+  function dvMoreSet() { var d = document.querySelector("#acSheet .dvIn"); if (d) d.classList.toggle("more", d.scrollHeight - d.scrollTop - d.clientHeight > 10); }
+  document.querySelector("#acSheet .dvIn").addEventListener("scroll", dvMoreSet, { passive: true });
+  window.addEventListener("resize", dvMoreSet);
   function openBg(id) { $(id).classList.add("open"); lockScroll(true); }
   function closeBg(id) {
     $(id).classList.remove("open");
@@ -1250,6 +1265,8 @@
     $("acSheet").setAttribute("style", vars(n));
     $("acTitle").textContent = n.title;
     $("acCard").innerHTML = detailHtml(n);
+    Array.prototype.forEach.call($("acCard").querySelectorAll("img"), function (im) { im.addEventListener("load", dvMoreSet); });
+    requestAnimationFrame(dvMoreSet); setTimeout(dvMoreSet, 400);
     $("acNote").innerHTML = "";
     favBtn(n.id, false);
     $("acPick").hidden = true; faceUi();
@@ -1470,9 +1487,19 @@
   });
   // 떨어질 때 · 찢길 때: 티켓 속 딕스가 잠깐 '으아악' 얼굴로 바뀌고 파닥파닥 (화면에서만 · 고른 표정은 그대로)
   function sadFace(el) { var f = el.querySelector(".fc"); if (f) { f.src = "img/symbol10.svg"; f.classList.add("sad"); } }   // 빙글빙글 눈 + 으아악 (떨어질 때만 쓰는 표정)
+  // 여러 장을 연달아 찢거나 떨어뜨릴 때: 하나 끝날 때마다 목록을 다시 그리면 '탁탁탁' 튀므로,
+  // T.T 무더기에는 바로 쌓고, 목록은 날아가는 공지가 모두 끝난 뒤 한 번만 스르륵 올림 (빈자리는 그동안 그대로)
+  var leaving = 0, leavePend = false;
+  function leaveDone(id) {
+    dropped[id] = Date.now(); saveDrop(); pileNew = id; pileAt = Date.now();
+    leaving = Math.max(0, leaving - 1);
+    if (leaving) { renderTot(); return; }
+    leavePend = false;
+    slideList(function () { renderList(true); });
+  }
   // 공지 떨어뜨리기: 압정에서 뚝 빠져서 화면 아래로 떨어짐 → T.T 로
   function dropTicket(el, id) {
-    var s = swingOf(id); s.drag = false; s.v = 0; delete SW[id];
+    var s = swingOf(id); s.drag = false; s.v = 0; delete SW[id]; leaving++;
     el.classList.remove("grab"); el.style.zIndex = 40; el.style.pointerEvents = "none";
     swingNoClick = Date.now() + 800;
     if (navigator.vibrate) try { navigator.vibrate([20, 40, 30]); } catch (e) {}
@@ -1485,8 +1512,7 @@
       { transform: "translate(" + dir * 40 + "px, " + (window.innerHeight + 200) + "px) rotate(" + (a0 + dir * 50) + "deg)" }
     ], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" });
     fall.onfinish = function () {
-      dropped[id] = Date.now(); saveDrop(); pileNew = id; pileAt = Date.now();
-      slideList(function () { renderList(true); });
+      leaveDone(id);
       toast("공지를 떨궜습니다....;");
     };
   }
@@ -1615,15 +1641,14 @@
       var id = +t.getAttribute("data-id"), ps = parts();
       delete SW[id]; swingNoClick = Date.now() + 900;
       if (navigator.vibrate) try { navigator.vibrate([30, 30, 50]); } catch (x) {}
-      sadFace(t); t.classList.add("torn"); t.style.zIndex = 40; t.style.pointerEvents = "none";
+      leaving++; sadFace(t); t.classList.add("torn"); t.style.zIndex = 40; t.style.pointerEvents = "none";
       var H = window.innerHeight + 220, anims = [
         ps[0] && ps[0].animate([{ transform: ps[0].style.transform || "none" }, { transform: "translate(-70px, " + H + "px) rotate(-28deg)" }], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" }),
         ps[1] && ps[1].animate([{ transform: ps[1].style.transform || "none" }, { transform: "translate(60px, " + H + "px) rotate(40deg)" }], { duration: 1050, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" })
       ].filter(Boolean);
       Promise.all(anims.map(function (an) { return an.finished; })).then(function () {
         tearOn = false; el = null;
-        dropped[id] = Date.now(); saveDrop(); pileNew = id; pileAt = Date.now();
-        slideList(function () { renderList(true); });
+        leaveDone(id);
         toast("공지를 찢었습니다....;");
       });
     }
@@ -1795,6 +1820,7 @@
   //  · 목록 화면에서: 한 번 누르면 안내만, 2초 안에 한 번 더 누르면 앱이 꺼짐
   (function () {
     if (!window.history || !history.pushState) return;
+    try { history.scrollRestoration = "manual"; } catch (e) {}          // 창을 닫을 때 브라우저가 스크롤을 맨 위로 되돌리지 않게 (닫은 자리 유지)
     var depth = 0, skip = false, lastBack = 0, syncQ = false;
     function want() {
       return ($("actbg").classList.contains("open") || $("instbg").classList.contains("open")) ? 1 : 0;
