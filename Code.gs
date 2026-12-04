@@ -177,7 +177,8 @@ function rowToNotice_(r, tz, seen) {
 }
 
 // G · H 칸 → 시각 (없으면 null)
-//  · 시트 날짜 칸 그대로 · 또는 글자: "26. 12. 03 / 23시" · "26. 12. 03 / 23시 30분" · "2026. 12. 3" · "26.12.03 23:30" · "2026-12-03 23:30"
+//  · 시트 날짜 칸 그대로 · 또는 글자: "26. 12. 03 / 23시" · "26. 12. 03 / 23시 30분" · "26. 12. 03 / 9시 반" · "2026. 12. 3" · "26.12.03 23:30" · "2026-12-03 23:30"
+//  · 날짜 없이 시각만 ("21시 30분" · "오후 3시" · "21:30") → 오늘 그 시각
 //  · 시각이 없으면: 시작 = 그날 0시 / 끝 = 그날 23:59:59 (날짜 칸이 0시 정각일 때도 같음)
 function when_(v, isEnd) {
   if (v instanceof Date) {
@@ -188,12 +189,21 @@ function when_(v, isEnd) {
   }
   const t = String(v == null ? "" : v).trim();
   if (!t) return null;
-  const m = /(\d{2,4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*(?:일)?\.?(?:\s*(?:\/|,)?\s*(?:(오전|오후)\s*)?(\d{1,2})\s*(?:시|:)\s*(?:(\d{1,2})\s*분?)?)?/.exec(t);
-  if (!m) return null;
+  const m = /(\d{2,4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*(?:일)?\.?(?:\s*(?:\/|,)?\s*(?:(오전|오후)\s*)?(\d{1,2})\s*(?:시|:)\s*(?:(\d{1,2})\s*분?|(반))?)?/.exec(t);
+  if (!m) {
+    // 날짜 없이 시각만: "21시 30분" · "21:30" · "오후 3시" · "9시 반" → 오늘 그 시각
+    const o = /^(?:(오전|오후)\s*)?(\d{1,2})\s*(?:시|:)\s*(?:(\d{1,2})\s*분?|(반))?\s*$/.exec(t);
+    if (!o) return null;
+    let oh = Number(o[2]); const om = o[3] ? Number(o[3]) : o[4] ? 30 : 0;
+    if (o[1] === "오후" && oh < 12) oh += 12;
+    if (o[1] === "오전" && oh === 12) oh = 0;
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate(), oh, om, 0);
+  }
   let y = Number(m[1]); if (y < 100) y += 2000;
   const mo = Number(m[2]) - 1, day = Number(m[3]);
   if (m[5] == null) return isEnd ? new Date(y, mo, day, 23, 59, 59) : new Date(y, mo, day, 0, 0, 0);
-  let h = Number(m[5]); const mi = m[6] ? Number(m[6]) : 0;
+  let h = Number(m[5]); const mi = m[6] ? Number(m[6]) : m[7] ? 30 : 0;   // "9시 반" = 9시 30분
   if (m[4] === "오후" && h < 12) h += 12;
   if (m[4] === "오전" && h === 12) h = 0;
   return new Date(y, mo, day, h, mi, 0);                                // 24시 = 다음 날 0시

@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.04k";</script>
+<script>var APP_VERSION = "2026.12.04l";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -84,6 +84,7 @@
   html.wideview .sheet { max-width: 620px; }
   /* PC: 소식 창도 화면처럼 크게 (1.2배) · 높이는 화면 안에 들어오게 나눠 줌 */
   html.pc .sheet { zoom: 1.2; max-width: 620px; max-height: calc(92vh / 1.2); max-height: calc(92dvh / 1.2); }
+  html.pc .fpick { width: 420px; gap: 8px; padding: 11px; }   /* PC: 표정 고르는 말풍선 크게 */
   html.pc .dvIn { max-height: calc((92vh - 58px) / 1.2); max-height: calc((92dvh - 58px) / 1.2); }
   main { transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s cubic-bezier(.2, .8, .2, 1); }
   html.wideview .tks { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
@@ -196,7 +197,7 @@
   .tk.grab { cursor: grabbing; }
   /* 걸이: 압정 (위에서 본 모양) — 짙은 테두리 · 분홍 머리 · 안쪽 고리 · 반짝 · 바늘 그림자 / 흔들릴 때 이 압정이 축 */
   .tk .tack { position: absolute; z-index: 6; top: -23px; left: 50%; width: 30px; height: 33.3px; margin-left: -8.3px; transform-origin: 8.3px 31.2px;   /* 핀 끝 = 티켓 도는 축 · 티켓이 흔들려도 압정은 거꾸로 돌려서 제자리 */ pointer-events: none;     /* 압정: 말랑한 젤리 머리(분홍 · 흰 테두리 · 반짝 점 · 살짝 위쪽에 - - 눈) + 짙은 바늘 + 꽂힌 자리 그림자 · 바늘 끝 = 흔들리는 축 */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cellipse cx='10' cy='37.4' rx='6.2' ry='1.9' fill='%232a0822' opacity='.5'/%3E%3Cpath d='M10 37.2L17.5 24.5' stroke='%235a2454' stroke-width='2.6' stroke-linecap='round'/%3E%3Cg transform='translate(22.5 16.5) rotate(38)'%3E%3Cpath d='M-10.5 6.5C-11.8-4-6.8-12 0-12S11.8-4 10.5 6.5C9.6 9.4-9.6 9.4-10.5 6.5Z' fill='%23ff6fae' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M-8.6 6.2C-4 8 4 8 8.6 6.2' fill='none' stroke='%23e2468a' stroke-width='1.6' stroke-linecap='round' opacity='.7'/%3E%3Ccircle cx='-5.4' cy='-6.2' r='1.9' fill='%23fff'/%3E%3Cpath d='M-4.2-2.6h2.6M1.8-2.6h2.6' stroke='%232a0822' stroke-width='1.9' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 1.5px 0 rgba(30, 6, 26, .35)); }
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Ccircle cx='10' cy='37.2' r='2.3' fill='%232a0822' opacity='.75'/%3E%3Ccircle cx='10' cy='37.2' r='2.3' fill='none' stroke='%23fff' stroke-width='.7' opacity='.35'/%3E%3Cpath d='M10 37.2L17.5 24.5' stroke='%235a2454' stroke-width='2.6' stroke-linecap='round'/%3E%3Cg transform='translate(22.5 16.5) rotate(38)'%3E%3Cpath d='M-10.5 6.5C-11.8-4-6.8-12 0-12S11.8-4 10.5 6.5C9.6 9.4-9.6 9.4-10.5 6.5Z' fill='%23ff6fae' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M-8.6 6.2C-4 8 4 8 8.6 6.2' fill='none' stroke='%23e2468a' stroke-width='1.6' stroke-linecap='round' opacity='.7'/%3E%3Ccircle cx='-5.4' cy='-6.2' r='1.9' fill='%23fff'/%3E%3Cpath d='M-4.2-2.6h2.6M1.8-2.6h2.6' stroke='%232a0822' stroke-width='1.9' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 1.5px 0 rgba(30, 6, 26, .35)); }
   .tk .main, .tk .stub { position: relative; overflow: hidden; border: 3px solid var(--edge); transition: border-color .4s; }
   .tk .main { border-radius: 16px 0 0 16px; border-right-width: 0; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%);
     -webkit-mask: conic-gradient(from -41.19deg at calc(100% + 1.5px) 8px, #0000 82.38deg, #000 0), conic-gradient(from 138.81deg at calc(100% + 1.5px) calc(100% - 8px), #0000 82.38deg, #000 0); -webkit-mask-composite: source-in;
@@ -237,7 +238,7 @@
   @keyframes phBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
   @keyframes phWait { from { background-position: 100% 0; } to { background-position: -150% 0; } }
   .tk .ph.wait::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .18) 50%, transparent 70%) 0 0 / 250% 100%; animation: phWait 1.3s linear infinite; }
-  .tk .tt { -webkit-text-stroke: 2.6px #2a0822; text-shadow: 0 3px 0 #2a0822, 0 0 10px rgba(25, 4, 21, .65); letter-spacing: .6px;   /* 제목: 두꺼운 테두리 + 아래 그림자 + 은은한 어둠 → 밝은 사진 위에서도 잘 보이게 */
+  .tk .tt { -webkit-text-stroke: 2.6px #2a0822; text-shadow: 0 3px 0 #2a0822; filter: drop-shadow(0 0 4px rgba(25, 4, 21, .55)); letter-spacing: .6px;   /* 제목: 두꺼운 테두리 + 아래 그림자 + 은은한 어둠 (아이폰에서 글자 뒤 네모가 생기던 번진 글자 그림자 대신 filter 로) */
     position: absolute; z-index: 2; left: 15px; top: 11px; right: 16px; font-size: 21px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tk .ex { position: absolute; z-index: 2; left: 15px; right: 26%; top: 42px; font: 600 12.5px/1.5 var(--font-body);
     white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
@@ -309,7 +310,19 @@
   /* ---------- 아래: SNS 바로가기 (유튜브 · 인스타그램 · 카페) ---------- */
   .sns { margin: 30px 0 0; text-align: center; }
   .sns .sec { margin: 0 4px 16px; }
+  .sns .rowwrap { display: flex; justify-content: center; gap: 18px; }
   .sns .row { display: flex; justify-content: center; gap: 18px; }
+  /* 더듬이 켜고 끄기 버튼 (SNS 옆 4번째) · 끄면 아이콘 속 더듬이가 사라짐 (이 기기에 기억) */
+  .sns .tg { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--sub); font: 700 12px var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sns .tg span.b { position: relative; width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(180deg, #a04d95, #6f2d67);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -3px 0 rgba(0, 0, 0, .2), 0 4px 0 rgba(30, 6, 26, .5); transition: transform .15s, filter .2s; }
+  .sns .tg svg { width: 30px; height: 30px; }
+  .sns .tg .x { position: absolute; left: 50%; top: 50%; width: 36px; height: 3.5px; margin: -1.75px 0 0 -18px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px #6f2d67; transform: rotate(-40deg) scaleX(0); transition: transform .2s; }
+  .sns .tg:active span.b { transform: translateY(3px); }
+  @media (hover: hover) { .sns .tg:hover span.b { transform: translateY(-2px); } .sns .tg:hover { color: #fff; } }
+  html.noant .sns .tg span.b { filter: saturate(.3) brightness(.85); }
+  html.noant .sns .tg .x { transform: rotate(-40deg) scaleX(1); }
+  html.noant .sns .row .ant { display: none; }
   .sns a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--sub); font: 700 12px var(--font-body); }
   .sns a span.b { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -3px 0 rgba(0, 0, 0, .2), 0 4px 0 rgba(30, 6, 26, .5); transition: transform .15s; }
@@ -431,7 +444,7 @@
   .dv-b a { color: #ffd0e6; font-weight: 700; word-break: break-all; }
   .dv-b.none { color: rgba(255, 234, 245, .45); }
   /* 링크 버튼 줄: [링크 버튼(남는 폭)] [공유 버튼(표정 버튼과 같은 50 정사각)] · 높이 50 = 안 읽음 버튼과 같음 */
-  .dv-acts { display: flex; justify-content: flex-end; gap: 8px; margin: 14px 0 0; }
+  .dv-acts { display: flex; justify-content: flex-end; gap: 8px; margin: 10px 0 0; }
   .dv-sh { flex: none; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 15px; color: #fff; background: linear-gradient(#ff86b8, #ec4f93);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 3px 0 #a02462; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .dv-sh:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), 0 1px 0 #a02462; }
@@ -497,10 +510,12 @@
     <div id="listBox"><div class="loading"><img class="chr" src="img/face.webp" alt="">불러오는 중…</div></div>
     <footer class="sns">
       <div class="sec"><span class="st chunky">SNS</span></div>
-      <div class="row">
+      <div class="rowwrap"><div class="row">
         <a class="yt" draggable="false" href="https://www.youtube.com/@%EB%94%95%EC%8A%A4" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M10.2 9C9.8 6.4 8.3 4.8 6.2 4.6"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.8 9C14.2 6.4 15.7 4.8 17.8 4.6"/></g><path fill="currentColor" d="M21.4 10.6a2.4 2.4 0 0 0-1.7-1.7C18.2 8.5 12 8.5 12 8.5s-6.2 0-7.7.4a2.4 2.4 0 0 0-1.7 1.7A23 23 0 0 0 2.3 14.8a23 23 0 0 0 .3 4.2 2.4 2.4 0 0 0 1.7 1.7c1.5.4 7.7.4 7.7.4s6.2 0 7.7-.4a2.4 2.4 0 0 0 1.7-1.7 23 23 0 0 0 .3-4.2 23 23 0 0 0-.3-4.2zM10 17.5v-5.4l4.6 2.7z"/></svg></span>유튜브</a>
         <a class="ig" draggable="false" href="https://www.instagram.com/dix____xib/" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M10.2 7.2C9.8 4.6 8.3 3 6.2 2.8"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.8 7.2C14.2 4.6 15.7 3 17.8 2.8"/></g><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="7.5" width="14" height="14" rx="4.2"/><circle cx="12" cy="14.5" r="3.3"/></g><circle cx="16.1" cy="10.4" r=".95" fill="currentColor"/></svg></span>인스타그램</a>
         <a class="cf" draggable="false" href="https://cafe.naver.com/dixib" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8.7 10.1C8.3 7.5 6.8 5.9 4.7 5.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12.3 10.1C12.7 7.5 14.2 5.9 16.3 5.7"/></g><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5h11v4.8a4.6 4.6 0 0 1-4.6 4.6H9.6A4.6 4.6 0 0 1 5 15.3z"/><path d="M16 11.8h1.1a2.1 2.1 0 0 1 0 4.2H16"/></g></svg></span>카페</a>
+      </div>
+        <button type="button" class="tg" id="antTg" aria-pressed="true"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9.4 9.6C9 6.6 7.6 5 5.4 4.7"/><path d="M14.6 9.6C15 6.6 16.4 5 18.6 4.7"/><path d="M5 19.5a7 7 0 0 1 14 0z" fill="currentColor" stroke="none"/><path d="M4 19.5h16"/></svg><i class="x"></i></span><span class="tx">더듬이</span></button>
       </div>
       <div class="cp">© 딕스Dix</div>
     </footer>
@@ -522,7 +537,7 @@
         <div class="dvBody">
           <div id="acCard"></div>
           <div class="acnote" id="acNote"></div>
-          <div class="actions" style="margin-top:9px"><button class="b-cancel" id="acUnread">안 읽음 설정</button>
+          <div class="actions" style="margin-top:6px"><button class="b-cancel" id="acUnread">안 읽음 설정</button>
             <span class="fcw"><button class="fcl" id="acFaceBtn" aria-label="이 소식의 딕스 표정 바꾸기"><img id="acFace" src="img/symbol.svg" alt=""></button><div class="fpick" id="acPick" hidden></div></span></div>
         </div>
       </div>
@@ -1202,6 +1217,16 @@
     myOrder = Array.prototype.map.call(document.querySelectorAll(".tks .tk"), function (el) { return +el.getAttribute("data-id"); });
     try { localStorage.setItem(ORDER_KEY, JSON.stringify(myOrder)); } catch (e) {}
   }
+  // 더듬이 켜고 끄기
+  var ANT_KEY = "notice_ant_v1";
+  function antUi() { var off = document.documentElement.classList.contains("noant"); $("antTg").setAttribute("aria-pressed", off ? "false" : "true"); $("antTg").querySelector(".tx").textContent = off ? "더듬이 끔" : "더듬이"; }
+  try { if (localStorage.getItem(ANT_KEY) === "off") document.documentElement.classList.add("noant"); } catch (e) {}
+  antUi();
+  $("antTg").onclick = function () {
+    var off = document.documentElement.classList.toggle("noant");
+    try { localStorage.setItem(ANT_KEY, off ? "off" : "on"); } catch (e) {}
+    antUi(); toast(off ? "더듬이를 껐습니다" : "더듬이를 켰습니다");
+  };
   function snsApply(keys) {
     var row = document.querySelector(".sns .row"); if (!row || !keys) return;
     keys.forEach(function (k) { var a = row.querySelector("a." + k); if (a) row.appendChild(a); });
@@ -1463,7 +1488,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "표정 2개 추가 (놀람 · 메롱) · 아이폰 화면 맞춤";
+  var UPD_NOTE = "더듬이 켜고 끄기 · 표정 다듬기 · 아이폰 제목 고침";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
