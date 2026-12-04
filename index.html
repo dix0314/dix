@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05b";</script>
+<script>var APP_VERSION = "2026.12.05c";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -299,7 +299,7 @@
   @keyframes tkGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }   /* 안 읽음: 3px 흰 테두리 (흐려져도 늘 보이게) */
   /* 읽은 공지: 딕스 우편 도장 (방금 읽었으면 쾅 찍힘) */
   .tk .stamp { position: absolute; z-index: 5; left: calc((100% - 8px) / 2 - 30px); bottom: 7px; width: 60px; height: 32px; pointer-events: none;   /* 떼는 칸 가운데 (톱니 빼고) */
-    color: #ff3d98; opacity: .88; transform: rotate(7deg); }
+    color: #e23a4e; opacity: .9; transform: rotate(7deg); }   /* 도장: 빨간 계열 */
   .tk .stamp.ghost { color: #fff; opacity: .28; }
   .tk .stamp.ghost svg { filter: none; }
   .tk .stamp svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .9)); }
@@ -1007,7 +1007,8 @@
     var d = new Date(read[id] > 1 ? read[id] : Date.now());
     return '<svg viewBox="0 0 132 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round">' +
       '<path stroke-width="4.2" d="M4 27q7-6 14 0t14 0"/><path stroke-width="4.2" d="M4 43q7-6 14 0t14 0"/></g>' +
-      '<rect x="50" y="9" width="78" height="52" rx="7" fill="currentColor"/>' +
+      '<rect x="50" y="9" width="78" height="52" rx="9" fill="currentColor"/>' +
+      '<rect x="55.5" y="14.5" width="67" height="41" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" pathLength="200"/>' +   // 안쪽 점점점 테두리 (일정한 간격)
       '<text x="89" y="42" text-anchor="middle" font-family="\'Exo 2\', S-CoreDream, sans-serif" font-size="21" font-weight="900" letter-spacing=".5" fill="#fff">' + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + '</text></svg>';   // 꽉 찬 네모 + 흰 날짜   // 도장 글자: 날짜만
   }
   // 티켓 한 장: 왼쪽 [사진 · 제목 · 내용 한 줄 · 남은 시간 칩] | 오른쪽 [남은 시간 링 + 딕스 심볼 · D-2] · 안 읽음 = 빛 + NEW / 읽음 = 도장
@@ -1251,7 +1252,7 @@
       '<i class="dust" style="left:' + (W / 2 - gw / 2 - 6) + 'px;width:8px;height:8px"></i><i class="dust" style="left:' + (W / 2 - gw / 2 + 6) + 'px;bottom:24px;width:5px;height:5px"></i>' +
       '<i class="dust" style="left:' + (W / 2 + gw / 2 - 4) + 'px;width:9px;height:9px"></i><i class="dust" style="left:' + (W / 2 + gw / 2 - 14) + 'px;bottom:26px;width:5px;height:5px"></i>' +
       html +
-      (n > 1 ? '<span class="wr" style="left:' + (W / 2 + 34) + "px;top:" + Math.max(0, topY - 6) + 'px">와르르</span>' : "") +
+      (n > 1 ? '<span class="wr" style="left:' + Math.min(W - 56, W / 2 + (rows[rows.length - 1] - 1) / 2 * STEP + 36) + "px;top:" + Math.max(0, topY - 8) + 'px">와르르</span>' : "") +   // 맨 윗줄 오른쪽 카드 바깥에 (겹치지 않게)
       '<span class="sigh" style="left:' + (W / 2 + gw / 2 + 8) + "px;top:" + (base - 24) + 'px">' + SIGH + "</span></div>";
     pileNew = null;
   }
