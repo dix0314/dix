@@ -1,5 +1,5 @@
 // =============================================================
-// 딕스Dix — 서버(API) v12  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 상자 색 · H 시작 · I 사라지는 시간 · J 버튼 글자 · K 버튼 링크)
+// 딕스Dix — 서버(API) v13  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 상자 색 · H 시작 · I 사라지는 시간 · J 버튼 글자 · K 버튼 링크)
 //  · 화면은 GitHub 의 index.html. 여기는 '딕스의 소식' 목록만 보내 줌 (doPost)
 //  · 이 파일 하나만 Apps Script 에 붙여 넣으면 됨 (다른 파일 필요 없음)
 //  · 처음 배포할 때 '외부 서비스에 연결' 권한을 허용해 주세요 (사진을 서버가 받아 오는 데 필요)
@@ -12,13 +12,15 @@
 //      → F 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
 //      → G 상자 색: #ff6fa8 처럼 색 코드 (# 은 빼도 됨 · #f6a 처럼 3자리도 됨) · 비우면 지금처럼 사진 색을 따라감
+//               적으면 그 칸 배경이 그 색으로 칠해짐 (시트를 고칠 때마다 자동)
 //      → H 시작: 이 시각부터 앱에 보임 (그 전엔 숨김) · 비우면 바로 보임
 //      → I 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 비우면 계속 보임(∞)
 //      → H · I 쓰는 법: 26. 12. 03 / 23시   (= 2026년 12월 3일 23시)
 //               26. 12. 03 / 23시 30분 · 2026. 12. 3 · 26.12.03 23:30 도 됨 · 시트 날짜 칸도 됨
 //               시각을 빼면: 시작은 그날 0시, 사라지는 시간은 그날 밤 23:59:59
 //      → J 버튼 글자 · K 버튼 링크: 소식을 열면 아래에 링크 버튼이 생김 (K 가 있어야 보임 · J 를 비우면 '바로 가기')
-//      → B 번호: 비워 두면 서버가 채움. 앱 순서 = 번호가 큰 것이 위
+//      → B 번호: 비워 두면 서버가 채움 (지금까지 쓴 가장 큰 번호 + 1 · 지운 번호는 다시 안 씀). 앱 순서 = 번호가 큰 것이 위
+//               같은 번호를 직접 다시 적어도 제목이 다르면 새 소식으로 봄 (읽음 · 즐겨찾기 · 표정 · T.T 가 새로 시작)
 //               (번호는 '읽음' · '즐겨찾기'를 기억하는 기준이기도 해서, 바꾸면 그 소식은 처음 상태가 됨)
 //      → 올라온 시각 = H 시작 (비우면 서버가 이 소식을 처음 본 때)
 //      → 내용 안의 링크(https://…)는 앱에서 눌러짐 · 줄바꿈(Ctrl+Enter)도 그대로 보임
@@ -36,6 +38,7 @@ const HEAD_ROW = 4;           // 머리글 줄 (5행부터 내용)
 const FIRST_COL = 2;          // 첫 칸 = B열
 const N_COLS = 10;            // B ~ K
 const PHOTO_COL = FIRST_COL + 4;   // F열: 사진
+const MAXID_KEY = "maxid_v1";      // 지금까지 준 가장 큰 번호 (줄을 지워도 같은 번호를 다시 주지 않게)
 const SEEN_KEY = "seen_v1";        // 서버가 기억하는 { 번호: [처음 본 시각, 글 지문, 고친 시각] }
 
 // 주소를 그냥 열면: 서버가 돌고 있는지만 알려 줌
@@ -78,7 +81,7 @@ function notices_() {
       lock.waitLock(15000);
       try {
         const fresh = readRows_(sh); seen = loadSeen_();
-        fillIds_(sh, fresh); remember_(fresh, seen);
+        fillIds_(sh, fresh); remember_(fresh, seen); saveMaxId_(fresh);
         rows.length = 0; Array.prototype.push.apply(rows, fresh);
       } finally { lock.releaseLock(); }
     }
@@ -104,9 +107,9 @@ function remember_(rows, seen) {
     const id = Number(r.vals[0]);
     if (!(id > 0) || String(r.vals[1]).trim() === "") return;
     alive[id] = 1;
-    const h = hashOf_(r), m = seen[id];
-    if (!m) seen[id] = [now, h, now];
-    else if (m[1] !== h) { m[1] = h; m[2] = now; }
+    const h = hashOf_(r), tk = titleKey_(r), m = seen[id];
+    if (!m || (m[3] != null && m[3] !== tk)) seen[id] = [now, h, now, tk];   // 새 소식 (같은 번호를 다시 썼어도 제목이 다르면 새 소식)
+    else { if (m[3] == null) m[3] = tk; if (m[1] !== h) { m[1] = h; m[2] = now; } }
   });
   Object.keys(seen).forEach(function (k) { if (!alive[k]) delete seen[k]; });
   PropertiesService.getScriptProperties().setProperty(SEEN_KEY, JSON.stringify(seen));
@@ -120,7 +123,26 @@ function hashOf_(r) {
 
 // 시트를 직접 고치면 기억해 둔 목록을 바로 지움 → 고친 소식이 바로 보임
 function onEdit(e) {
-  if (e && e.range && e.range.getSheet().getName() === NOTICE_SHEET) CacheService.getScriptCache().remove("notices");
+  if (!(e && e.range && e.range.getSheet().getName() === NOTICE_SHEET)) return;
+  CacheService.getScriptCache().remove("notices");
+  try { paintBoxColors_(e.range.getSheet()); } catch (x) {}
+}
+// G열(상자 색): 적은 색 코드로 칸 배경을 칠해 줌 (글자는 잘 보이게 흰색/짙은색) · 비우거나 틀린 코드는 원래대로
+//  · 시트를 고칠 때마다 G열 전체를 한 번에 칠함 · 처음 한 번은 아래 paintBoxColors 를 실행하거나 아무 칸이나 고치면 됨
+function paintBoxColors() { paintBoxColors_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOTICE_SHEET)); }
+function paintBoxColors_(sh) {
+  if (!sh) return;
+  const first = HEAD_ROW + 1, last = sh.getLastRow(); if (last < first) return;
+  const rng = sh.getRange(first, FIRST_COL + 5, last - first + 1, 1), vals = rng.getValues();
+  const bg = [], fg = [];
+  vals.forEach(function (row) {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(row[0]).trim());
+    if (!m) { bg.push([null]); fg.push([null]); return; }
+    let h = m[1]; if (h.length === 3) h = h.replace(/./g, "$&$&");
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    bg.push(["#" + h]); fg.push([(r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#3a0f33" : "#ffffff"]);
+  });
+  rng.setBackgrounds(bg); rng.setFontColors(fg);
 }
 
 // =============================================================
@@ -149,9 +171,21 @@ function fillIds_(sh, rows) {
 }
 
 function nextId_(rows) {
-  let max = 0;
+  let max = Number(PropertiesService.getScriptProperties().getProperty(MAXID_KEY)) || 0;   // 예전에 썼던 번호까지 포함
   rows.forEach(function (r) { const n = Number(r.vals[0]); if (n > max) max = n; });
   return max + 1;
+}
+function saveMaxId_(rows) {
+  const p = PropertiesService.getScriptProperties();
+  let max = Number(p.getProperty(MAXID_KEY)) || 0;
+  rows.forEach(function (r) { const n = Number(r.vals[0]); if (n > max) max = n; });
+  p.setProperty(MAXID_KEY, String(max));
+}
+// 제목 지문 (짧게): 같은 번호인데 제목이 바뀌면 '다른 소식'으로 봄
+function titleKey_(r) {
+  let h = 5381; const t = String(r.vals[1]).trim();
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36);
 }
 
 // 한 줄 → 소식 (제목이 없거나 · 번호가 아직 없거나 · 시작 전이거나 · 사라질 시간이 지났으면 null)
@@ -175,7 +209,8 @@ function rowToNotice_(r, tz, seen) {
     photo: photoUrl_(r.sh, v[4], r.photoF),
     url: /^https?:\/\//i.test(url) ? url : "",
     btn: String(v[8]).trim(),
-    color: cm ? "#" + cm[1].toLowerCase() : ""
+    color: cm ? "#" + cm[1].toLowerCase() : "",
+    born: seen[id] ? seen[id][0] : 0                                   // 이 소식이 처음 생긴 때 → 앱이 '같은 번호 · 다른 소식'을 알아봄
   };
 }
 
