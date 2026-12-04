@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05o";</script>
+<script>var APP_VERSION = "2026.12.05p";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -422,6 +422,7 @@
     background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%); color: #fff; border-radius: 22px 22px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .15), inset 0 0 0 2px var(--panelEdge);
     padding: var(--sh-pad) 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
   .sheetbg.open .sheet { transform: none; }
+  .sheetbg:not(.open) .sheet.dv { transform: translateY(calc(100% + 100px)); }   /* 닫힌 뒤 위로 삐죽 나온 딕스 머리도 화면 밖 */
   .sheet h3 { margin: 0; font: 700 20px var(--font-title); position: relative; padding-left: 13px; line-height: 1.15; color: #fff; }
   .sheet h3::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 1px; width: 4px; border-radius: 2px; background: var(--hot); }
   .achead { display: flex; align-items: center; gap: 10px; }
@@ -511,7 +512,8 @@
   .dvTop .acfav.on { background: #fff4c2; color: #f2a400; box-shadow: inset 0 0 0 1.5px #ffd24a, 0 2px 0 rgba(40, 6, 34, .4); }
   .dvTop .acfav.pop svg { animation: favPop .45s cubic-bezier(.3, 1.8, .5, 1); }
   @keyframes favPop { 0% { transform: scale(.4) rotate(-30deg); } 100% { transform: none; } }
-  .dvBody { padding: 4px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .dvBody { padding: 4px 16px calc(14px + env(safe-area-inset-bottom) * .35); }   /* 아이폰 아래 여백 줄임 */
+  .sheet.dv::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--panel2); box-shadow: inset 2px 0 0 var(--panelEdge), inset -2px 0 0 var(--panelEdge); pointer-events: none; }   /* 창 아래 틈이 생겨도 창 색으로 메움 */
   .dv-ph { position: relative; margin: 12px 0 0; border-radius: 14px; overflow: hidden; background: var(--deep); container-type: inline-size; }
   .dv-ph::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;      /* 안으로 파인 듯한 그림자 */
     box-shadow: inset 0 4px 10px rgba(20, 2, 18, .65), inset 0 -2px 6px rgba(20, 2, 18, .35), inset 0 0 0 2px rgba(30, 4, 26, .55); }
@@ -631,7 +633,7 @@
         <div class="dvBody">
           <div id="acCard"></div>
           <div class="acnote" id="acNote"></div>
-          <div class="actions" style="margin-top:2px"><button class="b-cancel" id="acUnread"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4.5h4.5"/></svg></span><span>안 읽음 설정</span></button>
+          <div class="actions" style="margin-top:2px"><button class="b-cancel" id="acUnread"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11v5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H9"/><path d="M11.5 2.3 8.8 5l2.7 2.7"/></svg></span><span>안 읽음 설정</span></button>
             <span class="fcw"><button class="fcl" id="acFaceBtn" aria-label="이 소식의 딕스 표정 바꾸기"><img id="acFace" src="img/symbol.svg" alt=""></button><div class="fpick" id="acPick" hidden></div></span></div>
         </div>
       </div>
@@ -1033,9 +1035,9 @@
   function fmtLeft(ms) {
     var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60;
     var ms2 = '<span class="x">' + (m < 10 ? "0" : "") + m + ":" + (s2 < 10 ? "0" : "") + s2 + "</span>";   // 분:초 = Exo 2 글꼴
-    // 6일 7시간 <작게>13:26</작게> · 1시간 7분 <작게>:08</작게> · 1시간이 안 남으면 27:04 (크게)
+    // 6일 7시간 <작게>13:26</작게> · 1시간 7분 <작게>08"</작게> · 1시간이 안 남으면 27:04 (크게)
     if (d) return d + "일 " + h + "시간 <small>" + ms2 + "</small>";
-    if (h) return h + "시간 " + m + "분 <small>:" + '<span class="x">' + (s2 < 10 ? "0" : "") + s2 + "</span></small>";   // 1시간 7분 <작게>:08</작게>
+    if (h) return h + "시간 " + m + "분 <small>" + '<span class="x">' + (s2 < 10 ? "0" : "") + s2 + '"</span></small>';   // 1시간 7분 <작게>08"</작게>
     return ms2;
   }
   var SPIN = ""; for (var si = 0; si < 12; si++) SPIN += '<b style="transform:rotate(' + si * 30 + "deg);opacity:" + (0.15 + si / 11 * 0.85).toFixed(2) + '"></b>';
@@ -1190,10 +1192,17 @@
       on = false; maybe = false;
       var a = hist[0], b = hist[hist.length - 1], v = b && a && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;   // px/ms
       if (dy > 140 || v > .55) {                                         // 닫기: 남은 거리를 쭉 내려감
-        sh.style.transition = "transform .24s cubic-bezier(.3, .6, .6, 1)"; sh.style.transform = "translateY(110%)";
+        sh.style.transition = "transform .24s cubic-bezier(.3, .6, .6, 1)"; sh.style.transform = "translateY(calc(100% + 140px))";   // 머리까지 화면 밖으로
         bg.style.transition = "background-color .24s"; bg.style.backgroundColor = "rgba(20, 3, 17, 0)";
-        setTimeout(function () { $("acPick").hidden = true; closeBg("actbg"); sh.style.transition = "none"; sh.style.transform = ""; bg.style.backgroundColor = ""; bg.style.transition = "";
-          requestAnimationFrame(function () { sh.style.transition = ""; }); }, 250);
+        setTimeout(function () {
+          // 배경이 다시 어두워졌다 사라지는 '탁' 방지: 전환 없이 바로 숨긴 뒤, 숨은 상태에서 원래 값으로 되돌림
+          bg.style.transition = "none"; sh.style.transition = "none"; bg.style.opacity = "0"; bg.style.visibility = "hidden";
+          $("acPick").hidden = true; closeBg("actbg");
+          void bg.offsetWidth;
+          sh.style.transform = ""; bg.style.backgroundColor = "";
+          void bg.offsetWidth;
+          requestAnimationFrame(function () { requestAnimationFrame(function () { bg.style.transition = ""; sh.style.transition = ""; bg.style.opacity = ""; bg.style.visibility = ""; }); });
+        }, 250);
       } else {                                                           // 제자리로 통
         sh.style.transition = "transform .32s cubic-bezier(.3, 1.4, .5, 1)"; sh.style.transform = "";
         bg.style.backgroundColor = ""; setTimeout(function () { sh.style.transition = ""; }, 340);
