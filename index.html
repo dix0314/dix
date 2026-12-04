@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05d";</script>
+<script>var APP_VERSION = "2026.12.05e";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -258,9 +258,9 @@
   .tk .chip .cd, .dv-tm .cd { flex: none; }
   .chip i svg .hand, .dv-tm i svg .hand { transform-box: view-box; transform-origin: 12px 12px; animation: clkHand 4s infinite; }   /* 시계 바늘 1개: 12 → 3 → 6 → 9시로 똑딱 */
   @keyframes clkHand { 0%, 20% { transform: rotate(0); } 25%, 45% { transform: rotate(90deg); } 50%, 70% { transform: rotate(180deg); } 75%, 95% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
-  /* 24시간 안 남으면: 남은 시간 글자가 가끔 살짝 부들부들 (2.8초에 한 번 · 아주 작게 → 눈 안 아프게) */
-  .chip.day .cd, .dv-tm.day .cd { display: inline-block; animation: tmShake 2.8s ease-in-out infinite; }
-  @keyframes tmShake { 0%, 80%, 100% { transform: none; } 83% { transform: translateX(-.7px) rotate(-1.2deg); } 86% { transform: translateX(.7px) rotate(1.2deg); } 89% { transform: translateX(-.5px) rotate(-.7deg); } 92% { transform: translateX(.3px) rotate(.3deg); } }
+  /* 24시간 안 남으면: 남은 시간 글자가 1.3초마다 살짝 부들부들 (아주 작게 → 눈 안 아프게) */
+  .chip.day .cd, .dv-tm.day .cd { display: inline-block; animation: tmShake 1.3s ease-in-out infinite; }
+  @keyframes tmShake { 0%, 64%, 100% { transform: none; } 70% { transform: translateX(-.8px) rotate(-1.4deg); } 76% { transform: translateX(.8px) rotate(1.4deg); } 82% { transform: translateX(-.6px) rotate(-.8deg); } 88% { transform: translateX(.3px) rotate(.4deg); } }
   .cd small { font-size: .8em; font-weight: 700; opacity: .85; }
   .cd .x { font-family: var(--font-exo); font-weight: 800; font-size: 1.08em; letter-spacing: .3px; font-variant-numeric: tabular-nums; }   /* 분:초 (숫자 폭 고정 → 안 흔들림) */
   .tk .chip i { width: 19px; height: 19px; border-radius: 50%; background: #fff4fa; color: #6a2160; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 #e8c3da; }
@@ -268,6 +268,8 @@
   .tk .chip.soon { background: rgba(120, 0, 30, .6); }
   .tk .chip.soon i { color: #d4204a; }
   /* 떼는 칸: 딕스 심볼 + 체력바 모양 남은 시간 (양 끝 < > 마름모 · 시간이 갈수록 오른쪽부터 깎임) */
+  .tk .fc.sad { animation: faceSad .45s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+  @keyframes faceSad { 0% { transform: none; } 45% { transform: translateY(6px) rotate(-8deg) scale(.95); } 100% { transform: translateY(4px) rotate(-5deg) scale(.96); } }
   .tk .fc { position: relative; z-index: 2; flex: none; width: 54px; height: 54px; margin: -14px 0 2px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); -webkit-user-drag: none; }
   .tk .hp { position: relative; z-index: 2; flex: none; width: 72%; height: 12px; background: rgba(255, 255, 255, .92);
     clip-path: polygon(0 50%, 6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%); }
@@ -379,8 +381,18 @@
   .pile span.b::before { content: ''; position: absolute; z-index: 3; top: 4px; right: 7px; width: 7.5px; height: 17px; pointer-events: none;   /* 시무룩 ll (길이 다른 두 줄) */
     background: linear-gradient(rgba(235, 240, 255, .92) 0 0) 0 0 / 2.2px 17px no-repeat, linear-gradient(rgba(235, 240, 255, .92) 0 0) 100% 0 / 2.2px 11px no-repeat;
     -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); filter: drop-shadow(0 0 1px rgba(30, 6, 40, .6)); }
-  .pile button.new { animation: pileIn .7s cubic-bezier(.3, 1.35, .5, 1) both; }
-  @keyframes pileIn { 0% { transform: translateY(-140px) rotate(calc(var(--tr) * -3)); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(var(--tr)); } }
+  .pile button.new { animation: pileIn 1s linear both; }        /* 위에서 떨어져 → 무더기에 툭 부딪혀 살짝 튀고 → 자리 잡음 */
+  @keyframes pileIn {
+    0% { transform: translateY(-230px) rotate(calc(var(--tr) * -4)); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+    10% { opacity: 1; }
+    52% { transform: translateY(0) rotate(calc(var(--tr) * 1.6)); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    70% { transform: translateY(-16px) rotate(calc(var(--tr) * .6)); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
+    84% { transform: translateY(0) rotate(var(--tr)); }
+    92% { transform: translateY(-3px) rotate(var(--tr)); }
+    100% { transform: rotate(var(--tr)); } }
+  .pile.hit button:not(.new) { animation: pileBump .5s .5s ease-out; }    /* 떨어진 카드가 닿을 때 아래 카드들이 움찔 */
+  @keyframes pileBump { 0%, 100% { transform: rotate(var(--tr)); } 30% { transform: translateY(3px) rotate(calc(var(--tr) * .7)); } 60% { transform: translateY(-1px) rotate(var(--tr)); } }
+  .pile.hit .wr { animation: wrPop .5s .5s cubic-bezier(.3, 1.6, .5, 1) both; }
   .pile button:active { transform: rotate(var(--tr)) translateY(2px) scale(.96); }
   @media (hover: hover) { .pile button:hover { transform: rotate(0deg) translateY(-5px) scale(1.06); z-index: 50 !important; } }
   /* 찢는 중 · 찢어진 티켓: 바깥 장식(압정 · 홈 테두리 · 빛 · 그림자)은 숨기고 두 조각만 */
@@ -792,7 +804,7 @@
   function vars(n) {
     var ps = n.photo ? photoSrc(n) : null;
     // 사진 색을 아직 모르면 회색으로 기다림 (엉뚱한 기본색을 잠깐 보였다가 바뀌던 것 수정) · 흑백 사진(null)만 기본색
-    var c = n.photo && (!ps || !(n.photo in photoCol)) ? GRAY : (n.photo && photoCol[n.photo]) || TK[(Math.abs(n.id) - 1) % TK.length];
+    var c = n.color ? colorSet(n.color) : n.photo && (!ps || !(n.photo in photoCol)) ? GRAY : (n.photo && photoCol[n.photo]) || TK[(Math.abs(n.id) - 1) % TK.length];   // G열 색 코드가 있으면 그 색 (없으면 지금처럼 사진 색)
     return "--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4];
   }
 
@@ -805,8 +817,19 @@
     var f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); };
     return "#" + [f(5), f(3), f(1)].map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
   }
+  // G열 색 코드(#ff6fa8 · #f6a) → 티켓 5색 (사진 색과 같은 방식으로: 색상 · 선명함은 그대로, 밝기만 맞춰서 흰 글자가 잘 보이게)
+  var colorCache = {};
+  function colorSet(hex) {
+    if (colorCache[hex]) return colorCache[hex];
+    var h = hex.replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&");
+    var r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    var H = d === 0 ? 0 : mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); if (H < 0) H += 360;
+    var S = Math.max(.12, Math.min(.9, mx ? d / mx : 0));
+    return (colorCache[hex] = [hsv2hex(H, S, .9), hsv2hex((H + 8) % 360, Math.min(.95, S + .1), .55), hsv2hex(H, S * .45, 1), hsv2hex(H, S * .9, .95), hsv2hex(H, S, .68)]);
+  }
   function pickColor(n, src) {
-    if (!n.photo || photoCol[n.photo]) return;
+    if (n.color || !n.photo || photoCol[n.photo]) return;
     var im = new Image();
     im.onload = function () {
       try {
@@ -957,7 +980,7 @@
   // 남은 비율에 따라 얼굴: 지난 시간 ~33% 보통 · ~77% 살짝 급함 · 그 뒤 다급
   var MYFACE_KEY = "notice_myface_v1", myFaces = {};                       // 소식별로 내가 고른 표정
   try { myFaces = JSON.parse(localStorage.getItem(MYFACE_KEY) || "{}") || {}; } catch (e) {}
-  function faceOf(n) { if (myFaces[n.id]) return "img/" + myFaces[n.id] + ".svg"; if (!n.end) return "img/symbol.svg"; var e = 1 - pctLeft(n); return e < .33 ? "img/symbol.svg" : e < .77 ? "img/symbol2.svg" : "img/symbol3.svg"; }
+  function faceOf(n) { return myFaces[n.id] ? "img/" + myFaces[n.id] + ".svg" : "img/symbol.svg"; }   // 내가 고른 표정 · 없으면 기본 얼굴 (남은 시간 따라 바뀌던 자동 표정은 뺌)
   // 티켓 사진 칸 폭 = 사진 비율대로 (16:9 보다 좁은 사진은 그만큼 좁게 → 잘라서 확대하지 않음) · 비율은 사진 주소별로 기억
   var RATIO_KEY = "notice_ratio_v1", imgRatio = {};
   try { imgRatio = JSON.parse(localStorage.getItem(RATIO_KEY) || "{}") || {}; } catch (e) {}
@@ -990,7 +1013,7 @@
       var cd = el.querySelector(".cd"), hp = el.querySelector(".hp"), chip = el.querySelector(".chip"), t = fmtLeft(ms);
       if (cd && cd.innerHTML !== t) { cd.innerHTML = t; sizeChip(chip); }
       if (hp) { hp.style.setProperty("--p", pctLeft(n).toFixed(4)); hp.classList.toggle("soon", ms < 3600000); }
-      var fc = el.querySelector(".fc"), fs = faceOf(n); if (fc && fc.getAttribute("src") !== fs) fc.setAttribute("src", fs);
+      var fc = el.querySelector(".fc"), fs = faceOf(n); if (fc && !fc.classList.contains("sad") && fc.getAttribute("src") !== fs) fc.setAttribute("src", fs);
       if (chip) { chip.classList.toggle("soon", ms < 3600000); chip.classList.toggle("day", ms < 864e5); }
     });
     if (state.act != null) { var a = find(state.act), dv = document.querySelector("#acCard .cd"); if (a && dv && a.end) { dv.innerHTML = fmtLeft(left(a)); dv.parentNode.classList.toggle("day", left(a) < 864e5); } }
@@ -1228,7 +1251,7 @@
     });
   }
   // ---------- T.T: 떨어진 공지 ----------
-  var pileNew = null;                                                     // 방금 떨어진 공지 (무더기 위로 통 떨어지는 효과)
+  var pileNew = null, pileAt = 0;                                        // 방금 떨어진 공지 (무더기 위로 떨어지는 효과 · 다시 그려져도 이어서)
   var SIGH = '<svg viewBox="0 0 25 16" aria-hidden="true"><circle cx="2.2" cy="8.5" r="1.45"/><circle cx="6.9" cy="8.5" r="1.45"/><circle cx="11.6" cy="8.5" r="1.45"/><path transform="translate(19.95 5.27) rotate(-137) scale(.86)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/><path transform="translate(20.31 11.22) rotate(-36) scale(1.17)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/></svg>';
   function renderTot() {
     var box = $("totBox"); if (!box) return;
@@ -1245,21 +1268,21 @@
         var it = items[k], h = it.id * 37 + ri * 11 + j * 7, ps = photoSrc(it);
         var x = W / 2 + (j - (c - 1) / 2) * STEP - 26 + (h % 7) - 3, y = base - ri * RISE - 52 + (h % 5) - (ri ? 4 : 0);
         var tr = (h % 23) - 11;
-        html += '<button type="button" class="' + (it.id === pileNew ? "new" : "") + '" data-tot="' + it.id + '" aria-label="' + esc(it.title) + ' 다시 붙이기" style="' + vars(it) +
-          ";left:" + x + "px;top:" + y + "px;z-index:" + (k + 1) + ";--tr:" + tr + "deg" + (it.id === pileNew ? "" : ";animation-delay:0s") + '"><span class="b">' +
+        var isNew = it.id === pileNew && Date.now() - pileAt < 1000;
+        html += '<button type="button" class="' + (isNew ? "new" : "") + '" data-tot="' + it.id + '" aria-label="' + esc(it.title) + ' 다시 붙이기" style="' + vars(it) +
+          ";left:" + x + "px;top:" + y + "px;z-index:" + (k + 1) + ";--tr:" + tr + "deg" + (isNew ? ";animation-delay:-" + (Date.now() - pileAt) + "ms" : "") + '"><span class="b">' +
           (ps ? '<img class="p" src="' + ps + '" alt="">' : '<img class="f" src="' + faceOf(it) + '" alt="">') + "</span></button>";
       }
     });
     var topY = base - (rows.length - 1) * RISE - 52;
     box.className = "tot";
     box.innerHTML = '<div class="sec"><span class="st chunky">T.T</span></div>' +
-      '<div class="pile" style="height:' + (base + 6) + "px;--gw:" + gw + 'px"><i class="gnd"></i>' +
+      '<div class="pile' + (pileNew != null && Date.now() - pileAt < 1000 ? " hit" : "") + '" style="height:' + (base + 6) + "px;--gw:" + gw + 'px"><i class="gnd"></i>' +
       '<i class="dust" style="left:' + (W / 2 - gw / 2 - 6) + 'px;width:8px;height:8px"></i><i class="dust" style="left:' + (W / 2 - gw / 2 + 6) + 'px;bottom:24px;width:5px;height:5px"></i>' +
       '<i class="dust" style="left:' + (W / 2 + gw / 2 - 4) + 'px;width:9px;height:9px"></i><i class="dust" style="left:' + (W / 2 + gw / 2 - 14) + 'px;bottom:26px;width:5px;height:5px"></i>' +
       html +
       (n > 1 ? '<span class="wr" style="left:' + Math.min(W - 56, W / 2 + (rows[rows.length - 1] - 1) / 2 * STEP + 36) + "px;top:" + Math.max(0, topY - 8) + 'px">와르르</span>' : "") +   // 맨 윗줄 오른쪽 카드 바깥에 (겹치지 않게)
       '<span class="sigh" style="left:' + (W / 2 + gw / 2 + 8) + "px;top:" + (base - 24) + 'px">' + SIGH + "</span></div>";
-    pileNew = null;
   }
   $("totBox").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-tot]"); if (!b) return;
@@ -1273,6 +1296,8 @@
     }
     toast("공지를 복구했습니다!!");
   });
+  // 떨어질 때 · 찢길 때: 티켓 속 딕스가 잠깐 울상으로 축 처짐 (화면에서만 · 고른 표정은 그대로)
+  function sadFace(el) { var f = el.querySelector(".fc"); if (f) { f.src = "img/symbol6.svg"; f.classList.add("sad"); } }
   // 공지 떨어뜨리기: 압정에서 뚝 빠져서 화면 아래로 떨어짐 → T.T 로
   function dropTicket(el, id) {
     var s = swingOf(id); s.drag = false; s.v = 0; delete SW[id];
@@ -1280,14 +1305,15 @@
     swingNoClick = Date.now() + 800;
     if (navigator.vibrate) try { navigator.vibrate([20, 40, 30]); } catch (e) {}
     var a0 = parseFloat((/rotate\(([-\d.]+)deg\)/.exec(el.style.transform) || [0, 0])[1]) || 0, dir = a0 >= 0 ? 1 : -1;
-    var tk = el.querySelector(".tack"); if (tk) tk.style.visibility = "hidden";       // 압정은 판에 남은 셈 (같이 떨어지지 않음)
+    var tk = el.querySelector(".tack"); if (tk) tk.style.visibility = "hidden";
+    sadFace(el);       // 압정은 판에 남은 셈 (같이 떨어지지 않음)
     var fall = el.animate([
       { transform: "rotate(" + a0 + "deg)" },
       { transform: "translateY(-10px) rotate(" + (a0 + dir * 4) + "deg)", offset: .12 },
       { transform: "translate(" + dir * 40 + "px, " + (window.innerHeight + 200) + "px) rotate(" + (a0 + dir * 50) + "deg)" }
     ], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" });
     fall.onfinish = function () {
-      dropped[id] = Date.now(); saveDrop(); pileNew = id;
+      dropped[id] = Date.now(); saveDrop(); pileNew = id; pileAt = Date.now();
       slideList(function () { renderList(true); });
       toast("공지를 떨궜습니다....;");
     };
@@ -1417,14 +1443,14 @@
       var id = +t.getAttribute("data-id"), ps = parts();
       delete SW[id]; swingNoClick = Date.now() + 900;
       if (navigator.vibrate) try { navigator.vibrate([30, 30, 50]); } catch (x) {}
-      t.classList.add("torn"); t.style.zIndex = 40; t.style.pointerEvents = "none";
+      sadFace(t); t.classList.add("torn"); t.style.zIndex = 40; t.style.pointerEvents = "none";
       var H = window.innerHeight + 220, anims = [
         ps[0] && ps[0].animate([{ transform: ps[0].style.transform || "none" }, { transform: "translate(-70px, " + H + "px) rotate(-28deg)" }], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" }),
         ps[1] && ps[1].animate([{ transform: ps[1].style.transform || "none" }, { transform: "translate(60px, " + H + "px) rotate(40deg)" }], { duration: 1050, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" })
       ].filter(Boolean);
       Promise.all(anims.map(function (an) { return an.finished; })).then(function () {
         tearOn = false; el = null;
-        dropped[id] = Date.now(); saveDrop(); pileNew = id;
+        dropped[id] = Date.now(); saveDrop(); pileNew = id; pileAt = Date.now();
         slideList(function () { renderList(true); });
         toast("공지를 찢었습니다....;");
       });
@@ -1720,7 +1746,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "창 위 딕스도 내가 고른 표정 · 하루 안 남으면 시간이 부들부들";
+  var UPD_NOTE = "상자 색 지정 (G열) · 떨어질 때 울상 · 와르르 다듬기";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

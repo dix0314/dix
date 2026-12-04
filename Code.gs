@@ -1,25 +1,26 @@
 // =============================================================
-// 딕스Dix — 서버(API) v11  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 시작 · H 사라지는 시간 · I 버튼 글자 · J 버튼 링크)
+// 딕스Dix — 서버(API) v12  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 상자 색 · H 시작 · I 사라지는 시간 · J 버튼 글자 · K 버튼 링크)
 //  · 화면은 GitHub 의 index.html. 여기는 '딕스의 소식' 목록만 보내 줌 (doPost)
 //  · 이 파일 하나만 Apps Script 에 붙여 넣으면 됨 (다른 파일 필요 없음)
 //  · 처음 배포할 때 '외부 서비스에 연결' 권한을 허용해 주세요 (사진을 서버가 받아 오는 데 필요)
 //
 //  · NOTICE 시트 (4행 머리글, 5행부터 한 줄에 소식 하나)
-//      B 번호 | C 제목 | D 요약 | E 내용 | F 사진 | G 시작 | H 사라지는 시간 | I 버튼 글자 | J 버튼 링크
+//      B 번호 | C 제목 | D 요약 | E 내용 | F 사진 | G 상자 색 | H 시작 | I 사라지는 시간 | J 버튼 글자 | K 버튼 링크
 //      → 꼭 쓸 것: C 제목 (제목이 없는 줄은 앱에 안 나옴)
 //      → D 요약: 메인 화면 티켓에 보이는 짧은 글 (두 줄까지) · 비우면 티켓엔 제목만
 //      → E 내용: 티켓을 눌렀을 때 보이는 전체 글 · 비우면 요약을 대신 보여 줌
 //      → F 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
-//      → G 시작: 이 시각부터 앱에 보임 (그 전엔 숨김) · 비우면 바로 보임
-//      → H 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 비우면 계속 보임(∞)
-//      → G · H 쓰는 법: 26. 12. 03 / 23시   (= 2026년 12월 3일 23시)
+//      → G 상자 색: #ff6fa8 처럼 색 코드 (# 은 빼도 됨 · #f6a 처럼 3자리도 됨) · 비우면 지금처럼 사진 색을 따라감
+//      → H 시작: 이 시각부터 앱에 보임 (그 전엔 숨김) · 비우면 바로 보임
+//      → I 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 비우면 계속 보임(∞)
+//      → H · I 쓰는 법: 26. 12. 03 / 23시   (= 2026년 12월 3일 23시)
 //               26. 12. 03 / 23시 30분 · 2026. 12. 3 · 26.12.03 23:30 도 됨 · 시트 날짜 칸도 됨
 //               시각을 빼면: 시작은 그날 0시, 사라지는 시간은 그날 밤 23:59:59
-//      → I 버튼 글자 · J 버튼 링크: 소식을 열면 아래에 링크 버튼이 생김 (J 가 있어야 보임 · I 를 비우면 '바로 가기')
+//      → J 버튼 글자 · K 버튼 링크: 소식을 열면 아래에 링크 버튼이 생김 (K 가 있어야 보임 · J 를 비우면 '바로 가기')
 //      → B 번호: 비워 두면 서버가 채움. 앱 순서 = 번호가 큰 것이 위
 //               (번호는 '읽음' · '즐겨찾기'를 기억하는 기준이기도 해서, 바꾸면 그 소식은 처음 상태가 됨)
-//      → 올라온 시각 = G 시작 (비우면 서버가 이 소식을 처음 본 때)
+//      → 올라온 시각 = H 시작 (비우면 서버가 이 소식을 처음 본 때)
 //      → 내용 안의 링크(https://…)는 앱에서 눌러짐 · 줄바꿈(Ctrl+Enter)도 그대로 보임
 //      → 지우려면 그 줄을 통째로 삭제
 //  · 시트를 고치면 앱에 자동으로 반영: 앱이 20초마다 새로 불러옴 → 늦어도 30초 안에 보임
@@ -33,7 +34,7 @@ const WEB_TITLE = "딕스Dix";
 const NOTICE_SHEET = "NOTICE";
 const HEAD_ROW = 4;           // 머리글 줄 (5행부터 내용)
 const FIRST_COL = 2;          // 첫 칸 = B열
-const N_COLS = 9;             // B ~ J
+const N_COLS = 10;            // B ~ K
 const PHOTO_COL = FIRST_COL + 4;   // F열: 사진
 const SEEN_KEY = "seen_v1";        // 서버가 기억하는 { 번호: [처음 본 시각, 글 지문, 고친 시각] }
 
@@ -113,7 +114,7 @@ function remember_(rows, seen) {
 // 글 지문: 제목 · 요약 · 내용 · 사진이 바뀌면 달라짐 (사라지는 시간만 바꾸면 '고침'으로 안 셈)
 function hashOf_(r) {
   const v = r.vals, ph = r.photoF || (typeof v[4] === "string" ? v[4] : (v[4] && typeof v[4] === "object" ? "img" : ""));
-  const raw = [v[1], v[2], v[3], ph, v[7], v[8]].map(function (x) { return String(x); }).join("\u0001");
+  const raw = [v[1], v[2], v[3], ph, v[8], v[9]].map(function (x) { return String(x); }).join("\u0001");
   return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw, Utilities.Charset.UTF_8)).slice(0, 12);
 }
 
@@ -159,11 +160,12 @@ function rowToNotice_(r, tz, seen) {
   if (!title || !(id > 0)) return null;
   const now = Date.now();
   const m = seen[id] || [now, "", now];
-  const start = when_(v[5], false), end = when_(v[6], true);
+  const start = when_(v[6], false), end = when_(v[7], true);
   if (start && start.getTime() > now) return null;                     // 아직 시작 전: 보내지 않음 (내용도 미리 안 새게)
   if (end && end.getTime() <= now) return null;                        // 사라지는 시간이 지남
   const d = start || new Date(m[0]), u = new Date(Math.max(m[2], d.getTime()));
-  const url = String(v[8]).trim();
+  const url = String(v[9]).trim();
+  const cm = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v[5]).trim());   // G 상자 색 (#코드)
   return {
     id: id, at: Utilities.formatDate(d, tz, "yyyy-MM-dd'T'HH:mm"),
     start: d.getTime(), end: end ? end.getTime() : 0,                  // 남은 시간 계산용 (밀리초)
@@ -172,7 +174,8 @@ function rowToNotice_(r, tz, seen) {
     edited: u.getTime() - d.getTime() > 60000,
     photo: photoUrl_(r.sh, v[4], r.photoF),
     url: /^https?:\/\//i.test(url) ? url : "",
-    btn: String(v[7]).trim()
+    btn: String(v[8]).trim(),
+    color: cm ? "#" + cm[1].toLowerCase() : ""
   };
 }
 
