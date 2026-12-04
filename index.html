@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05a";</script>
+<script>var APP_VERSION = "2026.12.05b";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -484,12 +484,12 @@
   .dv-tm.inf i svg { width: 20px; }
   .dv-b { margin: 10px 0 0; min-height: 168px; padding: 16px 15px 18px; border-radius: 14px; background: rgba(40, 8, 34, .45); box-shadow: inset 0 0 0 1px var(--panelEdge); max-height: 52vh; overflow: auto;
     font: 500 15.5px/1.7 var(--font-body); color: #ffeaf5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-  mark.hl { font: inherit; padding: 0; margin: 0; border-radius: 0; text-shadow: none;   /* 글꼴 · 굵기 · 크기는 그대로 */
-    color: #ffc96b; -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text;
-    background: linear-gradient(90deg, #ffd36b, #ff9ec4 50%, #ffd36b) 0 0 / 5em 100% repeat-x;   /* 금색 → 분홍 그라데이션 · 글자가 길어지면 늘어나지 않고 5글자 폭마다 반복 */
-    -webkit-background-clip: text; background-clip: text;
-    text-decoration: underline wavy rgba(255, 201, 107, .55); text-decoration-thickness: 1px; text-underline-offset: 3px;   /* 작고 옅은 물결 밑줄 */
-    -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* <마킹> */
+  /* <마킹>: 바깥 = 아래 물결 밑줄 (단색 · 낮고 얇게 · 왼쪽부터 매끈하게 시작) / 안쪽 글자 = 금색 → 분홍 그라데이션 (5글자 폭마다 반복) · 글꼴 · 굵기 · 크기는 그대로 */
+  mark.hl { font: inherit; color: inherit; padding: 0 0 2px; margin: 0; border-radius: 0; text-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='3' viewBox='0 0 8 3'%3E%3Cpath d='M0 1.5Q2 .4 4 1.5T8 1.5' fill='none' stroke='%23ff9ec4' stroke-width='.8'/%3E%3C/svg%3E") 0 100% / 8px 3px repeat-x;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  mark.hl > span { color: #ffc96b; -webkit-text-fill-color: transparent; background: linear-gradient(90deg, #ffd36b, #ff9ec4 50%, #ffd36b) 0 0 / 5em 100% repeat-x;
+    -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .dv-b a { color: #ffd0e6; font-weight: 700; word-break: break-all; }
   .dv-b.none { min-height: 96px; color: rgba(255, 234, 245, .45); }   /* 내용 없으면 상자 낮게 */
   /* 링크 버튼 줄: [링크 버튼(남는 폭)] [공유 버튼(표정 버튼과 같은 46 정사각)] · 높이 46 = 안 읽음 버튼과 같음 */
@@ -832,7 +832,7 @@
     im.src = src;
   }
   // <마킹>글자<마킹> (또는 </마킹>) → 노란 형광펜
-  function marks(h) { return h.replace(/&lt;마킹&gt;([\s\S]*?)&lt;\/?마킹&gt;/g, '<mark class="hl">$1</mark>'); }
+  function marks(h) { return h.replace(/&lt;마킹&gt;([\s\S]*?)&lt;\/?마킹&gt;/g, '<mark class="hl"><span>$1</span></mark>'); }
   function linkify(s) {
     return marks(esc(s)).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   }
@@ -1007,9 +1007,8 @@
     var d = new Date(read[id] > 1 ? read[id] : Date.now());
     return '<svg viewBox="0 0 132 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round">' +
       '<path stroke-width="4.2" d="M4 27q7-6 14 0t14 0"/><path stroke-width="4.2" d="M4 43q7-6 14 0t14 0"/></g>' +
-      '<mask id="sm' + id + '"><rect x="0" y="0" width="132" height="70" fill="#fff"/>' +
-      '<text x="89" y="42" text-anchor="middle" font-family="\'Exo 2\', S-CoreDream, sans-serif" font-size="21" font-weight="900" letter-spacing=".5" fill="#000">' + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + "</text></mask>" +
-      '<rect x="50" y="9" width="78" height="52" rx="7" fill="currentColor" mask="url(#sm' + id + ')"/></svg>';   // 도장 글자: 날짜만
+      '<rect x="50" y="9" width="78" height="52" rx="7" fill="currentColor"/>' +
+      '<text x="89" y="42" text-anchor="middle" font-family="\'Exo 2\', S-CoreDream, sans-serif" font-size="21" font-weight="900" letter-spacing=".5" fill="#fff">' + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + '</text></svg>';   // 꽉 찬 네모 + 흰 날짜   // 도장 글자: 날짜만
   }
   // 티켓 한 장: 왼쪽 [사진 · 제목 · 내용 한 줄 · 남은 시간 칩] | 오른쪽 [남은 시간 링 + 딕스 심볼 · D-2] · 안 읽음 = 빛 + NEW / 읽음 = 도장
   function ticketHtml(n) {
