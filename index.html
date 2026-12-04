@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05r";</script>
+<script>var APP_VERSION = "2026.12.05s";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -96,6 +96,10 @@
   .inst[hidden] { display: none; }
   html.pc main { zoom: 1.15; max-width: min(var(--maxw), 86.9vw); }   /* PC: 화면 전체를 조금 크게 (창이 좁으면 넘치지 않게) */
   #bandBox { position: sticky; top: var(--instH, 0px); z-index: 35; }   /* 스크롤해도 위 띠는 고정 (설치 띠가 있으면 그 아래) */
+  /* PC · 넓은 화면: 띠가 화면 끝까지 안 닿으면 좌우 끝을 부드럽게 흐려서 '탁' 잘린 느낌 없앰 (아래 그림자까지 같이) */
+  html.bandfade #bandBox { margin: 0 -12px -6px; padding-bottom: 6px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 64px, #000 calc(100% - 64px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 64px, #000 calc(100% - 64px), transparent 100%); }
+  html.bandfade .band { margin: 0; }
   .inst .in { max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px; translate: var(--shift, 0px) 0; transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s; }
   .inst img { flex: none; width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 3px 8px -4px rgba(0, 0, 0, .6); }
   .inst .tx { flex: 1; min-width: 0; line-height: 1.25; }
@@ -982,7 +986,14 @@
   //  → 20초마다 새로 받아도, 사진이 도착해도, 다른 티켓의 사진이 다시 그려지며 깜빡이지 않음
   var lastSig = {}, lastOrder = "";
   function render() { renderBand(); renderList(true); }
-  function renderBand() { $("bandBox").innerHTML = bandHtml(); updateStatus(); }
+  function renderBand() { $("bandBox").innerHTML = bandHtml(); updateStatus(); bandFadeSet(); }
+  function bandFadeSet() {                                                // 띠가 화면 양 끝에 안 닿으면 → 좌우 끝 흐리게
+    var root = document.documentElement, b = $("bandBox"); if (!b || !b.firstChild) return;
+    var was = root.classList.contains("bandfade"); root.classList.remove("bandfade");
+    var r = b.firstChild.getBoundingClientRect(), on = r.width > 0 && (r.left > 4 || r.right < root.clientWidth - 4);
+    root.classList.toggle("bandfade", on);
+  }
+  window.addEventListener("resize", function () { bandFadeSet(); });
   function renderList(force) {
     if (editing) { editPend = true; return; }                              // 순서 바꾸는 중엔 다시 그리지 않음 (끝나면 그림)
     if (leaving && !force) { leavePend = true; return; }                  // 공지가 날아가는 중: 끝나고 한 번에 그림
@@ -1224,7 +1235,10 @@
     sh.addEventListener("touchmove", function (e) { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
     sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
     var md = false;                                                      // PC: 마우스로 창 위쪽 띠를 잡고 끌어도 됨
-    sh.addEventListener("mousedown", function (e) { if (!e.target.closest(".dvTop") || e.target.closest("button")) return; md = true; start(e.clientX, e.clientY); });
+    sh.addEventListener("mousedown", function (e) {                    // PC: 창 아무 데나 잡고 끌어도 됨 (버튼 · 링크 · 글 내용 · 표정 고르기 빼고)
+      if (e.button !== 0 || e.target.closest("button, a, input, textarea, .dv-b, .fpick")) return;
+      e.preventDefault(); md = true; start(e.clientX, e.clientY);
+    });
     document.addEventListener("mousemove", function (e) { if (md) move(e.clientX, e.clientY, e); });
     document.addEventListener("mouseup", function () { if (md) { md = false; end(); } });
   })();
@@ -1525,7 +1539,8 @@
       var el = e.target.closest && e.target.closest(".tks .tk");
       if (editing || tearOn || !el || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
       var r = el.getBoundingClientRect();
-      cur = { el: el, id: el.getAttribute("data-id"), x: e.clientX, y: e.clientY, pid: e.pointerId, on: false, L: Math.max(60, r.height * .85), hist: [] };
+      cur = { el: el, id: el.getAttribute("data-id"), x: e.clientX, y: e.clientY, pid: e.pointerId, on: false, L: Math.max(60, r.height * .85), hist: [], mouse: e.pointerType === "mouse" };
+      if (cur.mouse) e.preventDefault();                                     // PC: 글자 선택 · 그림 끌기가 먼저 잡혀서 안 움직이던 것 막음 (누르면 바로 잡힘)
     });
     $("main").addEventListener("pointermove", function (e) {
       if (!cur || e.pointerId !== cur.pid) return;
@@ -1533,8 +1548,8 @@
       if (tearOn) { var s9 = swingOf(cur.id); s9.drag = false; cur.el.classList.remove("grab"); cur = null; return; }   // 두 손가락 = 찢기
       var dx = e.clientX - cur.x, dy = e.clientY - cur.y;
       if (!cur.on) {
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { cur = null; return; }   // 위아래 = 스크롤
-        if (Math.abs(dx) < 7) return;
+        if (!cur.mouse && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { cur = null; return; }   // 위아래 = 스크롤 (손가락만 · 마우스는 끌어도 스크롤 안 됨)
+        if (Math.abs(dx) < (cur.mouse ? 3 : 7)) return;
         cur.on = true; var s0 = swingOf(cur.id); s0.drag = true; s0.base = s0.a; s0.v = 0;
         cur.el.classList.add("grab"); try { cur.el.setPointerCapture(e.pointerId); } catch (x) {}
       }
@@ -1567,6 +1582,7 @@
       cur = null;
     }
     $("main").addEventListener("pointerup", end);
+    $("main").addEventListener("dragstart", function (e) { if (e.target.closest && e.target.closest(".tks, .sns, #totBox")) e.preventDefault(); });   // PC: 그림 · 링크가 끌려 나가지 않게
     $("main").addEventListener("pointercancel", end);
   })();
 
@@ -1779,6 +1795,7 @@
     root.classList.toggle("wide", wide);
     root.setAttribute("data-pos", wide ? appPos : 0);
     root.style.setProperty("--shift", appShift() + "px");
+    bandFadeSet();
   }
   function movePos(d) {
     if (!document.documentElement.classList.contains("wide")) return;
