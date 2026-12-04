@@ -1,5 +1,5 @@
 // =============================================================
-// 딕스Dix — 서버(API) v13  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 상자 색 · H 시작 · I 사라지는 시간 · J 버튼 글자 · K 버튼 링크)
+// 딕스Dix — 서버(API) v14  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 상자 색 · H 시작 · I 사라지는 시간 · J 버튼 글자 · K 버튼 링크)
 //  · 화면은 GitHub 의 index.html. 여기는 '딕스의 소식' 목록만 보내 줌 (doPost)
 //  · 이 파일 하나만 Apps Script 에 붙여 넣으면 됨 (다른 파일 필요 없음)
 //  · 처음 배포할 때 '외부 서비스에 연결' 권한을 허용해 주세요 (사진을 서버가 받아 오는 데 필요)
@@ -27,6 +27,7 @@
 //      → 지우려면 그 줄을 통째로 삭제
 //  · 시트를 고치면 앱에 자동으로 반영: 앱이 20초마다 새로 불러옴 → 늦어도 30초 안에 보임
 //  · 배포: 실행 = 나 / 액세스 = 모든 사용자  (코드를 바꾸면 [배포 관리 → 수정 → 새 버전])
+//  · ★ v14: [프로젝트 설정 → 시간대] 를 (GMT+09:00) 서울 로 맞춰 두면 가장 안전 (코드는 시트 시간대 기준으로 계산함)
 //  · API: 요청 본문(text/plain JSON) { fn, args }
 //      getAll                 → { notices: [...] }
 //      getImages([번호])       → { data: { 번호: "data:image/…" }, err: { 번호: "까닭" } }
@@ -50,16 +51,22 @@ function doGet() {
 function doPost(e) {
   let out;
   try {
-    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    let body = null;
+    try { body = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) {}
     const API = {
       getAll: function () { return { notices: notices_() }; },
-      getImages: function (ids) { return images_(ids); }
+      getImages: function (ids) { return images_(Array.isArray(ids) ? ids : []); }
     };
-    const fn = API[body.fn];
-    if (!fn) throw new Error("없는 기능이에요: " + body.fn);
-    out = { ok: true, data: fn.apply(null, body.args || []) };
+    const name = body && typeof body.fn === "string" ? body.fn : "";
+    const args = body && Array.isArray(body.args) ? body.args : [];
+    if (!name || !Object.prototype.hasOwnProperty.call(API, name)) {   // 정해 둔 두 기능만 (toString 같은 이름은 막음)
+      out = { ok: false, error: "없는 기능이에요" };
+    } else {
+      out = { ok: true, data: API[name].apply(null, args) };
+    }
   } catch (err) {
-    out = { ok: false, error: err && err.message ? err.message : String(err) };
+    console.error(err && err.stack ? err.stack : err);                 // 자세한 까닭은 [실행 기록]에만 · 밖으로는 짧은 안내만
+    out = { ok: false, error: "서버에서 잠깐 문제가 생겼어요" };
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -78,12 +85,17 @@ function notices_() {
     let seen = loadSeen_();
     if (rows.some(function (r) { return needsFill_(r, seen); })) {   // 번호를 채우거나 새 소식 · 고친 소식을 기억할 때만 잠금
       const lock = LockService.getDocumentLock();
-      lock.waitLock(15000);
-      try {
-        const fresh = readRows_(sh); seen = loadSeen_();
-        fillIds_(sh, fresh); remember_(fresh, seen); saveMaxId_(fresh);
-        rows.length = 0; Array.prototype.push.apply(rows, fresh);
-      } finally { lock.releaseLock(); }
+      if (lock.tryLock(4000)) {                                        // 다른 사람이 쓰는 중이면 오래 기다리지 않고 그냥 보여 줌 (다음 번에 기록)
+        try {
+          const fresh = readRows_(sh); seen = loadSeen_();
+          fillIds_(sh, fresh); remember_(fresh, seen); saveMaxId_(fresh);
+          rows.length = 0; Array.prototype.push.apply(rows, fresh);
+        } finally { lock.releaseLock(); }
+      } else {
+        list.length = 0;
+        rows.forEach(function (r) { const n = rowToNotice_(r, tz, seen); if (n) list.push(n); });
+        return list;                                                   // 이번엔 기억해 두지 않음 (캐시에도 안 넣음)
+      }
     }
     rows.forEach(function (r) { const n = rowToNotice_(r, tz, seen); if (n) list.push(n); });
   }
@@ -97,8 +109,17 @@ function needsFill_(r, seen) {
   const m = seen[id];
   return !m || m[1] !== hashOf_(r);
 }
+// 소식마다 따로 저장 (s_번호) → 소식이 수백 개 쌓여도 속성 하나 크기 한도(9KB)에 안 걸림
+//  · 예전 v13 이 한 덩어리(seen_v1)로 저장한 것도 그대로 읽어서 옮김
+const SEEN_PRE = "s_";
 function loadSeen_() {
-  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(SEEN_KEY) || "{}"); } catch (e) { return {}; }
+  const all = PropertiesService.getScriptProperties().getProperties(), seen = {};
+  try { const old = JSON.parse(all[SEEN_KEY] || "{}"); Object.keys(old).forEach(function (k) { seen[k] = old[k]; }); } catch (e) {}
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf(SEEN_PRE) !== 0) return;
+    try { seen[k.slice(SEEN_PRE.length)] = JSON.parse(all[k]); } catch (e) {}
+  });
+  return seen;
 }
 // 새 소식은 '처음 본 시각', 글이 바뀐 소식은 '고친 시각'을 기억 · 시트에서 지운 번호는 잊음
 function remember_(rows, seen) {
@@ -109,23 +130,44 @@ function remember_(rows, seen) {
     alive[id] = 1;
     const h = hashOf_(r), tk = titleKey_(r), m = seen[id];
     if (!m || (m[3] != null && m[3] !== tk)) seen[id] = [now, h, now, tk];   // 새 소식 (같은 번호를 다시 썼어도 제목이 다르면 새 소식)
-    else { if (m[3] == null) m[3] = tk; if (m[1] !== h) { m[1] = h; m[2] = now; } }
+    else {
+      if (m[3] == null) m[3] = tk;
+      if (m[1] !== h) {
+        if (m[1] === hashOf_(r, true)) m[1] = h;                        // v13 지문 → v14 지문으로만 바꿈 (고친 걸로 안 셈)
+        else { m[1] = h; m[2] = now; }
+      }
+    }
   });
   Object.keys(seen).forEach(function (k) { if (!alive[k]) delete seen[k]; });
-  PropertiesService.getScriptProperties().setProperty(SEEN_KEY, JSON.stringify(seen));
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties(), put = {};
+  Object.keys(seen).forEach(function (k) { const j = JSON.stringify(seen[k]); if (all[SEEN_PRE + k] !== j) put[SEEN_PRE + k] = j; });
+  if (Object.keys(put).length) p.setProperties(put);
+  Object.keys(all).forEach(function (k) { if (k.indexOf(SEEN_PRE) === 0 && !alive[k.slice(SEEN_PRE.length)]) p.deleteProperty(k); });
+  if (all[SEEN_KEY] != null) p.deleteProperty(SEEN_KEY);              // 예전 한 덩어리 저장은 옮겼으니 지움
 }
 // 글 지문: 제목 · 요약 · 내용 · 사진이 바뀌면 달라짐 (사라지는 시간만 바꾸면 '고침'으로 안 셈)
-function hashOf_(r) {
-  const v = r.vals, ph = r.photoF || (typeof v[4] === "string" ? v[4] : (v[4] && typeof v[4] === "object" ? "img" : ""));
+function hashOf_(r, legacy) {
+  const v = r.vals, ph = r.photoF || (typeof v[4] === "string" ? v[4] : (v[4] && typeof v[4] === "object" ? (legacy ? "img" : "img:" + cellImgKey_(v[4])) : ""));
   const raw = [v[1], v[2], v[3], ph, v[8], v[9]].map(function (x) { return String(x); }).join("\u0001");
   return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw, Utilities.Charset.UTF_8)).slice(0, 12);
+}
+
+// 셀에 넣은 이미지의 지문 재료: 원본 주소 → 대체 텍스트 (다른 사진으로 바꾸면 보통 달라짐)
+//  · 구글이 주는 사진 주소(getContentUrl)는 열 때마다 바뀔 수 있어서 지문에는 안 씀
+function cellImgKey_(img) {
+  const parts = [];
+  try { if (img.getUrl) parts.push(img.getUrl() || ""); } catch (e) {}
+  try { if (img.getAltTextTitle) parts.push(img.getAltTextTitle() || ""); } catch (e) {}
+  try { if (img.getAltTextDescription) parts.push(img.getAltTextDescription() || ""); } catch (e) {}
+  return parts.join("|");
 }
 
 // 시트를 직접 고치면 기억해 둔 목록을 바로 지움 → 고친 소식이 바로 보임
 function onEdit(e) {
   if (!(e && e.range && e.range.getSheet().getName() === NOTICE_SHEET)) return;
   CacheService.getScriptCache().remove("notices");
-  try { paintBoxColors_(e.range.getSheet()); } catch (x) {}
+  const gc = FIRST_COL + 5, c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1;
+  if (c0 <= gc && gc <= c1) { try { paintBoxColors_(e.range.getSheet()); } catch (x) {} }   // G열(상자 색)을 고쳤을 때만 칠함
 }
 // G열(상자 색): 적은 색 코드 글자를 그 색으로 칠해 줌 (배경은 그대로) · 비우거나 틀린 코드는 원래 글자색
 //  · 시트를 고칠 때마다 G열 전체를 한 번에 칠함 · 처음 한 번은 아래 paintBoxColors 를 실행하거나 아무 칸이나 고치면 됨
@@ -162,11 +204,16 @@ function readRows_(sh) {
 
 // 번호가 빈 줄에 번호를 채움 (제목이 있는 줄만)
 function fillIds_(sh, rows) {
-  let next = nextId_(rows);
+  let next = nextId_(rows), changed = false;
   rows.forEach(function (r) {
     if (String(r.vals[1]).trim() === "") return;
-    if (!(Number(r.vals[0]) > 0)) { r.vals[0] = next++; sh.getRange(r.row, FIRST_COL).setValue(r.vals[0]); }
+    if (!(Number(r.vals[0]) > 0)) { r.vals[0] = next++; changed = true; }
   });
+  if (!changed || !rows.length) return;
+  const first = rows[0].row, last = rows[rows.length - 1].row;     // B열을 한 번에 씀 (줄마다 따로 쓰면 느림)
+  const rng = sh.getRange(first, FIRST_COL, last - first + 1, 1), col = rng.getValues();
+  rows.forEach(function (r) { col[r.row - first][0] = r.vals[0]; });
+  rng.setValues(col);
 }
 
 function nextId_(rows) {
@@ -193,7 +240,7 @@ function rowToNotice_(r, tz, seen) {
   if (!title || !(id > 0)) return null;
   const now = Date.now();
   const m = seen[id] || [now, "", now];
-  const start = when_(v[6], false), end = when_(v[7], true);
+  const start = when_(v[6], false, tz), end = when_(v[7], true, tz);
   if (!start || start.getTime() > now) return null;                   // 시작(H) 이 비었거나 아직 시작 전: 보내지 않음 (내용도 미리 안 새게)
   if (end && end.getTime() <= now) return null;                        // 사라지는 시간이 지남
   const d = start || new Date(m[0]), u = new Date(Math.max(m[2], d.getTime()));
@@ -217,11 +264,17 @@ function rowToNotice_(r, tz, seen) {
 //  · 시트 날짜 칸 그대로 · 또는 글자: "26. 12. 03 / 23시" · "26. 12. 03 / 23시 30분" · "26. 12. 03 / 9시 반" · "2026. 12. 3" · "26.12.03 23:30" · "2026-12-03 23:30"
 //  · 날짜 없이 시각만 ("21시 30분" · "오후 3시" · "21:30") → 오늘 그 시각
 //  · 시각이 없으면: 시작 = 그날 0시 / 끝 = 그날 23:59:59 (날짜 칸이 0시 정각일 때도 같음)
-function when_(v, isEnd) {
+//  · 날짜 · 시각은 모두 '시트 시간대' 기준 (스크립트 프로젝트 시간대가 달라도 어긋나지 않게)
+function at_(tz, y, mo, day, h, mi, s) {                               // 시트 시간대의 y년 mo월(0부터) day일 h:mi:s → Date
+  const base = Utilities.parseDate(Utilities.formatString("%04d-%02d-%02d", y, mo + 1, 1), tz, "yyyy-MM-dd").getTime();
+  return new Date(base + ((day - 1) * 24 + h) * 3600000 + mi * 60000 + s * 1000);   // 31일 · 24시처럼 넘쳐도 다음 날로 이어짐
+}
+function when_(v, isEnd, tz) {
+  tz = tz || Session.getScriptTimeZone();
   if (v instanceof Date) {
     if (isNaN(v.getTime())) return null;
     const d = new Date(v.getTime());
-    if (isEnd && d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) return new Date(d.getTime() + 86399000);
+    if (isEnd && Utilities.formatDate(d, tz, "HHmmss") === "000000") return new Date(d.getTime() + 86399000);
     return d;
   }
   const t = String(v == null ? "" : v).trim();
@@ -234,16 +287,16 @@ function when_(v, isEnd) {
     let oh = Number(o[2]); const om = o[3] ? Number(o[3]) : o[4] ? 30 : 0;
     if (o[1] === "오후" && oh < 12) oh += 12;
     if (o[1] === "오전" && oh === 12) oh = 0;
-    const n = new Date();
-    return new Date(n.getFullYear(), n.getMonth(), n.getDate(), oh, om, 0);
+    const td = Utilities.formatDate(new Date(), tz, "yyyy-M-d").split("-").map(Number);   // 시트 시간대의 '오늘'
+    return at_(tz, td[0], td[1] - 1, td[2], oh, om, 0);
   }
   let y = Number(m[1]); if (y < 100) y += 2000;
   const mo = Number(m[2]) - 1, day = Number(m[3]);
-  if (m[5] == null) return isEnd ? new Date(y, mo, day, 23, 59, 59) : new Date(y, mo, day, 0, 0, 0);
+  if (m[5] == null) return isEnd ? at_(tz, y, mo, day, 23, 59, 59) : at_(tz, y, mo, day, 0, 0, 0);
   let h = Number(m[5]); const mi = m[6] ? Number(m[6]) : m[7] ? 30 : 0;   // "9시 반" = 9시 30분
   if (m[4] === "오후" && h < 12) h += 12;
   if (m[4] === "오전" && h === 12) h = 0;
-  return new Date(y, mo, day, h, mi, 0);                                // 24시 = 다음 날 0시
+  return at_(tz, y, mo, day, h, mi, 0);                                 // 24시 = 다음 날 0시
 }
 
 // 사진 칸 → 사진 주소 ("" = 사진 없음) — TIMELINE 앱의 webImageUrl_ 와 같은 순서
@@ -255,8 +308,15 @@ function photoUrl_(sh, v, formula) {
     const m = /IMAGE\(\s*"([^"]+)"/i.exec(formula);
     if (m) url = m[1];
     else {
-      const r = /IMAGE\(\s*(?:'?[^'!]+'?!)?\$?([A-Z]{1,3})\$?(\d+)/i.exec(formula);
-      if (r) { try { const t = String(sh.getRange(r[1] + r[2]).getDisplayValue()).trim(); if (/^https?:\/\//i.test(t)) url = t; } catch (e) {} }
+      const r = /IMAGE\(\s*(?:('[^']+'|[^'!(),\s]+)!)?\$?([A-Z]{1,3})\$?(\d+)/i.exec(formula);   // =IMAGE(A1) · =IMAGE(다른시트!A1) · =IMAGE('시트 이름'!A1)
+      if (r) {
+        try {
+          const shName = r[1] ? r[1].replace(/^'|'$/g, "").replace(/''/g, "'") : "";
+          const src = shName ? sh.getParent().getSheetByName(shName) : sh;
+          const t = src ? String(src.getRange(r[2] + r[3]).getDisplayValue()).trim() : "";
+          if (/^https?:\/\//i.test(t)) url = t;
+        } catch (e) {}
+      }
     }
   }
   if (!url && v && typeof v === "object" && typeof v.getContentUrl === "function") {
@@ -273,66 +333,111 @@ function photoUrl_(sh, v, formula) {
 // 사진을 서버에서 받아서 data URL 로 전달 (TIMELINE 앱 getImages 와 같은 방식)
 //  · 누구나 부를 수 있는 서버라서: 주소가 아니라 '소식 번호'를 받아 그 소식의 F열 사진만 받아 줌
 //    (아무 주소나 대신 받아 주면 내 로그인 정보로 남의 것까지 받아 올 수 있어서)
-//  · 1차: 로그인 정보 없이 → 실패한 구글 주소만 2차: 내 로그인 정보를 붙여 다시 (다른 사이트에는 절대 안 보냄)
-//  · 받은 사진은 6시간 기억 (100KB 미만만 · 서버 기억 공간 한도)
+//  · 1차: 로그인 정보 없이 → 실패한 '구글 사진 주소'만 2차: 내 로그인 정보를 붙여 다시
+//    v14: 2차는 자동으로 다른 주소로 넘어가지 않음 (넘어가라고 하면 그 주소도 구글 사진 주소일 때만 직접 따라감)
+//         → google.com/url?q=… 같은 '넘겨주는 주소'를 사진 칸에 넣어도 내 로그인 정보가 밖으로 안 새게
+//  · 사진 종류는 jpg · png · webp · gif · avif 만 (svg 처럼 안에 코드가 들 수 있는 건 안 받음)
+//  · 한 장 3MB 까지 · 한 번에 받는 양은 합쳐서 12MB 까지 (넘치면 다음 부탁 때 받음)
+//  · 받은 사진은 6시간 기억 (큰 사진은 여러 조각으로 나눠서 · 900KB 까지)
 // -------------------------------------------------------------
+const IMG_MAX = 3 * 1024 * 1024, IMG_BUDGET = 12 * 1024 * 1024, IMG_PART = 95000, IMG_CACHE_MAX = 900000;
+const IMG_TYPES = { "image/jpeg": "image/jpeg", "image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg", "image/png": "image/png", "image/webp": "image/webp", "image/gif": "image/gif", "image/avif": "image/avif" };
+// 로그인 정보를 붙여도 되는 곳: 구글 드라이브 · 구글 사진 저장소만
+const TOKEN_HOST_RE = /^https:\/\/(drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|[a-z0-9-]+\.googleusercontent\.com)(:443)?\//i;
+
 function images_(ids) {
   const cache = CacheService.getScriptCache();
   const out = { data: {}, err: {} }, data = {}, err = {};
   const urlOf = {};
   notices_().forEach(function (n) { if (n.photo) urlOf[n.id] = n.photo; });
-  const want = (ids || []).map(Number).filter(function (id) { return urlOf[id]; }).slice(0, 30);
-  (ids || []).forEach(function (id) { if (!urlOf[Number(id)]) out.err[id] = "사진 없음"; });
+  const want = ids.map(Number).filter(function (id) { return urlOf[id]; }).slice(0, 30);
+  ids.forEach(function (id) { if (!urlOf[Number(id)]) out.err[String(id).slice(0, 12)] = "사진 없음"; });
   const list = want.map(function (id) { return urlOf[id]; }).filter(function (u, i, a) { return a.indexOf(u) === i; });
   function finish() { want.forEach(function (id) { const u = urlOf[id]; if (data[u]) out.data[id] = data[u]; else out.err[id] = err[u] || "사진 없음"; }); return out; }
   if (!list.length) return finish();
 
-  const hits = cache.getAll(list.map(imgKey_));
   const need = [];
-  list.forEach(function (u) { const h = hits[imgKey_(u)]; if (h) data[u] = h; else need.push(u); });
+  list.forEach(function (u) { const h = cacheGet_(cache, u); if (h) data[u] = h; else need.push(u); });
   if (!need.length) return finish();
 
   const resps = fetchAll_(need.map(function (u) { return { url: u, muteHttpExceptions: true, followRedirects: true }; }));
-  const retry = [];
-  need.forEach(function (u, i) { if (!isImage_(resps[i]) && GOOGLE_HOST_RE.test(u)) retry.push(i); });
-  if (retry.length) {
-    const token = ScriptApp.getOAuthToken();
-    const r2 = fetchAll_(retry.map(function (i) {
-      return { url: need[i], muteHttpExceptions: true, followRedirects: true, headers: { Authorization: "Bearer " + token } };
-    }));
-    retry.forEach(function (i, k) { if (isImage_(r2[k]) || !resps[i] || resps[i].__err) resps[i] = r2[k]; });
-  }
+  need.forEach(function (u, i) {
+    if (isImage_(resps[i]) || !TOKEN_HOST_RE.test(u)) return;
+    const r2 = fetchWithToken_(u);
+    if (isImage_(r2) || !resps[i] || resps[i].__err) resps[i] = r2;
+  });
 
+  let used = 0;
   need.forEach(function (u, i) {
     const res = resps[i];
     try {
       if (!res || res.__err) { err[u] = "접속 실패"; return; }
-      const blob = res.getBlob(), type = blob.getContentType() || "";
       if (res.getResponseCode() !== 200) { err[u] = "HTTP " + res.getResponseCode(); return; }
-      if (!/^image\//i.test(type)) { err[u] = "이미지 아님"; return; }
+      const blob = res.getBlob(), type = IMG_TYPES[String(blob.getContentType() || "").split(";")[0].trim().toLowerCase()];
+      if (!type) { err[u] = "이미지 아님"; return; }                       // 정해 둔 사진 종류만 · 이름도 고정된 글자로
       const bytes = blob.getBytes();
-      if (bytes.length > 5 * 1024 * 1024) { err[u] = "5MB 초과"; return; }
+      if (bytes.length > IMG_MAX) { err[u] = "3MB 초과"; return; }
+      if (used + bytes.length > IMG_BUDGET) { err[u] = "잠시 후"; return; }
+      used += bytes.length;
       const d = "data:" + type + ";base64," + Utilities.base64Encode(bytes);
       data[u] = d;
-      if (d.length < 100000) cache.put(imgKey_(u), d, 21600);
+      cachePut_(cache, u, d);
     } catch (e) {
-      err[u] = "오류 " + e.message;
+      err[u] = "오류";
     }
   });
   return finish();
 }
 
-const GOOGLE_HOST_RE = /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com|ggpht\.com)(:\d+)?\//i;
+// 로그인 정보를 붙여서 받기: 넘겨주기(리다이렉트)는 자동으로 안 따라가고, 넘겨받을 곳이 허용된 구글 주소일 때만 직접 (최대 3번)
+function fetchWithToken_(url) {
+  const token = ScriptApp.getOAuthToken();
+  for (let hop = 0; hop < 4; hop++) {
+    if (!TOKEN_HOST_RE.test(url)) return null;
+    let res;
+    try { res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: false, headers: { Authorization: "Bearer " + token } }); }
+    catch (e) { return { __err: e.message }; }
+    const code = res.getResponseCode();
+    if (code < 300 || code >= 400) return res;
+    const h = res.getHeaders() || {}, loc = h.Location || h.location;
+    if (!loc) return res;
+    url = /^https?:\/\//i.test(loc) ? loc : (/^\//.test(loc) ? url.replace(/^(https:\/\/[^\/]+).*$/i, "$1") + loc : "");
+    if (!url) return res;
+  }
+  return null;
+}
+
+// 서버 기억: CacheService 는 한 칸에 100KB 까지라서 큰 사진은 조각으로 나눠 담음
+function cacheGet_(cache, u) {
+  const k = imgKey_(u), head = cache.get(k);
+  if (!head) return null;
+  if (head.indexOf("parts:") !== 0) return head;
+  const n = Number(head.slice(6)), keys = [];
+  for (let i = 0; i < n; i++) keys.push(k + "_" + i);
+  const got = cache.getAll(keys), parts = [];
+  for (let i = 0; i < n; i++) { if (got[keys[i]] == null) return null; parts.push(got[keys[i]]); }
+  return parts.join("");
+}
+function cachePut_(cache, u, d) {
+  try {
+    const k = imgKey_(u);
+    if (d.length < IMG_PART) { cache.put(k, d, 21600); return; }
+    if (d.length > IMG_CACHE_MAX) return;
+    const obj = {}; let n = 0;
+    for (let i = 0; i < d.length; i += IMG_PART) obj[k + "_" + (n++)] = d.slice(i, i + IMG_PART);
+    cache.putAll(obj, 21600);
+    cache.put(k, "parts:" + n, 21600);
+  } catch (e) {}
+}
 
 function fetchAll_(reqs) {
   try { return UrlFetchApp.fetchAll(reqs); }
   catch (e) { return reqs.map(function (r) { try { return UrlFetchApp.fetch(r.url, r); } catch (e2) { return { __err: e2.message }; } }); }
 }
 function isImage_(res) {
-  try { return !!res && res.getResponseCode() === 200 && /^image\//i.test(res.getBlob().getContentType() || ""); }
+  try { return !!res && !res.__err && res.getResponseCode() === 200 && !!IMG_TYPES[String(res.getBlob().getContentType() || "").split(";")[0].trim().toLowerCase()]; }
   catch (e) { return false; }
 }
 function imgKey_(u) {
   return "img_" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, u));
 }
-

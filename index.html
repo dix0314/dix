@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05x";</script>
+<script>var APP_VERSION = "2026.12.05y";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,7 +25,7 @@
 <link rel="preload" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Exo+2:ital,wght@0,700;0,800;0,900;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Exo+2:ital,wght@0,700;0,800;0,900;1,900&display=swap" crossorigin="anonymous">
 <style>
   /* 글꼴: 에스코어드림 + 세방고딕 2.0 */
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff'); font-weight: 400 500; font-display: swap; size-adjust: 93%; }
@@ -97,13 +97,31 @@
   .inst[hidden] { display: none; }
   html.pc main { zoom: var(--pcz, 1.15); max-width: min(var(--maxw), calc(100vw / var(--pcz, 1.15) - 2px)); }   /* PC: 화면 크기에 맞춰 크게 (보통 1.15배 · 큰 모니터일수록 더 크게 · 창이 좁으면 넘치지 않게) */
   #bandBox { position: sticky; top: var(--instH, 0px); z-index: 35; }   /* 스크롤해도 위 띠는 고정 (설치 띠가 있으면 그 아래) */
-  /* PC · 넓은 화면: 띠가 화면 끝까지 안 닿으면 좌우 끝을 부드럽게 흐려서 '탁' 잘린 느낌 없앰 (아래 그림자까지 같이) */
-  /* PC · 넓은 화면: 띠를 양옆으로 조금만(18px) 더 빼고, 끝은 깃발 꼬리처럼 V자로 파서 흰 테두리로 마감
-     · 화면 크기를 재지 않고 CSS로만 → 좌우로 옮기거나 넓게/좁게 바꿀 때 띠가 '탁탁' 바뀌지 않음 (화면 밖으로 나간 부분은 그냥 안 보임) */
-  html.pc #bandBox, html.wide #bandBox, html.wideview #bandBox { margin: 0 -30px -6px; padding-bottom: 6px;
-    filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 6px 0 rgba(30, 6, 26, .35)); }
+  /* PC · 넓은 화면: 띠를 양옆으로 조금만(18px) 더 빼고, 끝은 깃발 꼬리처럼 V자로 팜
+     · 끝 테두리 = '꺾임 라인': 위 · 아래 짧은 선 + V자 홈을 따라 꺾이는 선 (왼쪽 흰색 · 오른쪽 분홍)
+     · 아래 그림자 띠도 V자 홈을 그대로 따라감
+     · 화면 크기를 재지 않고 CSS로만 → 좌우로 옮기거나 넓게/좁게 바꿀 때 띠가 '탁탁' 바뀌지 않음 (화면 밖으로 나간 부분은 그냥 안 보임)
+     · 아이패드 · 아이폰: filter(번지는 그림자)를 안 씀 → 스크롤할 때 위로 번지던 것 없앰
+       화면 맨 위 시계 · 배터리 줄(--sat) 높이만큼은 앱 폭 그대로 올리고, 꼬리 · 꺾임 라인은 그 아래 70px 띠에만 → 홈이 위로 늘어나 보이던 것 없앰 */
+  html { --sat: env(safe-area-inset-top, 0px); }
+  html.pc #bandBox, html.wide #bandBox, html.wideview #bandBox { margin: 0 -30px -6px; padding-bottom: 6px; isolation: isolate;
+    --bandClip: polygon(18px 0, calc(100% - 18px) 0, calc(100% - 18px) var(--sat), 100% var(--sat), calc(100% - 17px) calc(50% + var(--sat) / 2), 100% 100%, 0 100%, 17px calc(50% + var(--sat) / 2), 0 var(--sat), 18px var(--sat));
+    /* 시계 줄이 있을 때(아이폰 · 아이패드 앱)만: 위 짧은 선이 앱 폭 띠 안쪽으로 들어간 부분은 숨김 (없으면 0 → 그대로) */
+    --cut: min(calc(var(--sat) * 100), 14px);
+    --stubL: polygon(0 0, calc(32px - var(--cut)) 0, calc(32px - var(--cut)) 3px, 32px 3px, 32px 100%, 0 100%);
+    --stubR: polygon(var(--cut) 0, 32px 0, 32px 100%, 0 100%, 0 3px, var(--cut) 3px); }
+  html.pc #bandBox::before, html.wide #bandBox::before, html.wideview #bandBox::before {   /* 아래 그림자 띠: 띠 모양 그대로 6px 아래 */
+    content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 6px; height: calc(70px + var(--sat)); background: rgba(30, 6, 26, .35);
+    -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); pointer-events: none; }
   html.pc .band, html.wide .band, html.wideview .band { margin: 0; box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 17px) 50%, 100% 100%, 0 100%, 17px 50%); }   /* 끝: 깃발 · 리본처럼 V자로 파인 꼬리 */
+    -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); }   /* 끝: 깃발 · 리본처럼 V자로 파인 꼬리 */
+  html.pc .band::before, html.wide .band::before, html.wideview .band::before,
+  html.pc .band::after, html.wide .band::after, html.wideview .band::after {   /* 꺾임 라인 (선 굵기 절반은 띠 밖이라 잘려서 2.5px 로 보임) */
+    content: ''; position: absolute; z-index: 3; top: var(--sat); width: 32px; height: 70px; pointer-events: none; background: no-repeat 0 0 / 32px 70px; }
+  html.pc .band::before, html.wide .band::before, html.wideview .band::before { left: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='28,0 0,0 17,35 0,70 28,70' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E");
+    -webkit-clip-path: var(--stubL); clip-path: var(--stubL); }
+  html.pc .band::after, html.wide .band::after, html.wideview .band::after { right: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='4,0 32,0 15,35 32,70 4,70' fill='none' stroke='%23f7a2cb' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E");
+    -webkit-clip-path: var(--stubR); clip-path: var(--stubR); }
   html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div {   /* 리본 끝이 살짝 접혀 들어간 듯한 그늘 */
     box-shadow: inset 26px 0 18px -14px rgba(70, 14, 60, .35); }
   html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { box-shadow: inset -26px 0 18px -14px rgba(255, 140, 200, .18); }
@@ -611,6 +629,13 @@
   #gate h1 { margin: 0; font-size: 28px; line-height: 1.3; }
   #gate .msg { margin: 14px 0 0; font-size: 18px; line-height: 1.6; color: var(--sub); word-break: keep-all; }
   #gate .msg b { color: #fff; }
+  /* 기기 설정에서 '동작 줄이기'를 켠 사람: 늘 돌아가는 장식 움직임은 멈춤 (읽음 표시 · 남은 시간 · 로딩 표시는 그대로 보임) */
+  @media (prefers-reduced-motion: reduce) {
+    .mvh svg, .inst .go, .inst .go::after, .loading .chr, .tk .ph.wait .ldc, .tk .ph.wait::before, .chip i svg .hand, .dv-tm i svg .hand,
+    .chip.day .cd, .dv-tm.day .cd, .tk .nw, .tk .sh, .tk.unread::after, .sns .ant, .sheetbg.open .dvHands .ef, .dvIn.more .dvMore i { animation: none !important; }
+    .sheetbg.open .dvHead { animation: dvPeek .6s .1s cubic-bezier(.3, 1.5, .5, 1) both !important; }
+    .tk .sh { opacity: 0; }
+  }
 </style>
 </head>
 <body>
@@ -642,7 +667,7 @@
 
   <!-- 소식을 눌렀을 때: 딕스가 끌어올리는 창 · 제목(C열) · ★ · 사진 · 남은 시간 · 내용 · 링크 버튼 · 업로드 시각 -->
   <div class="sheetbg" id="actbg">
-    <div class="sheet dv" id="acSheet">
+    <div class="sheet dv" id="acSheet" role="dialog" aria-modal="true" aria-label="소식">
       <img class="dvHead" id="acHead" src="img/symbol.svg" alt="">
       <div class="dvFx" id="acFx" aria-hidden="true"></div>
       <div class="dvIn">
@@ -673,7 +698,7 @@
 
   <!-- 앱 설치 방법 (자동 설치가 안 되는 브라우저) -->
   <div class="sheetbg" id="instbg">
-    <div class="sheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="앱 설치">
       <div class="achead">
         <h3 id="instT">앱 설치하기</h3>
         <button class="acx" id="instClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
@@ -684,7 +709,7 @@
   </div>
   <div class="toast" id="toast"></div>
   <div class="sheetbg" id="updbg">
-    <div class="sheet">
+    <div class="sheet" role="alertdialog" aria-modal="true" aria-label="업데이트">
       <h3>업데이트</h3>
       <div class="updmsg"><span class="ui" id="updIco"></span><span><b>새 버전이 준비됐어요</b><small>업데이트하면 새 버전으로 다시 열려요.</small></span></div>
       <div class="actions"><button class="b-save" id="updGo">지금 업데이트</button></div>
@@ -731,7 +756,8 @@
   if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.documentElement.classList.add("ios");
   try { localStorage.removeItem("notice_key"); sessionStorage.removeItem("notice_key"); } catch (e) {}   // 예전 버전이 남긴 관리자 열쇠 지우기
   var sm = /[?&]n=(\d+)/.exec(location.search); if (sm) window.DIX_OPEN = +sm[1];    // 공유받은 주소(?n=번호)로 열면: 불러온 뒤 그 소식 창을 바로 엶
-  if (location.search || location.hash) history.replaceState(null, "", location.origin + location.pathname);   // 예전 관리자 링크(#k=…)로 열어도 주소 정리
+  var clean = location.origin + location.pathname + (sm ? "?n=" + sm[1] : "");   // ?n=번호 는 그 소식을 연 뒤에 지움 (처음 불러오기가 실패해 새로고침해도 남게)
+  if (location.href !== clean) history.replaceState(null, "", clean);   // 예전 관리자 링크(#k=…)로 열어도 주소 정리
   if (!API_URL) {
     var gate = document.getElementById("gate");
     gate.hidden = false;
@@ -773,6 +799,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad(n) { return ("0" + n).slice(-2); }
   function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function atOf(n) { return n && n.start > 0 ? new Date(n.start) : parseAt(n && n.at); }   // 올라온 시각: 서버가 준 밀리초를 그대로 (해외 시간대에서도 안 어긋남)
   function parseAt(s) { var m = /(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || ""); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : new Date(); }
   function md(d) { return pad(d.getMonth() + 1) + ". " + pad(d.getDate()) + " (" + DAYS_KO[d.getDay()] + ")"; }
   function ago(d) {
@@ -784,16 +811,64 @@
     return days < 7 ? days + "일 전" : md(d);
   }
   function ampm(d) { var h = d.getHours(); return (h < 12 ? "오전 " : "오후 ") + ((h + 11) % 12 + 1) + ":" + pad(d.getMinutes()); }
-  function isNew(n) { return read[n.id] === -1 || (!read[n.id] && (Date.now() - parseAt(n.at).getTime()) < NEW_DAYS * 864e5); }   // -1 = '안 읽음으로 표시'
+  function isNew(n) { return read[n.id] === -1 || (!read[n.id] && (Date.now() - atOf(n).getTime()) < NEW_DAYS * 864e5); }   // -1 = '안 읽음으로 표시'
   function markUnread(id) { read[id] = -1; try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }
   function markRead(n) { if (read[n.id] > 0) return; read[n.id] = Date.now(); try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }   // 읽은 시각 (도장 날짜)
 
   // ---------- 사진 (TIMELINE 앱과 같은 방식) ----------
   //  · 시트 J열 사진은 서버가 받아서 data URL 로 보내 줌 (구글 사진 주소는 다른 사람 폰에서 바로 안 열릴 때가 많아서)
   //  · 공지 번호로 부탁 → 받은 사진은 사진 주소별로 이 기기에 저장 (다음엔 바로 보임) · 시트에서 사진을 바꾸면 주소가 바뀌어 새로 받음
-  //  · 저장 공간이 모자라면 큰 사진만 긴 변 900px 로 줄여서 저장
-  var IMG_KEY = "notice_img_v1", imgCache = {}, imgFailed = {}, imgAsked = {}, imgQueue = [];
-  try { imgCache = JSON.parse(localStorage.getItem(IMG_KEY) || "{}") || {}; } catch (e) {}
+  //  · 사진은 큰 저장소(IndexedDB)에 저장 → 작은 저장소(localStorage)가 꽉 차서 읽음 · 순서 · 버전 기록이 안 되던 것 방지
+  //    (예전에 작은 저장소에 넣어 둔 사진은 처음 한 번 옮기고 지움 · 사진을 JPG 로 줄이지 않아서 투명한 배경도 그대로)
+  var IMG_KEY = "notice_img_v1", imgCache = {}, imgFailed = {}, imgAsked = {}, imgQueue = [], imgReady = false;
+  var IMG_OK = /^data:image\/(jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+\/=]+$/;      // 서버가 준 사진 글자가 정상인지 (이상한 글자가 섞이면 버림)
+  var imgDb = (function () {
+    var p = null;
+    function open() {
+      if (p) return p;
+      p = new Promise(function (ok, no) {
+        try {
+          var rq = indexedDB.open("dix_notice", 1);
+          rq.onupgradeneeded = function () { rq.result.createObjectStore("kv"); };
+          rq.onsuccess = function () { ok(rq.result); };
+          rq.onerror = function () { no(rq.error); };
+          rq.onblocked = function () { no(new Error("blocked")); };
+        } catch (e) { no(e); }
+      });
+      return p;
+    }
+    function tx(mode, fn) {
+      return open().then(function (db) {
+        return new Promise(function (ok, no) {
+          var t = db.transaction("kv", mode), st = t.objectStore("kv"), r = fn(st);
+          t.oncomplete = function () { ok(r && r.result); }; t.onerror = t.onabort = function () { no(t.error); };
+        });
+      });
+    }
+    return {
+      get: function (k) { return tx("readonly", function (st) { return st.get(k); }); },
+      set: function (k, v) { return tx("readwrite", function (st) { st.put(v, k); }); }
+    };
+  })();
+  function imgClean(m) { var o = {}; Object.keys(m || {}).forEach(function (u) { if (typeof m[u] === "string" && IMG_OK.test(m[u])) o[u] = m[u]; }); return o; }
+  (function () {
+    var old = null;
+    try { old = JSON.parse(localStorage.getItem(IMG_KEY) || "null"); } catch (e) {}
+    function ready(m) {
+      setTimeout(function () {
+        imgCache = imgClean(Object.assign({}, m || {}, imgCache)); imgReady = true;
+        if (!state.all) return;
+        renderList();
+        if (state.act != null) { var a = find(state.act); if (a) fillAct(a); }
+      }, 0);
+    }
+    try {
+      imgDb.get(IMG_KEY).then(function (m) {
+        if (old) { m = Object.assign({}, old, m || {}); imgDb.set(IMG_KEY, imgClean(m)).then(function () { try { localStorage.removeItem(IMG_KEY); } catch (e) {} }, function () {}); }
+        ready(m);
+      }, function () { ready(old); });                                  // 큰 저장소를 못 쓰는 브라우저: 이번 실행 동안만 기억
+    } catch (e) { ready(old); }
+  })();
   //  · 시트에서 사진을 바꾸면: 새 사진이 올 때까지 예전 사진을 그대로 보여 줌 (로딩 그림이 끼어들지 않게)
   var LAST_KEY = "notice_imglast_v1", lastImg = {};
   try { lastImg = JSON.parse(localStorage.getItem(LAST_KEY) || "{}") || {}; } catch (e) {}
@@ -803,7 +878,7 @@
       if (lastImg[n.id] !== n.photo) { lastImg[n.id] = n.photo; try { localStorage.setItem(LAST_KEY, JSON.stringify(lastImg)); } catch (e) {} }
       return imgCache[n.photo];
     }
-    if (!imgFailed[n.photo]) wantImg(n);
+    if (!imgFailed[n.photo] && imgReady) wantImg(n);                    // 저장해 둔 사진을 다 읽은 뒤에만 서버에 부탁
     var old = lastImg[n.id] && imgCache[lastImg[n.id]];
     if (old) return old;                                               // 예전 사진 (새 사진은 받는 중 · 또는 못 받음)
     return imgFailed[n.photo] ? false : "";
@@ -816,8 +891,14 @@
   function flushImgs() {
     var list = imgQueue.splice(0); if (!list.length) return;
     callApi("getImages", [list.map(function (n) { return n.id; })]).then(function (map) {
-      var data = (map && map.data) || {};
-      list.forEach(function (n) { if (data[n.id]) imgCache[n.photo] = data[n.id]; else imgFailed[n.photo] = 1; });
+      var data = (map && map.data) || {}, er = (map && map.err) || {}, again = false;
+      list.forEach(function (n) {
+        var d = data[n.id];
+        if (typeof d === "string" && IMG_OK.test(d)) imgCache[n.photo] = d;
+        else if (er[n.id] === "잠시 후") { delete imgAsked[n.photo]; again = true; }   // 서버가 한 번에 받을 양을 넘김: 조금 뒤 다시 부탁
+        else imgFailed[n.photo] = 1;
+      });
+      if (again) setTimeout(renderList, 2500);
       saveImgs(); renderList();
       if (state.act != null) { var a = find(state.act); if (a) fillAct(a); }
     }, function () {
@@ -831,28 +912,7 @@
       else { var o = lastImg[n.id]; if (o && imgCache[o]) keep[o] = imgCache[o]; }      // 새 사진을 아직 못 받았으면 예전 것도 둠
     });
     imgCache = keep;
-    try { localStorage.setItem(IMG_KEY, JSON.stringify(keep)); } catch (e) { shrinkImgs(keep); }
-  }
-  function shrinkImgs(keep) {
-    var urls = Object.keys(keep).filter(function (u) { return keep[u].length > 250000; }), left = urls.length;
-    function done() { if (--left > 0) return; try { localStorage.setItem(IMG_KEY, JSON.stringify(keep)); } catch (e) {} }
-    if (!left) return;
-    urls.forEach(function (u) {
-      var im = new Image();
-      im.onload = function () {
-        try {
-          var big = Math.max(im.naturalWidth, im.naturalHeight), k = big / 900;
-          if (k > 1) {
-            var c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth / k); c.height = Math.round(im.naturalHeight / k);
-            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-            var d = c.toDataURL("image/jpeg", .86);
-            if (d.length < keep[u].length) { keep[u] = d; imgCache[u] = d; }
-          }
-        } catch (e) {}
-        done();
-      };
-      im.onerror = done; im.src = keep[u];
-    });
+    if (imgReady) { try { imgDb.set(IMG_KEY, keep).catch(function () {}); } catch (e) {} }
   }
   var GRAY = ["rgba(200,196,206,.16)", "rgba(150,146,158,.10)", "rgba(255,255,255,.2)", "rgba(200,196,206,.13)", "rgba(150,146,158,.08)"];   // 사진을 아직 못 받았을 때: 아주 투명한 회색
   function vars(n) {
@@ -913,8 +973,16 @@
   }
   // <마킹>글자<마킹> (또는 </마킹>) → 노란 형광펜
   function marks(h) { return h.replace(/&lt;마킹&gt;([\s\S]*?)&lt;\/?마킹&gt;/g, '<mark class="hl"><span>$1</span></mark>'); }
+  // 링크: 원래 글자에서 주소를 먼저 떼어 낸 뒤 글자 · 주소를 따로 바꿈 ("주소" · 주소>안내 처럼 붙여 써도 따옴표 · 부등호가 주소에 안 붙게)
   function linkify(s) {
-    return marks(esc(s)).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    var t = String(s == null ? "" : s), out = "", last = 0, re = /https?:\/\/[^\s<>"'`]+/g, m;
+    while ((m = re.exec(t))) {
+      var u = m[0].replace(/[.,;:!?)\]}]+$/, "");                         // 문장 끝 마침표 · 괄호는 주소에서 뺌
+      if (u.length < 9) continue;
+      out += esc(t.slice(last, m.index)) + '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + "</a>";
+      last = m.index + u.length; re.lastIndex = last;
+    }
+    return marks(out + esc(t.slice(last)));
   }
   // 정렬: 번호가 큰 순 · 마감이 지난 공지는 뺌 (서버도 빼지만, 열어 둔 사이에 지나도 바로 사라지게)
   function sorted() {
@@ -970,7 +1038,11 @@
     if (!state.all.notices.length && !Object.keys(read).length) {}   // 처음 쓰는 사람: 아무것도 안 함
     renderList();
     if (state.act != null) { var n = find(state.act); if (n) fillAct(n); else closeBg("actbg"); }
-    if (window.DIX_OPEN) { var o = find(window.DIX_OPEN); window.DIX_OPEN = 0; if (o) openAct(o.id); else toast("이미 사라졌거나 아직 시작 전인 소식이에요"); }
+    if (window.DIX_OPEN) {
+      var o = find(window.DIX_OPEN); window.DIX_OPEN = 0;
+      try { if (/[?&]n=/.test(location.search)) history.replaceState(history.state, "", location.origin + location.pathname); } catch (x) {}   // 열었으니 주소의 ?n= 정리
+      if (o) openAct(o.id); else toast("이미 사라졌거나 아직 시작 전인 소식이에요");
+    }
   }
   window.noticeLoad = load;
 
@@ -1131,7 +1203,7 @@
     return '<div class="tk' + (ps === null ? " nophoto" : "") + (nw ? " unread" : " read") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
       '<i class="tack"></i><i class="nts"></i>' + 
       '<div class="main">' +
-        (ps === null ? "" : ps ? '<div class="ph"' + phW(n.photo) + '><img src="' + ps + '" alt="" data-p="' + esc(n.photo) + '"></div>'
+        (ps === null ? "" : ps ? '<div class="ph"' + phW(n.photo) + '><img src="' + esc(ps) + '" alt="" data-p="' + esc(n.photo) + '"></div>'
           : '<div class="ph ph0' + (ps === "" ? " wait" : "") + '"><span class="ldc"><img src="img/' + (ps === "" ? "symbol0.svg" : "symbol2.svg") + '" alt="">' +
             (ps === "" ? '<i class="spn">' + SPIN + "</i>" : "") + "</span></div>") +           // 받는 중: 스티커 딕스 + 머리 위 빙글 · 못 받음: 회색
         '<div class="tt chunky">' + esc(n.title) + "</div>" +
@@ -1150,10 +1222,10 @@
   // 소식 보기 창 안: 사진 · 남은 시간(또는 ∞) · 전체 내용(링크는 눌러짐) · 링크 버튼(I · J열)
   function detailHtml(n) {
     var ps = photoSrc(n), ms = left(n), txt = n.body || n.sum;
-    return (ps ? '<div class="dv-ph"><img src="' + ps + '" alt=""></div>' : "") +
+    return (ps ? '<div class="dv-ph"><img src="' + esc(ps) + '" alt=""></div>' : "") +
       '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + (ms < 3600000 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
-        '<span class="dv-up">' + ICON_UP + ago(parseAt(n.at)) + " 업로드</span></div>" +
+        '<span class="dv-up">' + ICON_UP + ago(atOf(n)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
       '<div class="dv-acts">' + (n.url ? '<a class="dv-link" href="' + esc(n.url) + '" target="_blank" rel="noopener"><i>' + ICON_LINK + "</i><span>" + esc(n.btn || "바로 가기") + "</span></a>" : "") +
         '<button type="button" class="dv-sh" id="acShare" aria-label="이 소식 공유하기">' + ICON_SHARE + "</button></div>";
@@ -1191,10 +1263,12 @@
     if (on) { if (b.classList.contains("locked")) return; lockY = window.scrollY; b.style.top = -lockY + "px"; b.classList.add("locked"); }
     else if (b.classList.contains("locked")) { b.classList.remove("locked"); b.style.top = ""; window.scrollTo(0, lockY); }
   }
+  // PC 확대(zoom) 배율: 화면에 보이는 폭 ÷ 원래 폭 → 마우스로 끈 거리를 이걸로 나눠야 커서에 딱 붙어 움직임
+  function zoomOf(el) { try { var w = el.offsetWidth, r = el.getBoundingClientRect().width; return w > 0 && r > 0 ? r / w : 1; } catch (e) { return 1; } }
   // 소식 창: 아래로 끌어내려 닫기 (위로는 안 움직임) · 휙 내리거나 많이 내리면 닫힘, 조금만 내리고 놓으면 제자리
   (function () {
-    var sh = $("acSheet"), bg = $("actbg"), inr = sh.querySelector(".dvIn"), y0 = 0, x0 = 0, dy = 0, on = false, maybe = false, hist = [];
-    function start(x, y) { if (!bg.classList.contains("open")) return; x0 = x; y0 = y; dy = 0; on = false; maybe = inr.scrollTop <= 0; hist = [{ t: performance.now(), y: y }]; }
+    var sh = $("acSheet"), bg = $("actbg"), inr = sh.querySelector(".dvIn"), y0 = 0, x0 = 0, dy = 0, on = false, maybe = false, hist = [], zf = 1;
+    function start(x, y) { if (!bg.classList.contains("open")) return; x0 = x; y0 = y; dy = 0; on = false; maybe = inr.scrollTop <= 0; hist = [{ t: performance.now(), y: y }]; zf = zoomOf(inr) || 1; }
     function move(x, y, e) {
       if (!maybe) return;
       var d = y - y0;
@@ -1205,7 +1279,7 @@
         on = true; sh.style.transition = "none"; y0 = y; d = 0;
       }
       dy = Math.max(0, d);                                               // 위로는 못 올림
-      sh.style.transform = "translateY(" + dy + "px)";
+      sh.style.transform = "translateY(" + (dy / zf).toFixed(1) + "px)";   // PC 확대 배율만큼 나눠서 커서에 붙게
       bg.style.backgroundColor = "rgba(20, 3, 17, " + (.78 * Math.max(.15, 1 - dy / 500)).toFixed(3) + ")";
       hist.push({ t: performance.now(), y: y }); if (hist.length > 6) hist.shift();
       if (e && e.cancelable) e.preventDefault();
@@ -1276,7 +1350,7 @@
     if (wasNew) { markRead(n); pendStamp = n.id; }                      // 도장은 창을 닫을 때 쾅
   }
   function fillAct(n) {
-    var d = parseAt(n.at);
+    var d = atOf(n);
     $("acSheet").setAttribute("style", vars(n));
     $("acTitle").textContent = n.title;
     $("acCard").innerHTML = detailHtml(n);
@@ -1467,7 +1541,7 @@
         var isNew = it.id === pileNew && Date.now() - pileAt < 1000;
         html += '<button type="button" class="' + (isNew ? "new" : "") + '" data-tot="' + it.id + '" aria-label="' + esc(it.title) + ' 다시 붙이기" style="' + vars(it) +
           ";left:" + x + "px;top:" + y + "px;z-index:" + (k + 1) + ";--tr:" + tr + "deg" + (isNew ? ";animation-delay:-" + (Date.now() - pileAt) + "ms" : "") + '"><span class="b">' +
-          (ps ? '<img class="p" src="' + ps + '" alt="">' : '<img class="f" src="' + faceOf(it) + '" alt="">') + "</span></button>";
+          (ps ? '<img class="p" src="' + esc(ps) + '" alt="">' : '<img class="f" src="' + faceOf(it) + '" alt="">') + "</span></button>";
       }
     });
     var topY = base - (rows.length - 1) * RISE - 52;
@@ -1692,7 +1766,8 @@
           var b = c.getBBox(); if (!b.width && !b.height) return;
           x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
         });
-        if (x1 > x0) { var k = (sv.getBoundingClientRect().width || 32) / 24; sv.style.transform = "translate(" + ((12 - (x0 + x1) / 2) * k).toFixed(1) + "px," + ((12 - (y0 + y1) / 2) * k).toFixed(1) + "px)"; }
+        // 옮길 거리는 아이콘 크기에 대한 % 로 (PC 는 화면을 확대해서 보여 주는데, 화면에 보이는 크기로 재면 확대가 두 번 들어가 위로 너무 올라가던 것)
+        if (x1 > x0) sv.style.transform = "translate(" + ((12 - (x0 + x1) / 2) / 24 * 100).toFixed(2) + "%," + ((12 - (y0 + y1) / 2) / 24 * 100).toFixed(2) + "%)";
       } catch (x) {}
     });
   }
@@ -1713,7 +1788,7 @@
   function edItem(t) { return t.closest && t.closest(".tks .tk, .sns .row a"); }
   function edLift(el, e) {
     var r = el.getBoundingClientRect();
-    edDrag = { el: el, group: el.parentNode, gx: e.clientX - r.left, gy: e.clientY - r.top, pid: e.pointerId, from: Array.prototype.indexOf.call(el.parentNode.children, el) };
+    edDrag = { el: el, group: el.parentNode, gx: e.clientX - r.left, gy: e.clientY - r.top, pid: e.pointerId, from: Array.prototype.indexOf.call(el.parentNode.children, el), zf: zoomOf(el.parentNode) || 1 };
     el.classList.add("lift"); el.style.transform = ""; el.parentNode.classList.add("edgrp");
     try { el.setPointerCapture(e.pointerId); } catch (x) {}
   }
@@ -1731,7 +1806,7 @@
     }
     el.style.transform = "";
     var n0 = el.getBoundingClientRect();
-    el.style.transform = "translate(" + (e.clientX - d.gx - n0.left).toFixed(1) + "px," + (e.clientY - d.gy - n0.top).toFixed(1) + "px)";
+    el.style.transform = "translate(" + ((e.clientX - d.gx - n0.left) / d.zf).toFixed(1) + "px," + ((e.clientY - d.gy - n0.top) / d.zf).toFixed(1) + "px)";   // PC 확대 배율로 나눔
     var vh = window.innerHeight;                                           // 화면 위 · 아래 끝이면 저절로 스크롤
     if (e.clientY < 70) window.scrollBy(0, -12); else if (e.clientY > vh - 70) window.scrollBy(0, 12);
   }
@@ -1862,6 +1937,8 @@
     if (!window.history || !history.pushState) return;
     try { history.scrollRestoration = "manual"; } catch (e) {}          // 창을 닫을 때 브라우저가 스크롤을 맨 위로 되돌리지 않게 (닫은 자리 유지)
     var depth = 0, skip = false, lastBack = 0, syncQ = false;
+    //  · 뒤로 가기로 '앱 종료 막기'는 홈 화면에 설치한 앱에서만 (웹 브라우저 탭에서는 이전 페이지로 그냥 돌아가게) · 창 닫기는 둘 다
+    var installed = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
     function want() {
       return ($("actbg").classList.contains("open") || $("instbg").classList.contains("open")) ? 1 : 0;
     }
@@ -1873,7 +1950,7 @@
       if (depth > d) { skip = true; var n = depth - d; depth = d; history.go(-n); }
     }
     function later() { if (!syncQ) { syncQ = true; setTimeout(sync, 0); } }
-    try { history.replaceState({ app: "base" }, ""); history.pushState({ app: "guard" }, ""); } catch (e) { return; }
+    try { history.replaceState({ app: "base" }, ""); if (installed) history.pushState({ app: "guard" }, ""); } catch (e) { return; }
     var mo = new MutationObserver(later);
     mo.observe($("actbg"), { attributes: true, attributeFilter: ["class"] });
     mo.observe($("instbg"), { attributes: true, attributeFilter: ["class"] });
@@ -1887,6 +1964,7 @@
         later();
         return;
       }
+      if (!installed) return;                                             // 웹 브라우저: 막지 않음
       if (window.appEditing && window.appEditing()) { history.pushState({ app: "guard" }, ""); window.appEditEnd(); return; }   // 순서 바꾸는 중: 뒤로 = 완료
       if (!$("gate").hidden) { history.back(); return; }
       if (Date.now() - lastBack < 2000) { history.back(); return; }
@@ -1959,7 +2037,9 @@
   // ---------- SNS: 안드로이드는 앱이 깔려 있으면 앱으로 바로 (없으면 웹으로) ----------
   //  · 아이폰은 그냥 주소로 열면 유튜브 · 인스타그램 앱이 있을 때 앱이 열림 (iOS 기본 동작)
   (function () {
-    if (!/Android/i.test(navigator.userAgent)) return;
+    var ua = navigator.userAgent;
+    if (!/Android/i.test(ua)) return;
+    if (/KAKAOTALK|NAVER|BAND\/|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)) return;   // 카톡 · 인스타 같은 앱 안 브라우저: intent:// 를 못 열 때가 많아서 그냥 https 주소로
     var PKG = { yt: ["com.google.android.youtube", "www.youtube.com/@%EB%94%95%EC%8A%A4"], ig: ["com.instagram.android", "www.instagram.com/dix____xib/"], cf: ["com.nhn.android.navercafe", "m.cafe.naver.com/dixib"] };
     Array.prototype.forEach.call(document.querySelectorAll(".sns a"), function (a) {
       var p = PKG[a.className]; if (!p) return;
@@ -1984,7 +2064,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "새로고침하면 새 버전도 검사 · 위 띠 깃발 꼬리";
+  var UPD_NOTE = "위 띠 끝 꺾임 라인 · 사진 저장 방식 개선 · 안정성 보강";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -2008,7 +2088,16 @@
     document.getElementById("updIco").innerHTML = '<img src="img/symbol.svg" alt="">';
     bg.classList.add("open"); document.body.style.overflow = "hidden";
   }
-  document.getElementById("updGo").addEventListener("click", function () { this.disabled = true; this.textContent = "업데이트 중…"; location.reload(); });
+  //  · 새로 열기: 서비스 워커가 화면을 맡고 있으면 그냥 새로고침 · 아니면(사생활 보호 모드 · 앱 안 브라우저 등) 주소 끝을 바꿔 브라우저 저장본을 건너뜀
+  document.getElementById("updGo").addEventListener("click", function () {
+    this.disabled = true; this.textContent = "업데이트 중…";
+    var ctl = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (ctl) location.reload(); else location.replace(location.pathname + "?u=" + Date.now());
+  });
+  //  · 같은 새 버전으로 이미 한 번 업데이트를 시켰는데도 그대로면(브라우저가 예전 화면을 계속 줄 때) 다시 막지 않고 작은 알림만
+  var FORCE_KEY = "notice_force";
+  function forcedOnce(v) { try { var f = JSON.parse(sessionStorage.getItem(FORCE_KEY) || "null"); return f && f.v === v && Date.now() - f.t < 15 * 60 * 1000; } catch (e) { return false; } }
+  function markForced(v) { try { sessionStorage.setItem(FORCE_KEY, JSON.stringify({ v: v, t: Date.now() })); } catch (e) {} }
   function verOf(t) { var m = /APP_VERSION = "(\d[^"]*)"/.exec(t || ""); return m ? m[1] : null; }
   var lastChk = 0, chking = false;
   function checkNew() {
@@ -2017,6 +2106,8 @@
     fetch("./index.html?vc=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
       var v = verOf(t);
       if (!v || v === APP_VERSION) return;
+      if (forcedOnce(v)) { show("새 버전이 있어요", "잠시 뒤 앱을 다시 열면 바뀌어요"); return; }   // 업데이트 창에 갇히지 않게
+      markForced(v);
       return caches.keys().then(function (ks) {
         return Promise.all(ks.filter(function (k) { return k.indexOf("notice-app-") === 0; }).map(function (k) {
           return caches.open(k).then(function (c) { return c.put("./index.html", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } })); });
