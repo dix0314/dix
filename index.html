@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05za";</script>
+<script>var APP_VERSION = "2026.12.05zb";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -97,27 +97,20 @@
   .inst[hidden] { display: none; }
   html.pc main { zoom: var(--pcz, 1.15); max-width: min(var(--maxw), calc(100vw / var(--pcz, 1.15) - 2px)); }   /* PC: 화면 크기에 맞춰 크게 (보통 1.15배 · 큰 모니터일수록 더 크게 · 창이 좁으면 넘치지 않게) */
   #bandBox { position: sticky; top: var(--instH, 0px); z-index: 35; }   /* 스크롤해도 위 띠는 고정 (설치 띠가 있으면 그 아래) */
-  /* PC · 넓은 화면: 띠 끝 = 사선 컷 + 스피드 스트라이프
-     · 양 끝을 같은 각도(가로 1 : 세로 3)로 비스듬히 자르고, 바깥에 사선 3줄 (왼쪽 밝은 분홍 · 오른쪽 진한 퍼플)
-     · 모든 모양은 '띠 아래쪽 70px' 기준 → 아이폰 · 아이패드 앱에서 맨 위 시계 줄만큼 띠가 위로 늘어나도 사선이 그대로 이어짐 (꺾이거나 튀어나오지 않음)
-     · 아래 그림자 띠도 같은 사선 · filter(번지는 그림자)는 안 씀
-     · 화면 크기를 재지 않고 CSS로만 → 좌우로 옮기거나 넓게/좁게 바꿀 때 띠가 '탁탁' 바뀌지 않음 */
+  /* PC · 넓은 화면: 띠 끝 = 그림을 통째로 사선으로 '숭덩숭덩' 썬 모양
+     · 테두리 선 없이 그림 그대로 · 끝에서 조각 3개가 틈을 두고 떨어져 나감 (바깥으로 갈수록 얇게)
+     · 사선 각도: 가로 1 : 세로 3 · 모든 모양은 '띠 아래쪽' 기준 → 아이폰 · 아이패드 앱에서 시계 줄만큼 띠가 위로 늘어나도 사선이 그대로 이어짐
+     · 아래 그림자 띠도 같은 조각 모양 · filter(번지는 그림자)는 안 씀 · 화면 크기를 재지 않고 CSS로만 */
   html { --sat: env(safe-area-inset-top, 0px); }
   html.pc #bandBox, html.wide #bandBox, html.wideview #bandBox { margin: 0 -48px -6px; padding-bottom: 6px; isolation: isolate;
-    --bandClip: polygon(calc(53.333px + var(--sat) / 3) 0, calc(100% - 30px + var(--sat) / 3) 0, calc(100% - 53.333px) 100%, 30px 100%); }
-  html.pc #bandBox::before, html.wide #bandBox::before, html.wideview #bandBox::before {   /* 아래 그림자 띠: 띠 모양 그대로 6px 아래 */
-    content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 6px; height: calc(70px + var(--sat)); background: rgba(30, 6, 26, .35);
-    -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); pointer-events: none; }
-  html.pc #bandBox::after, html.wide #bandBox::after, html.wideview #bandBox::after {   /* 바깥 사선 3줄 (띠 아래 기준으로 그림 · 위는 띠 높이만큼만 보임) */
-    content: ''; position: absolute; z-index: 1; left: -40px; right: -40px; top: 0; height: calc(70px + var(--sat)); pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cpolygon points='59.00 200 64.00 200 130.67 0 125.67 0' fill='%23ff9fcf' opacity='0.95'/%3E%3Cpolygon points='50.00 200 54.00 200 120.67 0 116.67 0' fill='%23f58fc6' opacity='0.7'/%3E%3Cpolygon points='42.00 200 45.00 200 111.67 0 108.67 0' fill='%23ef86c0' opacity='0.45'/%3E%3C/svg%3E") 0 100% / 180px 200px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cpolygon points='92.67 200 97.67 200 164.33 0 159.33 0' fill='%23c45bc4' opacity='0.95'/%3E%3Cpolygon points='102.67 200 106.67 200 173.33 0 169.33 0' fill='%23b452b8' opacity='0.7'/%3E%3Cpolygon points='111.67 200 114.67 200 181.33 0 178.33 0' fill='%23a44aab' opacity='0.45'/%3E%3C/svg%3E") 100% 100% / 180px 200px no-repeat; }
-  html.pc .band, html.wide .band, html.wideview .band { margin: 0; box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45);
-    -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); }
-  html.pc .band::before, html.wide .band::before, html.wideview .band::before {   /* 띠 안쪽 사선 테두리 (왼쪽 흰색 · 오른쪽 연보라) */
-    content: ''; position: absolute; z-index: 3; inset: 0; pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cline x1='30' y1='200' x2='96.667' y2='0' stroke='%23fff' stroke-width='3' opacity='.85'/%3E%3C/svg%3E") 0 100% / 180px 200px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cline x1='126.667' y1='200' x2='193.333' y2='0' stroke='%23f2a6e0' stroke-width='3' opacity='.8'/%3E%3C/svg%3E") 100% 100% / 180px 200px no-repeat; }
-  html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div { padding-left: 49px; --lx: 40px; --lfs: 80px 70px; --hgs: 64px 64px; --hgy: 6px; }   /* 넓은 화면: 잎 덤불도 사선 안쪽으로 · 크게 (휴대폰은 로고를 가리지 않게 작게)   /* 늘린 만큼 안쪽 여백 → 로고 · 시계 버튼은 원래 자리 */
-  html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { padding-right: 48px; }
+    --bandMask: linear-gradient(288.43deg, #000 -246.36px 71.80px, transparent 72.40px 77.49px, #000 78.09px 86.98px, transparent 87.58px 92.67px, #000 93.27px 99.31px, transparent 99.91px 104.06px, #000 104.66px 108.80px, transparent 109.40px 189.44px) 0 0 / 140px 100% no-repeat, linear-gradient(288.43deg, transparent 0.30px 46.50px, #000 47.10px 51.24px, transparent 51.84px 55.99px, #000 56.59px 62.63px, transparent 63.23px 68.32px, #000 68.92px 77.81px, transparent 78.41px 83.50px, #000 84.10px 379.17px) 100% 0 / 140px 100% no-repeat, linear-gradient(#000, #000) 50% 0 / calc(100% - 270px) 100% no-repeat; }
+  html.pc #bandBox::before, html.wide #bandBox::before, html.wideview #bandBox::before {   /* 아래 그림자 띠: 띠 조각 모양 그대로 6px 아래 */
+    content: ''; position: absolute; z-index: -1; left: -30px; right: -30px; top: 6px; height: calc(70px + var(--sat)); background: rgba(30, 6, 26, .35);
+    -webkit-mask: var(--bandMask); mask: var(--bandMask); pointer-events: none; }
+  html.pc .band, html.wide .band, html.wideview .band { margin: 0 -30px; box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45);   /* 조각 자리만큼 양옆 30px 더 */
+    -webkit-mask: var(--bandMask); mask: var(--bandMask); }
+  html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div { padding-left: 79px; --lx: 70px; --lfs: 80px 70px; --hgs: 64px 64px; --hgy: 6px; }   /* 넓은 화면: 로고 · 잎 덤불도 사선 안쪽으로 (휴대폰은 로고를 가리지 않게 작게) */
+  html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { padding-right: 78px; }   /* 늘린 만큼 안쪽 여백 → 시계 버튼은 원래 자리 */
   .inst .in { max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px; translate: var(--shift, 0px) 0; transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s; }
   .inst img { flex: none; width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 3px 8px -4px rgba(0, 0, 0, .6); }
   .inst .tx { flex: 1; min-width: 0; line-height: 1.25; }
@@ -170,15 +163,16 @@
   .band .sym { width: 40px; height: 40px; -webkit-user-drag: none; }
   .band .br { flex: 1 1 0; min-width: max-content; position: relative; z-index: 1; filter: drop-shadow(-2.5px 0 0 #fff) drop-shadow(-3px 0 4px rgba(110, 30, 90, .35)); }
   .band .br > div { height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 12px 4px 24px; clip-path: polygon(100% 0, 100% 100%, 0 100.00%, 9px 90.00%, 0 80.00%, 9px 70.00%, 0 60.00%, 9px 50.00%, 0 40.00%, 9px 30.00%, 0 20.00%, 9px 10.00%, 0 0.00%);
-    /* 오른쪽 판: 콘서트 (심플 · 스포트라이트 빛줄기는 없음) — 반짝이 · 무대에서 번지는 분홍 빛 · 빛나는 무대 선 · 응원봉 관객석 두 줄 · 어두운 천장 */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8.0 1.0Q8.0 8.0 15.0 8.0Q8.0 8.0 8.0 15.0Q8.0 8.0 1.0 8.0Q8.0 8.0 8.0 1.0Z' fill='%23fff' opacity='1'/%3E%3C/svg%3E") 18% calc(100% - 44px) / 11px 11px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5.0 0.5Q5.0 5.0 9.5 5.0Q5.0 5.0 5.0 9.5Q5.0 5.0 0.5 5.0Q5.0 5.0 5.0 0.5Z' fill='%23fff' opacity='0.85'/%3E%3C/svg%3E") 46% calc(100% - 52px) / 7px 7px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8.0 1.0Q8.0 8.0 15.0 8.0Q8.0 8.0 8.0 15.0Q8.0 8.0 1.0 8.0Q8.0 8.0 8.0 1.0Z' fill='%23fff' opacity='1'/%3E%3C/svg%3E") 64% calc(100% - 30px) / 8px 8px no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5.0 0.5Q5.0 5.0 9.5 5.0Q5.0 5.0 5.0 9.5Q5.0 5.0 0.5 5.0Q5.0 5.0 5.0 0.5Z' fill='%23fff' opacity='0.85'/%3E%3C/svg%3E") 33% calc(100% - 22px) / 6px 6px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5.0 0.5Q5.0 5.0 9.5 5.0Q5.0 5.0 5.0 9.5Q5.0 5.0 0.5 5.0Q5.0 5.0 5.0 0.5Z' fill='%23fff' opacity='0.85'/%3E%3C/svg%3E") 90% calc(100% - 54px) / 7px 7px no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='20' viewBox='0 0 70 20'%3E%3Cline x1='4.6' y1='18.5' x2='2.4' y2='10.6' stroke='%23ff7fbf' stroke-width='2' stroke-linecap='round' opacity='0.59'/%3E%3Cline x1='18.1' y1='16.3' x2='16.5' y2='10.4' stroke='%23ffd1ea' stroke-width='2' stroke-linecap='round' opacity='0.58'/%3E%3Cline x1='26.3' y1='17.7' x2='24.2' y2='8.8' stroke='%23ff9fd0' stroke-width='2' stroke-linecap='round' opacity='0.83'/%3E%3Cline x1='41.4' y1='18.8' x2='39.2' y2='11.2' stroke='%23ff9fd0' stroke-width='2' stroke-linecap='round' opacity='0.57'/%3E%3Cline x1='55.0' y1='18.1' x2='53.6' y2='12.6' stroke='%23ffd1ea' stroke-width='2' stroke-linecap='round' opacity='0.80'/%3E%3Cline x1='65.4' y1='18.7' x2='63.9' y2='11.0' stroke='%23ff9fd0' stroke-width='2' stroke-linecap='round' opacity='0.80'/%3E%3C/svg%3E") 0 100% / 70px 20px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cpath d='M0 14V8Q3 4 6 7Q9 3 13 7Q16 5 19 8Q23 3 27 7Q30 4 34 8Q37 5 41 7Q44 3 48 7Q51 5 55 8Q58 5 60 7V14Z' fill='%2316071a' opacity='.85'/%3E%3C/svg%3E") 0 calc(100% - 2px) / 60px 14px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='12' viewBox='0 0 52 12'%3E%3Cline x1='2.1' y1='10.8' x2='2.5' y2='7.3' stroke='%23ff9fd0' stroke-width='1.4' stroke-linecap='round' opacity='0.57'/%3E%3Cline x1='12.8' y1='8.2' x2='12.2' y2='4.4' stroke='%23f472b6' stroke-width='1.4' stroke-linecap='round' opacity='0.54'/%3E%3Cline x1='20.3' y1='9.3' x2='21.3' y2='5.1' stroke='%23ff9fd0' stroke-width='1.4' stroke-linecap='round' opacity='0.40'/%3E%3Cline x1='32.8' y1='10.6' x2='33.5' y2='6.7' stroke='%23f472b6' stroke-width='1.4' stroke-linecap='round' opacity='0.63'/%3E%3Cline x1='38.6' y1='8.1' x2='38.7' y2='4.9' stroke='%23ff9fd0' stroke-width='1.4' stroke-linecap='round' opacity='0.42'/%3E%3Cline x1='46.9' y1='9.5' x2='45.6' y2='4.7' stroke='%23f472b6' stroke-width='1.4' stroke-linecap='round' opacity='0.63'/%3E%3C/svg%3E") 11px calc(100% - 14px) / 52px 12px repeat-x,
-      radial-gradient(38% 6px at 50% calc(100% - 27px), rgba(255, 240, 250, .9), rgba(255, 120, 190, .45) 60%, transparent 100%),
-      radial-gradient(75% 60% at 50% 100%, rgba(255, 105, 180, .6), rgba(200, 60, 160, .25) 55%, transparent 80%),
-      radial-gradient(40% 40% at 50% 62%, rgba(255, 170, 230, .28), transparent 75%),
-      linear-gradient(180deg, transparent 70%, rgba(18, 6, 20, .55)),
-      linear-gradient(180deg, #0f0611 0%, #22102a 50%, #3a1236 100%); }
+    /* 오른쪽 판: 공연장 (좌석이 쭉 깔린 홀 · 빛 번짐은 없음) — 앞에서 뒤로 작아지는 좌석 여섯 줄 · 가운데 무대 · 나무 벽 결 · 천장 조명 점 (모양은 모두 아래 70px 기준) */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16' viewBox='0 0 22 16'%3E%3Crect x='0' y='12.48' width='22' height='3.52' fill='%23160a22'/%3E%3Crect x='2.2' y='0.96' width='17.6' height='12.8' rx='3' fill='%232a1747'/%3E%3Crect x='4.312' y='1.92' width='13.376' height='1.92' rx='1.5' fill='%236d55a8' opacity='.85'/%3E%3C/svg%3E") 0px calc(100% - 0px) / 22px 16px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='13' viewBox='0 0 17 13'%3E%3Crect x='0' y='10.14' width='17' height='2.86' fill='%231c0e2a'/%3E%3Crect x='1.7' y='0.78' width='13.6' height='10.4' rx='3' fill='%232e1a4e'/%3E%3Crect x='3.332' y='1.56' width='10.336' height='1.56' rx='1.5' fill='%236a54a2' opacity='.85'/%3E%3C/svg%3E") 8px calc(100% - 12px) / 17px 13px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='10' viewBox='0 0 13 10'%3E%3Crect x='0' y='7.8' width='13' height='2.2' fill='%2324123a'/%3E%3Crect x='1.3' y='0.6' width='10.4' height='8' rx='2.6' fill='%2333205a'/%3E%3Crect x='2.548' y='1.2' width='7.904' height='1.2' rx='1.3' fill='%236b58a4' opacity='.85'/%3E%3C/svg%3E") 3px calc(100% - 22px) / 13px 10px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Crect x='0' y='6.24' width='10' height='1.76' fill='%232c173f'/%3E%3Crect x='1' y='0.48' width='8' height='6.4' rx='2' fill='%233a2663'/%3E%3Crect x='1.96' y='0.96' width='6.08' height='1' rx='1' fill='%236e5ca6' opacity='.85'/%3E%3C/svg%3E") 6px calc(100% - 30px) / 10px 8px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 8 6'%3E%3Crect x='0' y='4.68' width='8' height='1.32' fill='%23331b47'/%3E%3Crect x='0.8' y='0.36' width='6.4' height='4.8' rx='1.6' fill='%23412d6b'/%3E%3Crect x='1.568' y='0.72' width='4.864' height='1' rx='0.8' fill='%237462a8' opacity='.85'/%3E%3C/svg%3E") 2px calc(100% - 36px) / 8px 6px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='5' viewBox='0 0 6 5'%3E%3Crect x='0' y='3.9' width='6' height='1.1' fill='%233a2050'/%3E%3Crect x='0.6' y='0.3' width='4.8' height='4' rx='1.2' fill='%2348336f'/%3E%3Crect x='1.176' y='0.6' width='3.648' height='1' rx='0.6' fill='%237a68aa' opacity='.85'/%3E%3C/svg%3E") 4px calc(100% - 41px) / 6px 5px repeat-x,
+      linear-gradient(90deg, transparent calc(50% - 26px), #3a2238 calc(50% - 26px) calc(50% + 26px), transparent calc(50% + 26px)) 0 calc(100% - 45px) / 100% 4px no-repeat,
+      linear-gradient(90deg, transparent calc(50% - 14px), #1a0c1e calc(50% - 14px) calc(50% + 14px), transparent calc(50% + 14px)) 0 calc(100% - 50px) / 100% 7px no-repeat,
+      radial-gradient(circle, rgba(255, 236, 214, .85) 0 1px, transparent 1.7px) 6px calc(100% - 63px) / 16px 5px repeat-x,
+      radial-gradient(circle, rgba(255, 236, 214, .7) 0 .8px, transparent 1.4px) 2px calc(100% - 57px) / 11px 4px repeat-x,
+      linear-gradient(#140814, #140814) 0 calc(100% - 66px) / 100% 1.5px no-repeat,
+      radial-gradient(140% 100% at 50% 55%, transparent 55%, rgba(14, 5, 18, .3) 100%),
+      repeating-linear-gradient(90deg, rgba(255, 214, 196, .07) 0 2px, transparent 2px 13px),
+      linear-gradient(180deg, #1a0d1f 0%, #2a1530 calc(100% - 64px), #5a3352 calc(100% - 60px), #6e4060 calc(100% - 48px), #3a1f40 calc(100% - 40px), #24122e 100%); }
   .band .rf { flex: none; height: 34px; padding: 0 6px 1px 11px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px;
     background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25), inset 0 2px 3px rgba(0, 0, 0, .2); }
   .band .rf .status { width: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 700 11.5px/1 var(--font-body); color: rgba(255, 255, 255, .85); white-space: nowrap; }
@@ -2070,7 +2064,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "위 띠 새 디자인: 정글 노을 · 콘서트 · 사선 끝";
+  var UPD_NOTE = "위 띠: 공연장 좌석 그림 · 그림을 썬 듯한 끝";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
