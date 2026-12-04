@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.04u";</script>
+<script>var APP_VERSION = "2026.12.04x";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -203,7 +203,8 @@
   .tk .main, .tk .stub { position: relative; overflow: hidden; border: 3px solid var(--edge); transition: border-color .4s; }
   .tk .main { border-radius: 16px 0 0 16px; border-right-width: 0; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%);
     -webkit-mask: repeating-linear-gradient(#000 0 4px, #0000 4px 12px) 100% 14px / 1.5px 100px no-repeat, linear-gradient(#000 0 0), conic-gradient(from -41.19deg at 100% 8px, #0000 82.38deg, #000 0), conic-gradient(from 138.81deg at 100% calc(100% - 8px), #0000 82.38deg, #000 0); -webkit-mask-composite: xor, source-in, source-in;
-    mask: repeating-linear-gradient(#000 0 4px, #0000 4px 12px) 100% 14px / 1.5px 100px no-repeat, linear-gradient(#000 0 0), conic-gradient(from -41.19deg at 100% 8px, #0000 82.38deg, #000 0), conic-gradient(from 138.81deg at 100% calc(100% - 8px), #0000 82.38deg, #000 0); mask-composite: exclude, intersect, intersect; }   /* 떼는 선 위 · 아래 V 홈 + 오른쪽 끝 1.5px 에 점선 구멍 반쪽 (사진도 구멍 반까지 살짝 잘림) */
+    mask: repeating-linear-gradient(#000 0 4px, #0000 4px 12px) 100% 14px / 1.5px 100px no-repeat, linear-gradient(#000 0 0), conic-gradient(from -41.19deg at 100% 8px, #0000 82.38deg, #000 0), conic-gradient(from 138.81deg at 100% calc(100% - 8px), #0000 82.38deg, #000 0); mask-composite: exclude, intersect, intersect;
+    -webkit-mask-origin: border-box; mask-origin: border-box; -webkit-mask-clip: border-box; mask-clip: border-box; }   /* 아이폰: 테두리 안쪽 기준으로 재서 구멍 · V 홈이 3px 어긋나던 것 */   /* 떼는 선 위 · 아래 V 홈 + 오른쪽 끝 1.5px 에 점선 구멍 반쪽 (사진도 구멍 반까지 살짝 잘림) */
   /* V 홈 테두리: 티켓 테두리 색 V 띠 (3px) */
   .tk .nts { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
   .tk .nts::before, .tk .nts::after { content: ''; position: absolute; left: calc(71% - 10.99px); top: 0; width: 21.98px; height: 12.56px; background: var(--edge); transition: background-color .4s;
@@ -363,14 +364,16 @@
   .totrow span.b { position: relative; width: 52px; height: 52px; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: linear-gradient(135deg, var(--c1, #b65aa8), var(--c2, #7b3d9d)); box-shadow: 0 4px 0 rgba(30, 6, 26, .5); transform: rotate(var(--tr, -6deg)); transition: transform .15s; }
   /* 시무룩 표시 ll (옅게 · 사진 안 오른쪽 위) */
-  .totrow span.b::before { content: ''; position: absolute; z-index: 3; top: 5px; right: 7px; width: 7px; height: 15px; pointer-events: none;
-    background: repeating-linear-gradient(90deg, rgba(225, 232, 255, .6) 0 2px, transparent 2px 5px); -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); }
-  .totrow span.b img.p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .totrow span.b::before { content: ''; position: absolute; z-index: 3; top: 4px; right: 7px; width: 7.5px; height: 17px; pointer-events: none;
+    background: linear-gradient(rgba(235, 240, 255, .92) 0 0) 0 0 / 2.2px 17px no-repeat, linear-gradient(rgba(235, 240, 255, .92) 0 0) 100% 0 / 2.2px 11px no-repeat;   /* 길이 다른 두 줄 */
+    -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); filter: drop-shadow(0 0 1px rgba(30, 6, 40, .6)); }
+  .totrow span.b img.p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.75) saturate(.85); }   /* 떨어진 공지: 살짝 어둡게 */
   .totrow span.b::after { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2.5px rgba(255, 244, 250, .92); pointer-events: none; }   /* 테두리: 늘 보이게 (색 계산 전에도) */
   .totrow span.b img.f { position: relative; z-index: 1; width: 36px; height: 36px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); }
   .totrow .tx.drops { display: flex; height: 14px; align-items: center; }
   .totrow .tx.drops { color: #8a6582; }
-  .totrow .tx.drops svg { width: 30px; height: 14px; fill: currentColor; }   /* 떨어진 공지 이름 대신 '...' (점 셋 · 위아래 가운데) + 오른쪽 작은 · 큰 물방울 · 조금 어둡게 */
+  .totrow .tx.drops svg { width: 24px; height: 15.4px; fill: currentColor; }
+  /* 떨어진 공지 이름 대신 '...' + 땀 두 방울 (같은 색): 위는 오른쪽으로 · 아래는 아래로 휙 튀는 모양 */
   .totrow .tx { max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .totrow button:active span.b { transform: rotate(var(--tr, -6deg)) translateY(3px); }
   @media (hover: hover) { .totrow button:hover span.b { transform: rotate(0) translateY(-2px); } .totrow button:hover { color: #fff; } }
@@ -988,19 +991,19 @@
   }
   setInterval(function () { if (document.visibilityState === "visible") tickTimes(); }, 1000);
 
-  // 딕스 우편 도장 (읽은 공지): 오른쪽 동그란 소인(DIX · 읽은 날) + 왼쪽으로 물결 세 줄
+  // 딕스 우편 도장 (읽은 공지): 오른쪽 가로로 넓은 네모 소인(읽은 날짜 크게 · 테두리와 안 겹치게) + 왼쪽으로 물결 두 줄
   var stampNow = null;
   // 도장 찍기 전: '여기에 찍으세요' 같은 옅은 점선 자리 표시
-  var GHOST_STAMP = '<svg viewBox="0 0 132 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round">' +
-    '<circle cx="97" cy="35" r="30" stroke-width="2.6" stroke-dasharray="5 5"/><circle cx="97" cy="35" r="22" stroke-width="1.6" stroke-dasharray="2 5"/>' +
-    '<path stroke-width="2.6" stroke-dasharray="4 6" d="M10 22q8-6 16 0t16 0 16 0"/><path stroke-width="2.6" stroke-dasharray="4 6" d="M10 35q8-6 16 0t16 0 16 0"/><path stroke-width="2.6" stroke-dasharray="4 6" d="M10 48q8-6 16 0t16 0 16 0"/></g>' +
-    '<g fill="currentColor"><circle cx="97" cy="35" r="2.2"/></g></svg>';
+  var GHOST_STAMP = '<svg viewBox="0 0 132 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="50" y="9" width="78" height="52" rx="7" stroke-width="2.6" stroke-dasharray="5 5"/>' +
+    '<path stroke-width="2.6" stroke-dasharray="4 6" d="M4 27q7-6 14 0t14 0"/><path stroke-width="2.6" stroke-dasharray="4 6" d="M4 43q7-6 14 0t14 0"/></g>' +
+    '<g fill="currentColor"><circle cx="89" cy="35" r="2.2"/></g></svg>';
   function stampSvg(id) {
     var d = new Date(read[id] > 1 ? read[id] : Date.now());
     return '<svg viewBox="0 0 132 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round">' +
-      '<circle cx="97" cy="35" r="30" stroke-width="4.4"/><circle cx="97" cy="35" r="24" stroke-width="2.2"/>' +
-      '<path stroke-width="4.2" d="M2 22q8-6 16 0t16 0 16 0 16 0"/><path stroke-width="4.2" d="M2 35q8-6 16 0t16 0 16 0 16 0"/><path stroke-width="4.2" d="M2 48q8-6 16 0t16 0 16 0 16 0"/></g>' +
-      '<g fill="currentColor" text-anchor="middle" font-family="\'Exo 2\', S-CoreDream, sans-serif"><text x="97" y="40.5" font-size="14.5" font-weight="900" letter-spacing=".5">' + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + '</text></g></svg>';   // 도장 글자: 날짜만
+      '<rect x="50" y="9" width="78" height="52" rx="7" stroke-width="4.4" stroke-linejoin="round"/><rect x="56.5" y="15.5" width="65" height="39" rx="4" stroke-width="2"/>' +
+      '<path stroke-width="4.2" d="M4 27q7-6 14 0t14 0"/><path stroke-width="4.2" d="M4 43q7-6 14 0t14 0"/></g>' +
+      '<g fill="currentColor" text-anchor="middle" font-family="\'Exo 2\', S-CoreDream, sans-serif"><text x="89" y="41.5" font-size="19" font-weight="900" letter-spacing=".5">' + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + '</text></g></svg>';   // 도장 글자: 날짜만
   }
   // 티켓 한 장: 왼쪽 [사진 · 제목 · 내용 한 줄 · 남은 시간 칩] | 오른쪽 [남은 시간 링 + 딕스 심볼 · D-2] · 안 읽음 = 빛 + NEW / 읽음 = 도장
   function ticketHtml(n) {
@@ -1222,7 +1225,7 @@
     box.innerHTML = '<div class="sec"><span class="st chunky">T.T</span></div><div class="totrow">' + items.map(function (n, i) {
       var ps = photoSrc(n);
       return '<button type="button" data-tot="' + n.id + '" aria-label="' + esc(n.title) + ' 다시 붙이기" style="' + vars(n) + ";--tr:" + (n.id % 2 ? -7 : 6) + 'deg"><span class="b">' +
-        (ps ? '<img class="p" src="' + ps + '" alt="">' : '<img class="f" src="' + faceOf(n) + '" alt="">') + '</span><span class="tx drops"><svg viewBox="0 0 30 14" aria-hidden="true"><circle cx="2.5" cy="7" r="1.7"/><circle cx="8" cy="7" r="1.7"/><circle cx="13.5" cy="7" r="1.7"/><path d="M20.5 2.6c1.1 1.4 1.7 2.4 1.7 3.1a1.7 1.7 0 0 1-3.4 0c0-.7.6-1.7 1.7-3.1z"/><path d="M25.8 4.2c1.7 2.1 2.6 3.7 2.6 4.8a2.6 2.6 0 0 1-5.2 0c0-1.1.9-2.7 2.6-4.8z"/></svg></span></button>';
+        (ps ? '<img class="p" src="' + ps + '" alt="">' : '<img class="f" src="' + faceOf(n) + '" alt="">') + '</span><span class="tx drops"><svg viewBox="0 0 25 16" aria-hidden="true"><circle cx="2.2" cy="8.5" r="1.45"/><circle cx="6.9" cy="8.5" r="1.45"/><circle cx="11.6" cy="8.5" r="1.45"/><g class="sw"><path transform="translate(19.95 5.27) rotate(-137) scale(.86)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/><path transform="translate(20.31 11.22) rotate(-36) scale(1.17)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/></g></svg></span></button>';
     }).join("") + "</div>";
   }
   $("totBox").addEventListener("click", function (e) {
@@ -1684,7 +1687,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "알림 글씨 크게 · T.T 다듬기";
+  var UPD_NOTE = "네모 도장 · 점선 맞춤 · T.T 다듬기";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
