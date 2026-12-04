@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.04l";</script>
+<script>var APP_VERSION = "2026.12.04m";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -139,7 +139,7 @@
     background: radial-gradient(circle at 50% calc(50% - 2px), transparent 0 33px, rgba(240, 106, 160, .55) 33.5px 35px, transparent 35.5px 44px, rgba(240, 106, 160, .28) 44.5px 45.5px, transparent 46px); }
   .band .bc { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 0 2px #f07aab, 0 0 0 5px #fff, 0 0 0 6.5px rgba(240, 122, 171, .45), 0 4px 10px rgba(150, 40, 100, .25); }
-  .band .sym { width: 40px; height: 40px; -webkit-user-drag: none; }
+  .band .sym { width: 46px; height: 46px; margin-top: 2px; -webkit-user-drag: none; }
   .band .br { flex: 1 1 0; min-width: max-content; position: relative; z-index: 1; filter: drop-shadow(-2.5px 0 0 #fff) drop-shadow(-3px 0 4px rgba(110, 30, 90, .35)); }
   .band .br > div { height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 12px 4px 24px; clip-path: polygon(100% 0, 100% 100%, 0 100.00%, 9px 90.00%, 0 80.00%, 9px 70.00%, 0 60.00%, 9px 50.00%, 0 40.00%, 9px 30.00%, 0 20.00%, 9px 10.00%, 0 0.00%);
     background: radial-gradient(2px 2px at 30% 30%, #fff, transparent 70%), radial-gradient(2.5px 2.5px at 86% 64%, #ffd6ec, transparent 70%), radial-gradient(1.5px 1.5px at 58% 18%, #fff, transparent 70%),
@@ -238,6 +238,11 @@
   @keyframes phBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
   @keyframes phWait { from { background-position: 100% 0; } to { background-position: -150% 0; } }
   .tk .ph.wait::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .18) 50%, transparent 70%) 0 0 / 250% 100%; animation: phWait 1.3s linear infinite; }
+  /* 아이폰 · 아이패드: 글자 테두리(text-stroke) 를 그리면 마지막 글자만 굵어 보임 → 딱딱한 그림자 8방향으로 테두리를 대신 그림 */
+  html.ios .chunky { -webkit-text-stroke: 0; paint-order: normal;
+    text-shadow: -.9px 0 0 #3a0f33, .9px 0 0 #3a0f33, 0 -.9px 0 #3a0f33, 0 .9px 0 #3a0f33, -.7px -.7px 0 #3a0f33, .7px -.7px 0 #3a0f33, -.7px .7px 0 #3a0f33, .7px .7px 0 #3a0f33, 0 3px 0 rgba(50, 10, 42, .75); }
+  html.ios .tk .tt { -webkit-text-stroke: 0; paint-order: normal; filter: none;
+    text-shadow: -1.4px 0 0 #2a0822, 1.4px 0 0 #2a0822, 0 -1.4px 0 #2a0822, 0 1.4px 0 #2a0822, -1px -1px 0 #2a0822, 1px -1px 0 #2a0822, -1px 1px 0 #2a0822, 1px 1px 0 #2a0822, 0 3px 0 #2a0822, -1px 3px 0 #2a0822, 1px 3px 0 #2a0822; }
   .tk .tt { -webkit-text-stroke: 2.6px #2a0822; text-shadow: 0 3px 0 #2a0822; filter: drop-shadow(0 0 4px rgba(25, 4, 21, .55)); letter-spacing: .6px;   /* 제목: 두꺼운 테두리 + 아래 그림자 + 은은한 어둠 (아이폰에서 글자 뒤 네모가 생기던 번진 글자 그림자 대신 filter 로) */
     position: absolute; z-index: 2; left: 15px; top: 11px; right: 16px; font-size: 21px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tk .ex { position: absolute; z-index: 2; left: 15px; right: 26%; top: 42px; font: 600 12.5px/1.5 var(--font-body);
@@ -310,16 +315,11 @@
   /* ---------- 아래: SNS 바로가기 (유튜브 · 인스타그램 · 카페) ---------- */
   .sns { margin: 30px 0 0; text-align: center; }
   .sns .sec { margin: 0 4px 16px; }
-  .sns .rowwrap { display: flex; justify-content: center; gap: 18px; }
   .sns .row { display: flex; justify-content: center; gap: 18px; }
   /* 더듬이 켜고 끄기 버튼 (SNS 옆 4번째) · 끄면 아이콘 속 더듬이가 사라짐 (이 기기에 기억) */
-  .sns .tg { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--sub); font: 700 12px var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .sns .tg span.b { position: relative; width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(180deg, #a04d95, #6f2d67);
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -3px 0 rgba(0, 0, 0, .2), 0 4px 0 rgba(30, 6, 26, .5); transition: transform .15s, filter .2s; }
+  .sns .tg span.b { position: relative; background: linear-gradient(180deg, #a04d95, #6f2d67); transition: transform .15s, filter .2s; }
   .sns .tg svg { width: 30px; height: 30px; }
   .sns .tg .x { position: absolute; left: 50%; top: 50%; width: 36px; height: 3.5px; margin: -1.75px 0 0 -18px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px #6f2d67; transform: rotate(-40deg) scaleX(0); transition: transform .2s; }
-  .sns .tg:active span.b { transform: translateY(3px); }
-  @media (hover: hover) { .sns .tg:hover span.b { transform: translateY(-2px); } .sns .tg:hover { color: #fff; } }
   html.noant .sns .tg span.b { filter: saturate(.3) brightness(.85); }
   html.noant .sns .tg .x { transform: rotate(-40deg) scaleX(1); }
   html.noant .sns .row .ant { display: none; }
@@ -341,6 +341,20 @@
   .sns a svg, .sns a span { pointer-events: none; }
   @keyframes antIdle { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(-10deg); } 88% { transform: rotate(9deg); } 92% { transform: rotate(-6deg); } 96% { transform: rotate(3deg); } }
   @keyframes antWig { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  /* TOT: 미친 듯이 흔들어서 떨어진 공지 (SNS 버튼과 같은 크기) · 누르면 원래 자리로 */
+  .tot .sec { margin: 30px 4px 16px; }
+  .totrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; }
+  .totrow button { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 60px; padding: 0; border: 0; background: none; color: var(--sub); font: 700 12px var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .totrow span.b { position: relative; width: 52px; height: 52px; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--c1, #b65aa8), var(--c2, #7b3d9d)); box-shadow: inset 0 0 0 2.5px var(--edge, #f39ac2), 0 4px 0 rgba(30, 6, 26, .5); transform: rotate(var(--tr, -6deg)); transition: transform .15s; }
+  .totrow span.b img.p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .totrow span.b::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2.5px var(--edge, #f39ac2); }
+  .totrow span.b img.f { position: relative; z-index: 1; width: 36px; height: 36px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); }
+  .totrow .tx { max-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .totrow button:active span.b { transform: rotate(0) translateY(3px); }
+  @media (hover: hover) { .totrow button:hover span.b { transform: rotate(0) translateY(-2px); } .totrow button:hover { color: #fff; } }
+  .tk.back { animation: tkBack .6s cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes tkBack { 0% { transform: translateY(-40px) scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
   .sns .cp { margin-top: 18px; font: 600 11px var(--font-body); color: rgba(226, 185, 211, .55); letter-spacing: .5px; }
 
   /* ---------- 아래에서 올라오는 창 (어두운 판) ---------- */
@@ -437,10 +451,10 @@
   .dv-tm.inf i svg { width: 20px; }
   .dv-b { margin: 10px 0 0; min-height: 168px; padding: 16px 15px 18px; border-radius: 14px; background: rgba(40, 8, 34, .45); box-shadow: inset 0 0 0 1px var(--panelEdge); max-height: 52vh; overflow: auto;
     font: 500 15.5px/1.7 var(--font-body); color: #ffeaf5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-  mark.hl { color: #fffbe6; font-weight: 800; padding: 0 3px; margin: 0 1px; border-radius: 4px;
-    background: linear-gradient(178deg, transparent 22%, rgba(255, 206, 40, .35) 40%, rgba(255, 200, 30, .72) 56%, rgba(255, 200, 30, .72) 82%, rgba(255, 206, 40, .3) 96%, transparent);
-    text-shadow: 0 0 3px rgba(40, 8, 34, .95), 0 1px 1px rgba(40, 8, 34, .9);
-    -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* <마킹> 반 형광펜: 아래쪽이 진하고 위로 갈수록 번지듯 옅어짐 · 글자는 짙은 테두리 빛으로 또렷하게 */
+  mark.hl { color: #fffbe6; font-weight: 700; padding: 0 3px; margin: 0 1px; border-radius: 3px;
+    background: linear-gradient(178deg, transparent 38%, rgba(255, 200, 30, .5) 46%, rgba(255, 200, 30, .74) 54%, rgba(255, 200, 30, .74) 86%, rgba(255, 200, 30, .45) 93%, transparent 99%);
+    text-shadow: 0 0 2px rgba(40, 8, 34, .9), 0 1px 1px rgba(40, 8, 34, .8);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* <마킹> 반 형광펜: 아래쪽 절반 · 가장자리만 살짝 번짐 · 글자는 짙은 테두리 빛으로 또렷하게 */
   .dv-b a { color: #ffd0e6; font-weight: 700; word-break: break-all; }
   .dv-b.none { color: rgba(255, 234, 245, .45); }
   /* 링크 버튼 줄: [링크 버튼(남는 폭)] [공유 버튼(표정 버튼과 같은 50 정사각)] · 높이 50 = 안 읽음 버튼과 같음 */
@@ -464,7 +478,7 @@
 
   /* 알림 알약: TIMELINE 앱과 같은 모양 */
   .toast {
-    position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -12px); z-index: 120;   /* 알림: 화면 위쪽 (위에서 살짝 내려옴) */
+    position: fixed; left: 50%; top: calc(30px + env(safe-area-inset-top)); transform: translate(-50%, -12px); z-index: 120;   /* 알림: 화면 위쪽 (위에서 살짝 내려옴) */
     width: max-content; min-width: min(78%, 300px); max-width: 92%; box-sizing: border-box; text-align: center;
     background: linear-gradient(180deg, rgba(58, 58, 72, .94), rgba(36, 36, 46, .94)); color: #fff; border-radius: 999px; padding: 12px 26px;
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -510,13 +524,13 @@
     <div id="listBox"><div class="loading"><img class="chr" src="img/face.webp" alt="">불러오는 중…</div></div>
     <footer class="sns">
       <div class="sec"><span class="st chunky">SNS</span></div>
-      <div class="rowwrap"><div class="row">
+      <div class="row">
         <a class="yt" draggable="false" href="https://www.youtube.com/@%EB%94%95%EC%8A%A4" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M10.2 9C9.8 6.4 8.3 4.8 6.2 4.6"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.8 9C14.2 6.4 15.7 4.8 17.8 4.6"/></g><path fill="currentColor" d="M21.4 10.6a2.4 2.4 0 0 0-1.7-1.7C18.2 8.5 12 8.5 12 8.5s-6.2 0-7.7.4a2.4 2.4 0 0 0-1.7 1.7A23 23 0 0 0 2.3 14.8a23 23 0 0 0 .3 4.2 2.4 2.4 0 0 0 1.7 1.7c1.5.4 7.7.4 7.7.4s6.2 0 7.7-.4a2.4 2.4 0 0 0 1.7-1.7 23 23 0 0 0 .3-4.2 23 23 0 0 0-.3-4.2zM10 17.5v-5.4l4.6 2.7z"/></svg></span>유튜브</a>
         <a class="ig" draggable="false" href="https://www.instagram.com/dix____xib/" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M10.2 7.2C9.8 4.6 8.3 3 6.2 2.8"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.8 7.2C14.2 4.6 15.7 3 17.8 2.8"/></g><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="7.5" width="14" height="14" rx="4.2"/><circle cx="12" cy="14.5" r="3.3"/></g><circle cx="16.1" cy="10.4" r=".95" fill="currentColor"/></svg></span>인스타그램</a>
         <a class="cf" draggable="false" href="https://cafe.naver.com/dixib" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8.7 10.1C8.3 7.5 6.8 5.9 4.7 5.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12.3 10.1C12.7 7.5 14.2 5.9 16.3 5.7"/></g><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5h11v4.8a4.6 4.6 0 0 1-4.6 4.6H9.6A4.6 4.6 0 0 1 5 15.3z"/><path d="M16 11.8h1.1a2.1 2.1 0 0 1 0 4.2H16"/></g></svg></span>카페</a>
+        <a class="tg" id="antTg" href="#" role="button" draggable="false" aria-pressed="true"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9.4 9.6C9 6.6 7.6 5 5.4 4.7"/><path d="M14.6 9.6C15 6.6 16.4 5 18.6 4.7"/><path d="M5 19.5a7 7 0 0 1 14 0z" fill="currentColor" stroke="none"/><path d="M4 19.5h16"/></svg><i class="x"></i></span><span class="tx">더듬이</span></a>
       </div>
-        <button type="button" class="tg" id="antTg" aria-pressed="true"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9.4 9.6C9 6.6 7.6 5 5.4 4.7"/><path d="M14.6 9.6C15 6.6 16.4 5 18.6 4.7"/><path d="M5 19.5a7 7 0 0 1 14 0z" fill="currentColor" stroke="none"/><path d="M4 19.5h16"/></svg><i class="x"></i></span><span class="tx">더듬이</span></button>
-      </div>
+      <div id="totBox"></div>
       <div class="cp">© 딕스Dix</div>
     </footer>
   </main>
@@ -610,6 +624,7 @@
 //  · 공지는 구글 시트(NOTICE)에서 직접 씀 → 앱은 보기만 (관리자 · 열쇠 없음)
 (function () {
   if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("android");
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.documentElement.classList.add("ios");
   try { localStorage.removeItem("notice_key"); sessionStorage.removeItem("notice_key"); } catch (e) {}   // 예전 버전이 남긴 관리자 열쇠 지우기
   var sm = /[?&]n=(\d+)/.exec(location.search); if (sm) window.DIX_OPEN = +sm[1];    // 공유받은 주소(?n=번호)로 열면: 불러온 뒤 그 소식 창을 바로 엶
   if (location.search || location.hash) history.replaceState(null, "", location.origin + location.pathname);   // 예전 관리자 링크(#k=…)로 열어도 주소 정리
@@ -643,6 +658,9 @@
   try { read = JSON.parse(localStorage.getItem(READ_KEY) || "{}") || {}; } catch (e) {}
   var ORDER_KEY = "notice_order_v1", SNS_KEY = "notice_sns_v1", myOrder = [];  // 꾹 눌러서 바꾼 순서 (이 기기에만)
   try { myOrder = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]") || []; } catch (e) {}
+  var DROP_KEY = "notice_drop_v1", dropped = {};                         // 흔들어서 떨어뜨린 공지 (이 기기에만)
+  try { dropped = JSON.parse(localStorage.getItem(DROP_KEY) || "{}") || {}; } catch (e) {}
+  function saveDrop() { try { localStorage.setItem(DROP_KEY, JSON.stringify(dropped)); } catch (e) {} }
   var FAV_KEY = "notice_fav_v1", fav = {};                                // 즐겨찾기 (이 기기에만 · 소식 번호별)
   try { fav = JSON.parse(localStorage.getItem(FAV_KEY) || "{}") || {}; } catch (e) {}
   function toggleFav(id) { if (fav[id]) delete fav[id]; else fav[id] = Date.now(); try { localStorage.setItem(FAV_KEY, JSON.stringify(fav)); } catch (e) {} return !!fav[id]; }
@@ -844,7 +862,7 @@
       box.innerHTML = '<div class="loading">' + (state.err ? '<img class="chr" src="img/meh.webp" alt="" style="animation:none">불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.' : '<img class="chr" src="img/face.webp" alt="">불러오는 중…') + "</div>";
       lastOrder = ""; updateStatus(); return;
     }
-    var list = sorted(), favs = list.filter(function (n) { return fav[n.id]; }), rest = list.filter(function (n) { return !fav[n.id]; });
+    var list = sorted().filter(function (n) { return !dropped[n.id]; }), favs = list.filter(function (n) { return fav[n.id]; }), rest = list.filter(function (n) { return !fav[n.id]; });
     var order = favs.map(function (n) { return n.id; }).join(",") + "|" + rest.map(function (n) { return n.id; }).join(",");
     var sigs = {}; list.forEach(function (n) { sigs[n.id] = sigOf(n); });
     var wrap = box.querySelector(".tks");
@@ -866,6 +884,7 @@
       swingApply();
     }
     lastSig = sigs; lastOrder = order;
+    renderTot();
     Array.prototype.forEach.call(box.querySelectorAll(".chip"), sizeChip);
     tickTimes();
     updateStatus();
@@ -1145,7 +1164,51 @@
     });
     swingRun();
   }
-  // 티켓을 옆으로 밀어서 흔들기
+  // ---------- TOT: 떨어진 공지 ----------
+  function renderTot() {
+    var box = $("totBox"); if (!box) return;
+    var items = state.all ? sorted().filter(function (n) { return dropped[n.id]; }) : [];
+    if (!items.length) { box.innerHTML = ""; return; }
+    box.className = "tot";
+    box.innerHTML = '<div class="sec"><span class="st chunky">TOT</span><b>' + items.length + '</b></div><div class="totrow">' + items.map(function (n, i) {
+      var ps = photoSrc(n);
+      return '<button type="button" data-tot="' + n.id + '" aria-label="' + esc(n.title) + ' 다시 붙이기" style="' + vars(n) + ";--tr:" + ((n.id * 37 % 13) - 6) + 'deg"><span class="b">' +
+        (ps ? '<img class="p" src="' + ps + '" alt="">' : '<img class="f" src="' + faceOf(n) + '" alt="">') + '</span><span class="tx">' + esc(n.title) + "</span></button>";
+    }).join("") + "</div>";
+  }
+  $("totBox").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-tot]"); if (!b) return;
+    var id = +b.getAttribute("data-tot");
+    delete dropped[id]; saveDrop();
+    renderList(true);
+    var el = document.querySelector('.tks .tk[data-id="' + id + '"]');
+    if (el) {
+      el.classList.add("back"); el.addEventListener("animationend", function () { el.classList.remove("back"); var s = swingOf(id); s.v = 120; s.r = newRest(); swingRun(); }, { once: true });
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    toast("공지를 원래 자리에 다시 붙였습니다");
+  });
+  // 공지 떨어뜨리기: 압정에서 뚝 빠져서 화면 아래로 떨어짐 → TOT 로
+  function dropTicket(el, id) {
+    var s = swingOf(id); s.drag = false; s.v = 0; delete SW[id];
+    el.classList.remove("grab"); el.style.zIndex = 40; el.style.pointerEvents = "none";
+    swingNoClick = Date.now() + 800;
+    if (navigator.vibrate) try { navigator.vibrate([20, 40, 30]); } catch (e) {}
+    var a0 = parseFloat((/rotate\(([-\d.]+)deg\)/.exec(el.style.transform) || [0, 0])[1]) || 0, dir = a0 >= 0 ? 1 : -1;
+    var tk = el.querySelector(".tack"); if (tk) tk.style.visibility = "hidden";       // 압정은 판에 남은 셈 (같이 떨어지지 않음)
+    var fall = el.animate([
+      { transform: "rotate(" + a0 + "deg)" },
+      { transform: "translateY(-10px) rotate(" + (a0 + dir * 4) + "deg)", offset: .12 },
+      { transform: "translate(" + dir * 40 + "px, " + (window.innerHeight + 200) + "px) rotate(" + (a0 + dir * 50) + "deg)" }
+    ], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" });
+    fall.onfinish = function () {
+      dropped[id] = Date.now(); saveDrop();
+      renderList(true);
+      toast("공지가 떨어졌습니다 · 맨 아래 TOT 에서 다시 붙일 수 있습니다");
+    };
+  }
+
+  // 티켓을 옆으로 밀어서 흔들기 (미친 듯이 좌우로 흔들면 → 뚝 떨어짐)
   (function () {
     var cur = null;
     $("main").addEventListener("pointerdown", function (e) {
@@ -1168,6 +1231,16 @@
       s.a = Math.max(-32, Math.min(32, s.base - Math.atan2(dx, cur.L) * 180 / Math.PI * .8 / (cur.el._f || 1)));   // 아래쪽이 손가락을 따라감 (오른쪽으로 밀면 아래가 오른쪽으로)
       swingSet(cur.el, s.a);
       cur.hist.push({ t: performance.now(), a: s.a }); if (cur.hist.length > 6) cur.hist.shift();
+      // 미친 듯이 흔들기 감지: 1.6초 안에 좌우로 크게(24px 넘게) 7번 넘게 방향을 바꾸면 떨어짐
+      var mx = e.clientX;
+      if (cur.ext == null) { cur.ext = mx; cur.d = 0; cur.revs = []; }
+      if ((cur.d === 1 && mx > cur.ext) || (cur.d === -1 && mx < cur.ext)) cur.ext = mx;
+      else if (Math.abs(mx - cur.ext) > 24) {
+        var nd = mx > cur.ext ? 1 : -1, now = performance.now();
+        if (cur.d && nd !== cur.d) { cur.revs.push(now); cur.revs = cur.revs.filter(function (t) { return now - t < 1600; }); }
+        cur.d = nd; cur.ext = mx;
+        if (cur.revs.length >= 7) { var c = cur; cur = null; try { c.el.releasePointerCapture(e.pointerId); } catch (x) {} dropTicket(c.el, c.id); e.preventDefault(); return; }
+      }
       e.preventDefault();
     });
     function end(e) {
@@ -1219,10 +1292,21 @@
   }
   // 더듬이 켜고 끄기
   var ANT_KEY = "notice_ant_v1";
-  function antUi() { var off = document.documentElement.classList.contains("noant"); $("antTg").setAttribute("aria-pressed", off ? "false" : "true"); $("antTg").querySelector(".tx").textContent = off ? "더듬이 끔" : "더듬이"; }
+  function antUi() {
+    var off = document.documentElement.classList.contains("noant");
+    $("antTg").setAttribute("aria-pressed", off ? "false" : "true"); $("antTg").querySelector(".tx").textContent = off ? "더듬이 끔" : "더듬이";
+    // 더듬이를 끄면 남은 그림이 아이콘 한가운데 오도록 (그림 크기를 재서 보는 칸을 옮김)
+    Array.prototype.forEach.call(document.querySelectorAll(".sns .row a:not(.tg) svg"), function (sv) {
+      if (!sv._vb) sv._vb = sv.getAttribute("viewBox");
+      if (!off) { sv.setAttribute("viewBox", sv._vb); return; }
+      try { var b = sv.getBBox(); if (b.width && b.height) sv.setAttribute("viewBox", (b.x + b.width / 2 - 12).toFixed(2) + " " + (b.y + b.height / 2 - 12).toFixed(2) + " 24 24"); } catch (x) {}
+    });
+  }
   try { if (localStorage.getItem(ANT_KEY) === "off") document.documentElement.classList.add("noant"); } catch (e) {}
   antUi();
-  $("antTg").onclick = function () {
+  $("antTg").onclick = function (e) {
+    e.preventDefault();
+    if (editing || Date.now() < edNoClick) return;                          // 꾹 눌러 옮긴 직후엔 켜고 끄지 않음
     var off = document.documentElement.classList.toggle("noant");
     try { localStorage.setItem(ANT_KEY, off ? "off" : "on"); } catch (e) {}
     antUi(); toast(off ? "더듬이를 껐습니다" : "더듬이를 켰습니다");
@@ -1488,7 +1572,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "더듬이 켜고 끄기 · 표정 다듬기 · 아이폰 제목 고침";
+  var UPD_NOTE = "공지 흔들어 떨어뜨리기 (TOT) · 아이폰 제목 고침";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
