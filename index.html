@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05n";</script>
+<script>var APP_VERSION = "2026.12.05o";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -283,7 +283,8 @@
   .tk .hp.soon i { background: linear-gradient(#ffb0ba 0 22%, #ff5a6e 23%, #ec3550 100%); }
   .tk .nw { position: absolute; z-index: 4; top: 6px; right: 13px; display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
     background: linear-gradient(#ff5d6c, #e3193a); color: #fff; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; animation: nwHop 1.6s ease-in-out infinite; }
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24, 0 0 0 2px rgba(255, 255, 255, .55), 0 0 12px 4px rgba(255, 255, 255, .45), 0 0 4px 1px rgba(255, 70, 100, .6);   /* 뒤에 흰 오라 → 얼굴과 분리 */
+    animation: nwHop 1.6s ease-in-out infinite; }
   @keyframes nwHop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-4deg); } 90% { transform: translateY(0) rotate(3deg); } }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
   .tk .chip.inf { padding: 0 4px; }
@@ -516,8 +517,8 @@
     box-shadow: inset 0 4px 10px rgba(20, 2, 18, .65), inset 0 -2px 6px rgba(20, 2, 18, .35), inset 0 0 0 2px rgba(30, 4, 26, .55); }
   .dv-ph img { display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }   /* 높이는 16:9 까지만 · 더 길쭉한 사진은 자르거나 확대하지 않고 통째로 작게 (가운데) */
   .dv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
-  .dv-up { display: inline-flex; align-items: center; gap: 4px; font: 700 12.5px/1 var(--font-body); color: var(--sub); white-space: nowrap; }
-  .dv-up svg { flex: none; display: block; width: 13px; height: 13px; color: var(--hot); position: relative; top: -.5px; }   /* ↑ 화살표: 글자 가운데에 딱 (휴대폰에서도) */
+  .dv-up { display: inline-block; font: 700 12.5px/1.3 var(--font-body); color: var(--sub); white-space: nowrap; }
+  .dv-up svg { display: inline-block; width: 1.05em; height: 1.05em; margin-right: .28em; vertical-align: -.17em; color: var(--hot); }   /* ↑ 화살표: 글자 줄(기준선)에 붙여서 기기 · 글꼴이 달라도 같은 높이 */
   .dv-tm { display: inline-flex; align-items: center; gap: 7px; margin: 0; height: 30px; padding: 0 13px 0 5px; border-radius: 999px; background: var(--chip); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font: 800 13px var(--font-num); color: #fff; }
   .dv-tm.inf { padding: 0 5px; }
   .dv-tm.soon { background: rgba(120, 0, 30, .6); }
@@ -1032,9 +1033,9 @@
   function fmtLeft(ms) {
     var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60;
     var ms2 = '<span class="x">' + (m < 10 ? "0" : "") + m + ":" + (s2 < 10 ? "0" : "") + s2 + "</span>";   // 분:초 = Exo 2 글꼴
-    // 6일 7시간 <작게>13:26</작게> · 4시간 <작게>00:03</작게> · 1시간이 안 남으면 27:04 (크게)
+    // 6일 7시간 <작게>13:26</작게> · 1시간 7분 <작게>:08</작게> · 1시간이 안 남으면 27:04 (크게)
     if (d) return d + "일 " + h + "시간 <small>" + ms2 + "</small>";
-    if (h) return h + "시간 <small>" + ms2 + "</small>";
+    if (h) return h + "시간 " + m + "분 <small>:" + '<span class="x">' + (s2 < 10 ? "0" : "") + s2 + "</span></small>";   // 1시간 7분 <작게>:08</작게>
     return ms2;
   }
   var SPIN = ""; for (var si = 0; si < 12; si++) SPIN += '<b style="transform:rotate(' + si * 30 + "deg);opacity:" + (0.15 + si / 11 * 0.85).toFixed(2) + '"></b>';
@@ -1165,6 +1166,48 @@
     if (on) { if (b.classList.contains("locked")) return; lockY = window.scrollY; b.style.top = -lockY + "px"; b.classList.add("locked"); }
     else if (b.classList.contains("locked")) { b.classList.remove("locked"); b.style.top = ""; window.scrollTo(0, lockY); }
   }
+  // 소식 창: 아래로 끌어내려 닫기 (위로는 안 움직임) · 휙 내리거나 많이 내리면 닫힘, 조금만 내리고 놓으면 제자리
+  (function () {
+    var sh = $("acSheet"), bg = $("actbg"), inr = sh.querySelector(".dvIn"), y0 = 0, x0 = 0, dy = 0, on = false, maybe = false, hist = [];
+    function start(x, y) { if (!bg.classList.contains("open")) return; x0 = x; y0 = y; dy = 0; on = false; maybe = inr.scrollTop <= 0; hist = [{ t: performance.now(), y: y }]; }
+    function move(x, y, e) {
+      if (!maybe) return;
+      var d = y - y0;
+      if (!on) {
+        if (Math.abs(x - x0) > Math.abs(d) && Math.abs(x - x0) > 8) { maybe = false; return; }   // 옆으로 = 무시
+        if (d < -4 || inr.scrollTop > 0) { maybe = false; return; }       // 위로 = 내용 스크롤
+        if (d < 8) return;
+        on = true; sh.style.transition = "none"; y0 = y; d = 0;
+      }
+      dy = Math.max(0, d);                                               // 위로는 못 올림
+      sh.style.transform = "translateY(" + dy + "px)";
+      bg.style.backgroundColor = "rgba(20, 3, 17, " + (.78 * Math.max(.15, 1 - dy / 500)).toFixed(3) + ")";
+      hist.push({ t: performance.now(), y: y }); if (hist.length > 6) hist.shift();
+      if (e && e.cancelable) e.preventDefault();
+    }
+    function end() {
+      if (!on) { maybe = false; return; }
+      on = false; maybe = false;
+      var a = hist[0], b = hist[hist.length - 1], v = b && a && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;   // px/ms
+      if (dy > 140 || v > .55) {                                         // 닫기: 남은 거리를 쭉 내려감
+        sh.style.transition = "transform .24s cubic-bezier(.3, .6, .6, 1)"; sh.style.transform = "translateY(110%)";
+        bg.style.transition = "background-color .24s"; bg.style.backgroundColor = "rgba(20, 3, 17, 0)";
+        setTimeout(function () { $("acPick").hidden = true; closeBg("actbg"); sh.style.transition = "none"; sh.style.transform = ""; bg.style.backgroundColor = ""; bg.style.transition = "";
+          requestAnimationFrame(function () { sh.style.transition = ""; }); }, 250);
+      } else {                                                           // 제자리로 통
+        sh.style.transition = "transform .32s cubic-bezier(.3, 1.4, .5, 1)"; sh.style.transform = "";
+        bg.style.backgroundColor = ""; setTimeout(function () { sh.style.transition = ""; }, 340);
+      }
+      swingNoClick = Date.now() + 300;
+    }
+    sh.addEventListener("touchstart", function (e) { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); else maybe = false; }, { passive: true });
+    sh.addEventListener("touchmove", function (e) { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+    var md = false;                                                      // PC: 마우스로 창 위쪽 띠를 잡고 끌어도 됨
+    sh.addEventListener("mousedown", function (e) { if (!e.target.closest(".dvTop") || e.target.closest("button")) return; md = true; start(e.clientX, e.clientY); });
+    document.addEventListener("mousemove", function (e) { if (md) move(e.clientX, e.clientY, e); });
+    document.addEventListener("mouseup", function () { if (md) { md = false; end(); } });
+  })();
   function openBg(id) { $(id).classList.add("open"); lockScroll(true); }
   function closeBg(id) {
     $(id).classList.remove("open");
@@ -1866,7 +1909,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "남은 시간 두 단위로 · 창 열면 뒤 화면 고정";
+  var UPD_NOTE = "소식 창 아래로 끌어 닫기 · NEW 오라";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
