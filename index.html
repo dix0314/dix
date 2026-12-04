@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05h";</script>
+<script>var APP_VERSION = "2026.12.05i";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -373,7 +373,13 @@
   @keyframes wrPop { from { transform: rotate(9deg) scale(.3); opacity: 0; } }
   .pile .sigh { position: absolute; color: #8a6582; display: flex; pointer-events: none; }
   .pile .sigh svg { width: 24px; height: 15.4px; fill: currentColor; }
-  .pile button { position: absolute; width: 52px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(var(--tr, 0deg)); transition: transform .18s; }
+  /* 모두 복구 (무더기 왼쪽 위 · 작은 알약) */
+  .pile .allback { position: absolute; z-index: 60; left: 0; top: 0; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 8px; border: 0; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, .1); color: #ffd0e6; font: 700 11.5px var(--font-body); box-shadow: inset 0 0 0 1.5px rgba(255, 159, 203, .45), 0 2px 0 rgba(20, 2, 18, .45); -webkit-tap-highlight-color: transparent; }
+  .pile .allback svg { width: 13px; height: 13px; }
+  .pile .allback:active { transform: translateY(1px); }
+  @media (hover: hover) { .pile .allback:hover { background: rgba(255, 255, 255, .18); color: #fff; } }
+  .pile button:not(.allback) { position: absolute; width: 52px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(var(--tr, 0deg)); transition: transform .18s; }
   .pile button span.b { position: absolute; inset: 0; border-radius: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: linear-gradient(135deg, var(--c1, #b65aa8), var(--c2, #7b3d9d)); box-shadow: 0 3px 0 rgba(30, 6, 26, .55), 0 6px 10px -4px rgba(20, 2, 18, .6); }
   .pile span.b img.p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.75) saturate(.85); }   /* 떨어진 공지: 살짝 어둡게 */
@@ -391,11 +397,11 @@
     84% { transform: translateY(0) rotate(var(--tr)); }
     92% { transform: translateY(-3px) rotate(var(--tr)); }
     100% { transform: rotate(var(--tr)); } }
-  .pile.hit button:not(.new) { animation: pileBump .5s .5s ease-out; }    /* 떨어진 카드가 닿을 때 아래 카드들이 움찔 */
+  .pile.hit button[data-tot]:not(.new) { animation: pileBump .5s .5s ease-out; }    /* 떨어진 카드가 닿을 때 아래 카드들이 움찔 */
   @keyframes pileBump { 0%, 100% { transform: rotate(var(--tr)); } 30% { transform: translateY(3px) rotate(calc(var(--tr) * .7)); } 60% { transform: translateY(-1px) rotate(var(--tr)); } }
   .pile.hit .wr { animation: wrPop .5s .5s cubic-bezier(.3, 1.6, .5, 1) both; }
-  .pile button:active { transform: rotate(var(--tr)) translateY(2px) scale(.96); }
-  @media (hover: hover) { .pile button:hover { transform: rotate(0deg) translateY(-5px) scale(1.06); z-index: 50 !important; } }
+  .pile button[data-tot]:active { transform: rotate(var(--tr)) translateY(2px) scale(.96); }
+  @media (hover: hover) { .pile button[data-tot]:hover { transform: rotate(0deg) translateY(-5px) scale(1.06); z-index: 50 !important; } }
   /* 찢는 중 · 찢어진 티켓: 바깥 장식(압정 · 홈 테두리 · 빛 · 그림자)은 숨기고 두 조각만 */
   .tk.tearing .main, .tk.tearing .stub { transition: transform .08s; }
   .tk.tearing .nts, .tk.tearing .shw { visibility: hidden; }
@@ -437,10 +443,10 @@
   .fcl img.pop, .tk .fc.pop { animation: facePop .5s cubic-bezier(.3, 1.4, .5, 1); }
   @keyframes facePop { 0% { transform: scale(1.25, .7); } 35% { transform: scale(.88, 1.15) translateY(-4px); } 65% { transform: scale(1.05, .95); } 100% { transform: none; } }
   .fpick { position: absolute; z-index: 20; right: -4px; bottom: calc(100% + 14px); width: min(330px, calc(100vw - 40px)); display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 9px;
-    border-radius: 20px; background: #f4c3d9; box-shadow: 0 0 0 2.5px #ec4f93, 0 12px 26px rgba(20, 2, 18, .45); transform-origin: calc(100% - 32px) calc(100% + 14px);
+    border-radius: 20px; background: #9e2f66; box-shadow: 0 0 0 2.5px #ff86b8, 0 12px 26px rgba(20, 2, 18, .45); transform-origin: calc(100% - 32px) calc(100% + 14px);
     animation: fpIn .28s cubic-bezier(.3, 1.5, .5, 1); }
-  .fpick::after { content: ''; position: absolute; right: 24px; bottom: -8.5px; width: 16px; height: 16px; box-sizing: border-box; background: #f4c3d9; transform: rotate(45deg);
-    border-right: 2.5px solid #ec4f93; border-bottom: 2.5px solid #ec4f93; border-radius: 0 0 4px 0; }   /* 말풍선 꼬리: 테두리가 상자 테두리와 끊김 없이 이어짐 */
+  .fpick::after { content: ''; position: absolute; right: 24px; bottom: -8.5px; width: 16px; height: 16px; box-sizing: border-box; background: #9e2f66; transform: rotate(45deg);
+    border-right: 2.5px solid #ff86b8; border-bottom: 2.5px solid #ff86b8; border-radius: 0 0 4px 0; }   /* 말풍선 꼬리: 테두리가 상자 테두리와 끊김 없이 이어짐 */
   .fpick[hidden] { display: none; }
   @keyframes fpIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
   .fpick button { position: relative; z-index: 1; width: 100%; height: auto; flex: none; aspect-ratio: 1; padding: 3px; border: 0; border-radius: 16px; overflow: visible; background: #ea9dc1; box-shadow: inset 0 -2px 0 rgba(170, 40, 100, .22);   /* 칸 바탕을 조금 짙게 → 흰 얼굴이 또렷하게 */ display: flex; align-items: center; justify-content: center; }
@@ -1304,6 +1310,7 @@
     box.className = "tot";
     box.innerHTML = '<div class="sec"><span class="st chunky">T.T</span></div>' +
       '<div class="pile' + (pileNew != null && Date.now() - pileAt < 1000 ? " hit" : "") + '" style="height:' + (base + 6) + "px;--gw:" + gw + 'px"><i class="gnd"></i>' +
+      '<button type="button" class="allback" aria-label="떨어진 공지 모두 복구"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4.5h4.5"/></svg>모두 복구</button>' +
       '<i class="dust" style="left:' + (W / 2 - gw / 2 - 6) + 'px;width:8px;height:8px"></i><i class="dust" style="left:' + (W / 2 - gw / 2 + 6) + 'px;bottom:24px;width:5px;height:5px"></i>' +
       '<i class="dust" style="left:' + (W / 2 + gw / 2 - 4) + 'px;width:9px;height:9px"></i><i class="dust" style="left:' + (W / 2 + gw / 2 - 14) + 'px;bottom:26px;width:5px;height:5px"></i>' +
       html +
@@ -1311,6 +1318,13 @@
       '<span class="sigh" style="left:' + (W / 2 + gw / 2 + 8) + "px;top:" + (base - 24) + 'px">' + SIGH + "</span></div>";
   }
   $("totBox").addEventListener("click", function (e) {
+    if (e.target.closest(".allback")) {                                    // 모두 복구: 떨어진 공지를 한꺼번에 원래 자리로
+      dropped = {}; saveDrop();
+      slideList(function () { renderList(true); });
+      Array.prototype.forEach.call(document.querySelectorAll(".tks .tk"), function (el) { el.classList.add("back"); el.addEventListener("animationend", function () { el.classList.remove("back"); }, { once: true }); });
+      toast("공지를 모두 복구했습니다!!");
+      return;
+    }
     var b = e.target.closest("button[data-tot]"); if (!b) return;
     var id = +b.getAttribute("data-tot");
     delete dropped[id]; saveDrop();
@@ -1772,7 +1786,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "같은 번호 새 소식 알아보기 · 표정 고르기 또렷하게";
+  var UPD_NOTE = "T.T 모두 복구 · 표정 말풍선 진하게";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
