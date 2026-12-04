@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05e";</script>
+<script>var APP_VERSION = "2026.12.05f";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -268,8 +268,8 @@
   .tk .chip.soon { background: rgba(120, 0, 30, .6); }
   .tk .chip.soon i { color: #d4204a; }
   /* 떼는 칸: 딕스 심볼 + 체력바 모양 남은 시간 (양 끝 < > 마름모 · 시간이 갈수록 오른쪽부터 깎임) */
-  .tk .fc.sad { animation: faceSad .45s cubic-bezier(.3, 1.4, .5, 1) forwards; }
-  @keyframes faceSad { 0% { transform: none; } 45% { transform: translateY(6px) rotate(-8deg) scale(.95); } 100% { transform: translateY(4px) rotate(-5deg) scale(.96); } }
+  .tk .fc.sad { animation: faceSad .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+  @keyframes faceSad { 0% { transform: none; } 15% { transform: translateY(-10px) scale(1.25) rotate(-10deg); } 30% { transform: translateY(-6px) scale(1.18) rotate(12deg); } 45% { transform: translateY(-8px) scale(1.22) rotate(-12deg); } 60% { transform: translateY(-5px) scale(1.18) rotate(10deg); } 100% { transform: translateY(-4px) scale(1.15) rotate(-6deg); } }   /* 깜짝 커지며 도리도리 */
   .tk .fc { position: relative; z-index: 2; flex: none; width: 54px; height: 54px; margin: -14px 0 2px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); -webkit-user-drag: none; }
   .tk .hp { position: relative; z-index: 2; flex: none; width: 72%; height: 12px; background: rgba(255, 255, 255, .92);
     clip-path: polygon(0 50%, 6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%); }
@@ -446,8 +446,8 @@
   .fpick button img { width: 100%; height: 100%; transform: translateY(1px); }   /* 칸 안 얼굴 크게 */
   .fpick button:active { transform: scale(.92); }
   .fpick button.on { background: #ffc3dc; box-shadow: inset 0 0 0 2.5px #ec4f93; }
-  #acUnread { flex: 1 1 auto; height: 46px; padding: 0 16px 2px; background: #4a1c44; color: var(--sub); font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 3px 0 #24081f; }   /* 표정 버튼처럼 아래 4px 받침 → 두 버튼 위 · 아래 끝이 같은 높이 */
-  #acUnread:active { box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 1px 0 #24081f; }
+  #acUnread { flex: 1 1 auto; height: 46px; padding: 0 16px 2px; background: rgba(255, 255, 255, .06); color: var(--sub); font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 3px 0 rgba(0, 0, 0, .38); }   /* 창 색을 따라감 */   /* 표정 버튼처럼 아래 4px 받침 → 두 버튼 위 · 아래 끝이 같은 높이 */
+  #acUnread:active { box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 1px 0 rgba(0, 0, 0, .38); }
   .b-cancel { background: linear-gradient(180deg, #8a3b80, #6f2d67); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 4px 0 #3e1539; }
   .actions button:active { transform: translateY(2px); }
   .actions button:disabled { opacity: .5; }
@@ -805,7 +805,7 @@
     var ps = n.photo ? photoSrc(n) : null;
     // 사진 색을 아직 모르면 회색으로 기다림 (엉뚱한 기본색을 잠깐 보였다가 바뀌던 것 수정) · 흑백 사진(null)만 기본색
     var c = n.color ? colorSet(n.color) : n.photo && (!ps || !(n.photo in photoCol)) ? GRAY : (n.photo && photoCol[n.photo]) || TK[(Math.abs(n.id) - 1) % TK.length];   // G열 색 코드가 있으면 그 색 (없으면 지금처럼 사진 색)
-    return "--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4];
+    return "--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4] + (c[5] ? ";--panel:" + c[5] + ";--panel2:" + c[6] + ";--panelEdge:" + c[7] : "");   // 상자 색이 정해진 소식: 창 안쪽도 그 색
   }
 
   // ---------- 사진 색 따라가기 ----------
@@ -826,7 +826,9 @@
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
     var H = d === 0 ? 0 : mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); if (H < 0) H += 360;
     var S = Math.max(.12, Math.min(.9, mx ? d / mx : 0));
-    return (colorCache[hex] = [hsv2hex(H, S, .9), hsv2hex((H + 8) % 360, Math.min(.95, S + .1), .55), hsv2hex(H, S * .45, 1), hsv2hex(H, S * .9, .95), hsv2hex(H, S, .68)]);
+    var P = Math.min(.62, S * .75);
+    return (colorCache[hex] = [hsv2hex(H, S, .9), hsv2hex((H + 8) % 360, Math.min(.95, S + .1), .55), hsv2hex(H, S * .45, 1), hsv2hex(H, S * .9, .95), hsv2hex(H, S, .68),
+      hsv2hex(H, P, .31), hsv2hex(H, P, .26), hsv2hex(H, P * .8, .47)]);   // 6~8번째: 소식 창 안쪽 바탕 · 아래 · 테두리
   }
   function pickColor(n, src) {
     if (n.color || !n.photo || photoCol[n.photo]) return;
@@ -953,7 +955,7 @@
   function secHtml(t, k) { return '<div class="sec"><span class="st chunky">' + t + (k ? "<b>" + k + "</b>" : "") + "</span></div>"; }
   function sigOf(n) {                                                   // 이 값이 같으면 티켓 모양도 같음 (남은 시간 글자는 따로 1초마다 바꿈)
     var ps = n.photo ? (imgCache[n.photo] ? "y" : imgFailed[n.photo] ? "x" : "w") : "-";
-    return [n.title, n.sum, n.at, n.end, n.photo, ps, read[n.id] > 0 ? 1 : read[n.id] === -1 ? 2 : 0, pendStamp === n.id ? "p" : "", (n.photo in photoCol ? JSON.stringify(photoCol[n.photo]) : "?"), myFaces[n.id] || ""].join("\u0001");
+    return [n.title, n.sum, n.at, n.end, n.photo, ps, read[n.id] > 0 ? 1 : read[n.id] === -1 ? 2 : 0, pendStamp === n.id ? "p" : "", (n.photo in photoCol ? JSON.stringify(photoCol[n.photo]) : "?"), myFaces[n.id] || "", n.color || ""].join("\u0001");   // 상자 색(G열)이 바뀌어도 다시 그림
   }
   // 위 제목 띠: [딕스 심볼] 딕스Dix ··· [↔](모바일 넓은 화면) [✓ 07:21 ↻]
   function bandHtml() {
@@ -1296,8 +1298,8 @@
     }
     toast("공지를 복구했습니다!!");
   });
-  // 떨어질 때 · 찢길 때: 티켓 속 딕스가 잠깐 울상으로 축 처짐 (화면에서만 · 고른 표정은 그대로)
-  function sadFace(el) { var f = el.querySelector(".fc"); if (f) { f.src = "img/symbol6.svg"; f.classList.add("sad"); } }
+  // 떨어질 때 · 찢길 때: 티켓 속 딕스가 잠깐 '으아악' 얼굴로 바뀌고 파닥파닥 (화면에서만 · 고른 표정은 그대로)
+  function sadFace(el) { var f = el.querySelector(".fc"); if (f) { f.src = "img/symbol10.svg"; f.classList.add("sad"); } }   // 빙글빙글 눈 + 으아악 (떨어질 때만 쓰는 표정)
   // 공지 떨어뜨리기: 압정에서 뚝 빠져서 화면 아래로 떨어짐 → T.T 로
   function dropTicket(el, id) {
     var s = swingOf(id); s.drag = false; s.v = 0; delete SW[id];
@@ -1746,7 +1748,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "상자 색 지정 (G열) · 떨어질 때 울상 · 와르르 다듬기";
+  var UPD_NOTE = "상자 색이 창 안까지 · 떨어질 때 으아악 표정";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
