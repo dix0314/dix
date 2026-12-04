@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05c";</script>
+<script>var APP_VERSION = "2026.12.05d";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -258,6 +258,9 @@
   .tk .chip .cd, .dv-tm .cd { flex: none; }
   .chip i svg .hand, .dv-tm i svg .hand { transform-box: view-box; transform-origin: 12px 12px; animation: clkHand 4s infinite; }   /* 시계 바늘 1개: 12 → 3 → 6 → 9시로 똑딱 */
   @keyframes clkHand { 0%, 20% { transform: rotate(0); } 25%, 45% { transform: rotate(90deg); } 50%, 70% { transform: rotate(180deg); } 75%, 95% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
+  /* 24시간 안 남으면: 남은 시간 글자가 가끔 살짝 부들부들 (2.8초에 한 번 · 아주 작게 → 눈 안 아프게) */
+  .chip.day .cd, .dv-tm.day .cd { display: inline-block; animation: tmShake 2.8s ease-in-out infinite; }
+  @keyframes tmShake { 0%, 80%, 100% { transform: none; } 83% { transform: translateX(-.7px) rotate(-1.2deg); } 86% { transform: translateX(.7px) rotate(1.2deg); } 89% { transform: translateX(-.5px) rotate(-.7deg); } 92% { transform: translateX(.3px) rotate(.3deg); } }
   .cd small { font-size: .8em; font-weight: 700; opacity: .85; }
   .cd .x { font-family: var(--font-exo); font-weight: 800; font-size: 1.08em; letter-spacing: .3px; font-variant-numeric: tabular-nums; }   /* 분:초 (숫자 폭 고정 → 안 흔들림) */
   .tk .chip i { width: 19px; height: 19px; border-radius: 50%; background: #fff4fa; color: #6a2160; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 #e8c3da; }
@@ -576,7 +579,7 @@
   <!-- 소식을 눌렀을 때: 딕스가 끌어올리는 창 · 제목(C열) · ★ · 사진 · 남은 시간 · 내용 · 링크 버튼 · 업로드 시각 -->
   <div class="sheetbg" id="actbg">
     <div class="sheet dv" id="acSheet">
-      <img class="dvHead" src="img/symbol.svg" alt="">
+      <img class="dvHead" id="acHead" src="img/symbol.svg" alt="">
       <div class="dvIn">
         <div class="dvTop">
           <h3 id="acTitle" class="chunky"></h3>
@@ -988,9 +991,9 @@
       if (cd && cd.innerHTML !== t) { cd.innerHTML = t; sizeChip(chip); }
       if (hp) { hp.style.setProperty("--p", pctLeft(n).toFixed(4)); hp.classList.toggle("soon", ms < 3600000); }
       var fc = el.querySelector(".fc"), fs = faceOf(n); if (fc && fc.getAttribute("src") !== fs) fc.setAttribute("src", fs);
-      if (chip) chip.classList.toggle("soon", ms < 3600000);
+      if (chip) { chip.classList.toggle("soon", ms < 3600000); chip.classList.toggle("day", ms < 864e5); }
     });
-    if (state.act != null) { var a = find(state.act), dv = document.querySelector("#acCard .cd"); if (a && dv && a.end) dv.innerHTML = fmtLeft(left(a)); }
+    if (state.act != null) { var a = find(state.act), dv = document.querySelector("#acCard .cd"); if (a && dv && a.end) { dv.innerHTML = fmtLeft(left(a)); dv.parentNode.classList.toggle("day", left(a) < 864e5); } }
     if (state.act != null && !find(state.act)) closeBg("actbg");             // 보고 있던 소식이 마감되면 창도 닫힘
     if (gone && !editing) slideList(function () { renderList(true); });     // 마감이 지난 공지: 0초가 되면 바로 빠지고 아래 티켓이 스르륵 올라옴
   }
@@ -1023,7 +1026,7 @@
             (ps === "" ? '<i class="spn">' + SPIN + "</i>" : "") + "</span></div>") +           // 받는 중: 스티커 딕스 + 머리 위 빙글 · 못 받음: 회색
         '<div class="tt chunky">' + esc(n.title) + "</div>" +
         (n.sum ? '<div class="ex">' + marks(esc(n.sum)) + "</div>" : "") +
-        (ms >= 0 ? '<span class="chip' + (ms < 3600000 ? " soon" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
+        (ms >= 0 ? '<span class="chip' + (ms < 3600000 ? " soon" : "") + (ms < 864e5 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
           : '<span class="chip inf"><i>' + ICON_INF + "</i></span>") +
       "</div>" +
       '<div class="stub"><i class="sbg"></i>' + '<img class="fc" src="' + faceOf(n) + '" alt="">' +
@@ -1038,7 +1041,7 @@
   function detailHtml(n) {
     var ps = photoSrc(n), ms = left(n), txt = n.body || n.sum;
     return (ps ? '<div class="dv-ph"><img src="' + ps + '" alt=""></div>' : "") +
-      '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
+      '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + (ms < 864e5 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(parseAt(n.at)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
@@ -1107,6 +1110,7 @@
     $("acNote").innerHTML = "";
     favBtn(n.id, false);
     $("acPick").hidden = true; faceUi();
+    $("acHead").src = faceOf(n);                                          // 창 위로 빼꼼 내민 딕스 = 이 소식의 표정 (내가 고른 표정 · 아니면 자동)
   }
   function favBtn(id, pop) {
     var b = $("acFav"), on = !!fav[id];
@@ -1138,7 +1142,8 @@
     myFaces[id] = f;
     try { localStorage.setItem(MYFACE_KEY, JSON.stringify(myFaces)); } catch (x) {}
     $("acPick").hidden = true; faceUi(); renderList(); toast("메인 표정을 변경했습니다");
-    [$("acFace"), document.querySelector('.tks .tk[data-id="' + id + '"] .fc')].forEach(function (im) {
+    $("acHead").src = "img/" + f + ".svg";
+    [$("acFace"), $("acHead"), document.querySelector('.tks .tk[data-id="' + id + '"] .fc')].forEach(function (im) {
       if (!im) return; im.classList.remove("pop"); void im.offsetWidth; im.classList.add("pop");
       im.addEventListener("animationend", function () { im.classList.remove("pop"); }, { once: true });
     });
@@ -1715,7 +1720,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "와르르 T.T · 그라데이션 마킹 · 날짜 파낸 도장";
+  var UPD_NOTE = "창 위 딕스도 내가 고른 표정 · 하루 안 남으면 시간이 부들부들";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
