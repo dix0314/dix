@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.03h";</script>
+<script>var APP_VERSION = "2026.12.04a";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,7 +25,7 @@
 <link rel="preload" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Exo+2:ital,wght@0,700;0,800;0,900;1,900&display=swap">
 <style>
   /* 글꼴: 에스코어드림 + 세방고딕 2.0 */
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff'); font-weight: 400 500; font-display: swap; size-adjust: 93%; }
@@ -88,6 +88,7 @@
   /* ---------- 웹으로 열었을 때: 맨 위 앱 설치 띠 (휴대폰 · 태블릿만 · X 로 닫아도 다음에 열면 다시 보임) ---------- */
   .inst { position: sticky; top: 0; z-index: 40; background: linear-gradient(90deg, #5a2454, #6d2c66); box-shadow: inset 0 -1px 0 #8a3d80, 0 6px 14px -8px rgba(0, 0, 0, .5); }
   .inst[hidden] { display: none; }
+  html.pc main { zoom: 1.15; max-width: min(var(--maxw), 86.9vw); }   /* PC: 화면 전체를 조금 크게 (창이 좁으면 넘치지 않게) */
   #bandBox { position: sticky; top: var(--instH, 0px); z-index: 35; }   /* 스크롤해도 위 띠는 고정 (설치 띠가 있으면 그 아래) */
   .inst .in { max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px; translate: var(--shift, 0px) 0; transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s; }
   .inst img { flex: none; width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 3px 8px -4px rgba(0, 0, 0, .6); }
@@ -163,7 +164,7 @@
   .tks + .sec, .tks + .empty { margin-top: 36px; }   /* 구역 끝 여백 */
   .sec::before, .sec::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, rgba(255, 111, 168, 0), rgba(255, 111, 168, .9)); }
   .sec::after { background: linear-gradient(270deg, rgba(255, 111, 168, 0), var(--hot)); }
-  .sec .st { display: inline-flex; align-items: center; gap: 7px; font-size: 17px; line-height: 1; letter-spacing: 1.5px; white-space: nowrap; }
+  .sec .st { display: inline-flex; align-items: center; gap: 7px; font-family: 'Bungee', var(--font-title); font-weight: 400; font-size: 17px; line-height: 1; letter-spacing: 1px; white-space: nowrap; -webkit-text-stroke: 1px #3a0f33; }
   .sec .st::before, .sec .st::after { content: ''; flex: none; width: 6px; height: 6px; transform: rotate(45deg); background: var(--hot); }
   .sec .st::before { margin-right: 3px; }
   .sec .st::after { margin-left: 3px; }
@@ -187,11 +188,11 @@
   .tk .main, .tk .stub { position: relative; overflow: hidden; border: 3px solid var(--edge); transition: border-color .4s; }
   .tk .main { border-radius: 16px 6px 6px 16px; border-right-width: 0; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%); }
   .tk .stub { border: 0; border-left: 2px dashed rgba(255, 255, 255, .5); border-radius: 6px 0 0 6px; background: var(--edge);
-    -webkit-mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 100% 12px repeat-y;
-    mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 100% 12px repeat-y; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 26px 6px 0 0; }
+    -webkit-mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 100% 12px repeat-y;
+    mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 100% 12px repeat-y; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 26px 6px 0 0; }
   /* 떼는 칸 속: 테두리(3px)만큼 안쪽에 같은 톱니로 잘린 바탕 → 톱니를 따라 테두리 선이 끊기지 않고 이어짐 */
   .tk .stub .sbg { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; right: 3px; border-radius: 4px 0 0 4px; background: linear-gradient(160deg, var(--s1) 0%, var(--s2) 100%);
-    -webkit-mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 100% 12px repeat-y; mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 100% 12px repeat-y; }
+    -webkit-mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% -3px / 100% 12px repeat-y; mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% -3px / 100% 12px repeat-y; }   /* 톱니를 위에서부터 같은 자리로 (기기마다 어긋나지 않게) */
   .tk .main::before, .tk .stub::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
     background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 24px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 24px); }
   .tk .main::after, .tk .stub::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 42%; pointer-events: none; z-index: 1; background: linear-gradient(rgba(255, 255, 255, .16), transparent); }
@@ -253,39 +254,34 @@
     font: 800 8.5px/1 var(--font-exo); letter-spacing: 1.5px; color: rgba(255, 255, 255, .62); }
   /* 안 읽은 공지: 빛이 왼쪽 → 오른쪽으로 쓱 (티켓 전체를 덮는 한 겹이라 두 칸 사이에서 끊기지 않음) */
   .tk .shw { position: absolute; z-index: 3; inset: 0; overflow: hidden; border-radius: 16px 0 0 16px; pointer-events: none;
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 12px 12px repeat-y;
-    mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 12px 12px repeat-y; }
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 12px 12px repeat-y;
+    mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 12px 12px repeat-y; }
   .tk .sh { position: absolute; top: -10%; bottom: -10%; left: 0; width: 28%;
     background: linear-gradient(100deg, rgba(255, 255, 255, 0) 15%, rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0) 85%);
     transform: translateX(-130%) skewX(-14deg); animation: shAll 3.6s ease-in-out infinite; }
   @keyframes shAll { 0% { transform: translateX(-130%) skewX(-14deg); } 34%, 100% { transform: translateX(400%) skewX(-14deg); } }
   /* 안 읽은 공지: 테두리 바깥으로 흰 빛이 숨 쉬듯 */
-  .tk.unread::after { content: ''; position: absolute; z-index: -1; inset: -3.5px; border-radius: 19px 0 0 19px; pointer-events: none; background: rgba(255, 255, 255, .85);
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 12px 12px repeat-y;
-    mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 50% / 12px 12px repeat-y; animation: tkGlow 2.2s ease-in-out infinite; }   /* 흰 선도 오른쪽은 톱니 */
+  .tk.unread::after { content: ''; position: absolute; z-index: -1; inset: -3px; border-radius: 19px 0 0 19px; pointer-events: none; background: rgba(255, 255, 255, .85);
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 3px / 12px 12px repeat-y;
+    mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 3px / 12px 12px repeat-y; animation: tkGlow 2.2s ease-in-out infinite; }   /* 흰 선도 오른쪽은 톱니 */
   @keyframes tkGlow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   /* 읽은 공지: 딕스 우편 도장 (방금 읽었으면 쾅 찍힘) */
   .tk .stamp { position: absolute; z-index: 5; right: 12px; bottom: 10px; width: 60px; height: 32px; pointer-events: none;
-    color: #ff3d98; opacity: .88; transform: rotate(14deg); }
+    color: #ff3d98; opacity: .88; transform: rotate(7deg); }
   .tk .stamp svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .9)); }
   .tk .stamp.hit { animation: stampHit .5s cubic-bezier(.2, 1.6, .4, 1) both; }
-  @keyframes stampHit { 0% { transform: rotate(14deg) scale(2.2); opacity: 0; } 55% { transform: rotate(14deg) scale(.9); opacity: .9; } 100% { transform: rotate(14deg) scale(1); opacity: .88; } }
+  @keyframes stampHit { 0% { transform: rotate(7deg) scale(2.2); opacity: 0; } 55% { transform: rotate(7deg) scale(.9); opacity: .9; } 100% { transform: rotate(7deg) scale(1); opacity: .88; } }
   /* ---------- 순서 바꾸기 (꾹 누르면): 티켓끼리 · SNS 아이콘끼리 끌어서 옮김 ---------- */
   html.editing .tks .tk, html.editing .sns a { touch-action: none; cursor: grab; }
-  html.editing .tks .tk:not(.lift) { animation: edJig .32s ease-in-out infinite alternate; }
-  html.editing .tks .tk:nth-child(2n):not(.lift) { animation-delay: -.16s; }
-  html.editing .sns a:not(.lift) span.b { animation: edJig .3s ease-in-out infinite alternate; }
-  html.editing .sns a:nth-child(2n):not(.lift) span.b { animation-delay: -.15s; }
+  .sns a { touch-action: pan-y; }                                                      /* 티켓과 같은 터치 성질 → 꾹 누르는 감도 같게 */
+  html.editing .tks.edgrp > .tk:not(.lift) { animation: edJig .32s ease-in-out infinite alternate; }     /* 들어 올린 구역만 떨림 */
+  html.editing .tks.edgrp > .tk:nth-child(2n):not(.lift) { animation-delay: -.16s; }
+  html.editing .row.edgrp > a:not(.lift) span.b { animation: edJig .3s ease-in-out infinite alternate; }
+  html.editing .row.edgrp > a:nth-child(2n):not(.lift) span.b { animation-delay: -.15s; }
   @keyframes edJig { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
   .tk.lift, .sns a.lift { z-index: 30; transition: none !important; cursor: grabbing; }
   .tk.lift { filter: drop-shadow(0 14px 10px rgba(20, 2, 18, .5)); }
   .sns a.lift span.b { transform: scale(1.12); }
-  .edbar { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 16px;
-    border-radius: 999px; background: rgba(28, 6, 26, .92); box-shadow: 0 0 0 1.5px rgba(255, 111, 168, .5), 0 10px 24px rgba(0, 0, 0, .45);
-    font: 700 13px var(--font-body); color: #ffd9ea; white-space: nowrap; transform: translate(-50%, 140%); opacity: 0; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .25s; }
-  html.editing .edbar { transform: translate(-50%, 0); opacity: 1; }
-  .edbar button { height: 34px; padding: 0 16px 1px; border: 0; border-radius: 999px; background: linear-gradient(#ff86b8, #ec4f93); color: #fff; font: 800 13.5px var(--font-body); box-shadow: 0 3px 0 #a02462; }
-  .edbar .rs { background: rgba(255, 255, 255, .12); box-shadow: none; color: #ffd9ea; font-weight: 700; }
   .empty { padding: 26px 16px; border-radius: 16px; text-align: center; color: var(--sub); font: 600 15px/1.5 var(--font-body); background: rgba(40, 8, 34, .4); box-shadow: inset 0 0 0 2px var(--line); }
 
   /* ---------- 아래: SNS 바로가기 (유튜브 · 인스타그램 · 카페) ---------- */
@@ -670,7 +666,7 @@
   // ---------- 사진 색 따라가기 ----------
   //  · 사진을 40×40 으로 줄여서: 너무 흰 · 검은 · 회색 점은 빼고, 색(무지개 24칸)마다 '선명함 × 밝기' 를 더해 가장 큰 색을 고름
   //  · 그 색으로 티켓 5색을 만듦 (진하기만 조절해서 흰 글자가 잘 보이게) · 사진 주소별로 기기에 저장
-  var COL_KEY = "notice_col_v1", photoCol = {};
+  var COL_KEY = "notice_col_v2", photoCol = {};   // v2: 색을 12가지 고정 색상환으로 맞춤 → 기기마다 같은 색
   try { photoCol = JSON.parse(localStorage.getItem(COL_KEY) || "{}") || {}; } catch (e) {}
   function hsv2hex(h, s, v) {
     var f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); };
@@ -682,7 +678,7 @@
     im.onload = function () {
       try {
         var c = document.createElement("canvas"); c.width = c.height = 40;
-        var g = c.getContext("2d"); g.drawImage(im, 0, 0, 40, 40);
+        var g = c.getContext("2d", { colorSpace: "srgb", willReadFrequently: true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, 40, 40);
         var px = g.getImageData(0, 0, 40, 40).data, bins = [], i;
         for (i = 0; i < 24; i++) bins.push({ w: 0, h: 0, s: 0 });
         for (i = 0; i < px.length; i += 4) {
@@ -695,7 +691,8 @@
         }
         var best = bins.reduce(function (a, x) { return x.w > a.w ? x : a; }, { w: 0 });
         if (best.w < 2) { photoCol[n.photo] = null; return; }                // 거의 흑백 사진: 기본 색
-        var H = best.h / best.w, S = Math.max(.55, Math.min(.85, best.s / best.w));
+        // 기기(브라우저)마다 사진을 줄이는 방식 · 색 공간이 조금씩 달라 미세하게 다른 색이 나오던 것 → 30° 간격 12색 중 가장 가까운 색으로 맞춤
+        var H = (Math.round(best.h / best.w / 30) * 30) % 360, S = .72;
         photoCol[n.photo] = [hsv2hex(H, S, .9), hsv2hex((H + 8) % 360, Math.min(.95, S + .1), .55), hsv2hex(H, S * .45, 1), hsv2hex(H, S * .9, .95), hsv2hex(H, S, .68)];
         try { localStorage.setItem(COL_KEY, JSON.stringify(photoCol)); } catch (e) {}
         renderList();
@@ -779,8 +776,8 @@
         var sw = SW[n.id]; if (sw) swingSet(el, sw.a);
       });
     } else {
-      box.innerHTML = (favs.length ? secHtml("즐겨찾기", favs.length) + '<div class="tks">' + favs.map(ticketHtml).join("") + "</div>" : "") +
-        (rest.length || !favs.length ? secHtml("전체", rest.length) : "") +
+      box.innerHTML = (favs.length ? secHtml("FAVORITES", favs.length) + '<div class="tks">' + favs.map(ticketHtml).join("") + "</div>" : "") +
+        (rest.length || !favs.length ? secHtml("NEWS", rest.length) : "") +
         (rest.length ? '<div class="tks">' + rest.map(ticketHtml).join("") + "</div>"
           : favs.length ? "" : '<div class="empty"><img class="chr" src="img/meh.webp" alt="">지금은 딕스의 소식이 없어요</div>');
       if (stampNow != null) { var st0 = box.querySelector('.tk[data-id="' + stampNow + '"] .stamp'); if (st0) st0.classList.add("hit"); stampNow = null; }
@@ -863,12 +860,12 @@
   // 티켓 한 장: 왼쪽 [사진 · 제목 · 내용 한 줄 · 남은 시간 칩] | 오른쪽 [남은 시간 링 + 딕스 심볼 · D-2] · 안 읽음 = 빛 + NEW / 읽음 = 도장
   function ticketHtml(n) {
     var ps = photoSrc(n), nw = isNew(n), ms = left(n);
-    if (ps) pickColor(n, ps);
+    if (ps && imgCache[n.photo] === ps) pickColor(n, ps);                // 지금 사진에서만 색을 뽑음 (예전 사진을 잠깐 보여 줄 때는 X)
     return '<div class="tk' + (ps === null ? " nophoto" : "") + (nw ? " unread" : " read") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
       '<i class="tack"></i>' +
       '<div class="main">' +
         (ps === null ? "" : ps ? '<div class="ph"><img src="' + ps + '" alt=""></div>'
-          : '<div class="ph ph0' + (ps === "" ? " wait" : "") + '"><span class="ldc"><img src="img/' + (ps === "" ? "symbol.svg" : "symbol2.svg") + '" alt="">' +
+          : '<div class="ph ph0' + (ps === "" ? " wait" : "") + '"><span class="ldc"><img src="img/' + (ps === "" ? "symbol0.svg" : "symbol2.svg") + '" alt="">' +
             (ps === "" ? '<i class="spn">' + SPIN + "</i>" : "") + "</span></div>") +           // 받는 중: 스티커 딕스 + 머리 위 빙글 · 못 받음: 회색
         '<div class="tt chunky">' + esc(n.title) + "</div>" +
         (n.sum ? '<div class="ex">' + esc(n.sum) + "</div>" : "") +
@@ -1032,6 +1029,7 @@
     });
     $("main").addEventListener("pointermove", function (e) {
       if (!cur || e.pointerId !== cur.pid) return;
+      if (editing) { cur = null; return; }                                   // 꾹 눌러 들어 올렸으면 흔들기는 그만
       var dx = e.clientX - cur.x, dy = e.clientY - cur.y;
       if (!cur.on) {
         if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { cur = null; return; }   // 위아래 = 스크롤
@@ -1062,18 +1060,9 @@
   })();
 
   // ---------- 순서 바꾸기: 화면에서 꾹 누르면 (티켓끼리 · SNS 아이콘끼리) ----------
-  //  · 0.5초 꾹 → 모두 살짝 떨림 + 아래에 [처음대로] [완료] · 누른 그 손가락 그대로 끌면 바로 옮겨짐
-  //  · 즐겨찾기 구역 안 · 전체 구역 안 · SNS 줄 안에서만 옮김 · 이 기기에만 저장 (새 소식은 맨 위에 붙음)
+  //  · 0.45초 꾹 → 그 구역만 살짝 떨림 · 그대로 끌어서 놓으면 바로 끝 (같은 자리에 놓아도 끝)
+  //  · FAVORITES 안 · NEWS 안 · SNS 줄 안에서만 옮김 · 이 기기에만 저장 (새 소식은 맨 위에 붙음)
   var editing = false, editPend = false, edNoClick = 0, edDrag = null, edPress = null;
-  var edBar = document.createElement("div");
-  edBar.className = "edbar";
-  edBar.innerHTML = '<span>끌어다 놓으면 끝</span><button class="rs" type="button">처음대로</button><button class="ok" type="button">완료</button>';
-  document.body.appendChild(edBar);
-  edBar.querySelector(".ok").onclick = function () { editEnd(); };
-  edBar.querySelector(".rs").onclick = function () {
-    myOrder = []; try { localStorage.removeItem(ORDER_KEY); localStorage.removeItem(SNS_KEY); } catch (e) {}
-    snsApply(["yt", "ig", "cf"]); editing = false; renderList(true); editing = true; toast("처음 순서로 돌렸어요");
-  };
   function editStart() {
     if (editing) return;
     editing = true; editPend = false;
@@ -1086,10 +1075,12 @@
     if (!editing) return;
     editing = false; edDrag = null;
     document.documentElement.classList.remove("editing");
+    Array.prototype.forEach.call(document.querySelectorAll(".edgrp"), function (g) { g.classList.remove("edgrp"); });
     edNoClick = Date.now() + 300;
     renderList(true);
   }
   window.appEditing = function () { return editing; };
+  window.appEditEnd = function () { editEnd(); };
   function edSave(group) {
     if (group.classList.contains("row")) {
       var keys = Array.prototype.map.call(group.querySelectorAll("a"), function (a) { return a.className.split(" ")[0]; });
@@ -1108,7 +1099,7 @@
   function edLift(el, e) {
     var r = el.getBoundingClientRect();
     edDrag = { el: el, group: el.parentNode, gx: e.clientX - r.left, gy: e.clientY - r.top, pid: e.pointerId, from: Array.prototype.indexOf.call(el.parentNode.children, el) };
-    el.classList.add("lift"); el.style.transform = "";
+    el.classList.add("lift"); el.style.transform = ""; el.parentNode.classList.add("edgrp");
     try { el.setPointerCapture(e.pointerId); } catch (x) {}
   }
   function edMove(e) {
@@ -1135,7 +1126,8 @@
     d.el.classList.remove("lift"); d.el.style.transform = "";
     var now = Array.prototype.indexOf.call(d.group.children, d.el);
     edNoClick = Date.now() + 300;
-    if (now !== d.from) { edSave(d.group); editEnd(); toast("순서를 바꿨어요"); }   // 한 번 옮기면 끝
+    if (now !== d.from) { edSave(d.group); toast("순서를 바꿨어요"); }
+    editEnd();                                                               // 내려놓으면 바로 끝 (같은 자리여도)
   }
   document.addEventListener("pointerdown", function (e) {
     if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -1145,12 +1137,12 @@
     edPress = { x: e.clientX, y: e.clientY, pid: e.pointerId, t: setTimeout(function () {
       if (!edPress) return;
       var sw = SW[el.getAttribute("data-id")]; if (sw && sw.drag) { edPress = null; return; }   // 이미 옆으로 흔드는 중
+      if (sw) { sw.down = false; sw.drag = false; }
       edPress = null; editStart(); edLift(el, e);
-      toast("원하는 자리로 끌어다 놓아요");
-    }, 520) };
+    }, 450) };
   }, true);
   document.addEventListener("pointermove", function (e) {
-    if (edPress && e.pointerId === edPress.pid && Math.hypot(e.clientX - edPress.x, e.clientY - edPress.y) > 9) { clearTimeout(edPress.t); edPress = null; }
+    if (edPress && e.pointerId === edPress.pid && Math.hypot(e.clientX - edPress.x, e.clientY - edPress.y) > 10) { clearTimeout(edPress.t); edPress = null; }
     if (edDrag && e.pointerId === edDrag.pid) { e.preventDefault(); edMove(e); }
   }, { passive: false });
   function edUp(e) {
@@ -1262,7 +1254,7 @@
         later();
         return;
       }
-      if (window.appEditing && window.appEditing()) { history.pushState({ app: "guard" }, ""); document.querySelector(".edbar .ok").click(); return; }   // 순서 바꾸는 중: 뒤로 = 완료
+      if (window.appEditing && window.appEditing()) { history.pushState({ app: "guard" }, ""); window.appEditEnd(); return; }   // 순서 바꾸는 중: 뒤로 = 완료
       if (!$("gate").hidden) { history.back(); return; }
       if (Date.now() - lastBack < 2000) { history.back(); return; }
       lastBack = Date.now();
@@ -1359,7 +1351,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "위 띠 고정 · 급해지는 표정 · 새 로딩 그림 · 압정";
+  var UPD_NOTE = "기기마다 같은 색 · NEWS/FAVORITES · PC 크게";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
