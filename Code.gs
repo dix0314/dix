@@ -12,7 +12,7 @@
 //      → F 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
 //      → G 상자 색: #ff6fa8 처럼 색 코드 (# 은 빼도 됨 · #f6a 처럼 3자리도 됨) · 비우면 지금처럼 사진 색을 따라감
-//               적으면 그 칸 배경이 그 색으로 칠해짐 (시트를 고칠 때마다 자동)
+//               적으면 그 칸 글자가 그 색으로 바뀜 (시트를 고칠 때마다 자동)
 //      → H 시작: 이 시각부터 앱에 보임 (그 전엔 숨김) · 비우면 바로 보임
 //      → I 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 비우면 계속 보임(∞)
 //      → H · I 쓰는 법: 26. 12. 03 / 23시   (= 2026년 12월 3일 23시)
@@ -127,22 +127,21 @@ function onEdit(e) {
   CacheService.getScriptCache().remove("notices");
   try { paintBoxColors_(e.range.getSheet()); } catch (x) {}
 }
-// G열(상자 색): 적은 색 코드로 칸 배경을 칠해 줌 (글자는 잘 보이게 흰색/짙은색) · 비우거나 틀린 코드는 원래대로
+// G열(상자 색): 적은 색 코드 글자를 그 색으로 칠해 줌 (배경은 그대로) · 비우거나 틀린 코드는 원래 글자색
 //  · 시트를 고칠 때마다 G열 전체를 한 번에 칠함 · 처음 한 번은 아래 paintBoxColors 를 실행하거나 아무 칸이나 고치면 됨
 function paintBoxColors() { paintBoxColors_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOTICE_SHEET)); }
 function paintBoxColors_(sh) {
   if (!sh) return;
   const first = HEAD_ROW + 1, last = sh.getLastRow(); if (last < first) return;
   const rng = sh.getRange(first, FIRST_COL + 5, last - first + 1, 1), vals = rng.getValues();
-  const bg = [], fg = [];
+  const fg = [];
   vals.forEach(function (row) {
     const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(row[0]).trim());
-    if (!m) { bg.push([null]); fg.push([null]); return; }
+    if (!m) { fg.push([null]); return; }
     let h = m[1]; if (h.length === 3) h = h.replace(/./g, "$&$&");
-    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
-    bg.push(["#" + h]); fg.push([(r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#3a0f33" : "#ffffff"]);
+    fg.push(["#" + h]);
   });
-  rng.setBackgrounds(bg); rng.setFontColors(fg);
+  rng.setFontColors(fg);
 }
 
 // =============================================================

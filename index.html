@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05g";</script>
+<script>var APP_VERSION = "2026.12.05h";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,13 +44,14 @@
     --font-body: 'S-CoreDream', 'Apple SD Gothic Neo', sans-serif;
     --bg: #3b1a3a; --bg2: #4a2047; --band: #c9558f; --band2: #ad3f78; --bandEdge: #84305d;
     --hot: #ff6fa8; --gold: #ffcc3a; --ink: #ffffff; --sub: #e2b9d3; --line: #5e2b57;
-    --panel: #56294f; --panel2: #482243; --panelEdge: #763a6e;   /* 창 안쪽: 예전보다 살짝 밝게 */ --deep: #2c1229;
+    --panel: #64305c; --panel2: #552950; --panelEdge: #85467c;   /* 창 안쪽: 밝게 */ --deep: #2c1229;
     --chip: rgba(40, 8, 34, .55);
     --maxw: 470px;
     --sh-pad: 19px; --sh-top: 12px; --sh-note: 14px; --sh-btn: 11px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--bg); }
+  html { background: var(--bg); overflow-x: clip; }
+  body { overflow-x: clip; }   /* 찢거나 떨어지는 조각이 화면 밖으로 나가도 옆으로 밀리지 않게 */
   body { margin: 0; min-height: 100vh; font-family: var(--font-body); color: var(--ink); font-size: 16px; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums;
     background: radial-gradient(120% 60% at 50% 0%, #5b2654 0%, rgba(91, 38, 84, 0) 62%), var(--bg); }
   button { font-family: inherit; cursor: pointer; }
@@ -436,16 +437,16 @@
   .fcl img.pop, .tk .fc.pop { animation: facePop .5s cubic-bezier(.3, 1.4, .5, 1); }
   @keyframes facePop { 0% { transform: scale(1.25, .7); } 35% { transform: scale(.88, 1.15) translateY(-4px); } 65% { transform: scale(1.05, .95); } 100% { transform: none; } }
   .fpick { position: absolute; z-index: 20; right: -4px; bottom: calc(100% + 14px); width: min(330px, calc(100vw - 40px)); display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 9px;
-    border-radius: 20px; background: #fff7fb; box-shadow: 0 0 0 2.5px #ec4f93, 0 12px 26px rgba(20, 2, 18, .45); transform-origin: calc(100% - 32px) calc(100% + 14px);
+    border-radius: 20px; background: #f4c3d9; box-shadow: 0 0 0 2.5px #ec4f93, 0 12px 26px rgba(20, 2, 18, .45); transform-origin: calc(100% - 32px) calc(100% + 14px);
     animation: fpIn .28s cubic-bezier(.3, 1.5, .5, 1); }
-  .fpick::after { content: ''; position: absolute; right: 24px; bottom: -9px; width: 16px; height: 16px; background: #fff7fb; transform: rotate(45deg);
-    box-shadow: 2.5px 2.5px 0 0 #ec4f93; border-radius: 0 0 4px 0; }                           /* 말풍선 꼬리 → 표정 버튼 */
+  .fpick::after { content: ''; position: absolute; right: 24px; bottom: -8.5px; width: 16px; height: 16px; box-sizing: border-box; background: #f4c3d9; transform: rotate(45deg);
+    border-right: 2.5px solid #ec4f93; border-bottom: 2.5px solid #ec4f93; border-radius: 0 0 4px 0; }   /* 말풍선 꼬리: 테두리가 상자 테두리와 끊김 없이 이어짐 */
   .fpick[hidden] { display: none; }
   @keyframes fpIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
-  .fpick button { position: relative; z-index: 1; width: 100%; height: auto; flex: none; aspect-ratio: 1; padding: 3px; border: 0; border-radius: 16px; overflow: visible; background: #f6bcd6; box-shadow: inset 0 -2px 0 rgba(200, 70, 130, .18);   /* 칸 바탕을 조금 짙게 → 흰 얼굴이 또렷하게 */ display: flex; align-items: center; justify-content: center; }
+  .fpick button { position: relative; z-index: 1; width: 100%; height: auto; flex: none; aspect-ratio: 1; padding: 3px; border: 0; border-radius: 16px; overflow: visible; background: #ea9dc1; box-shadow: inset 0 -2px 0 rgba(170, 40, 100, .22);   /* 칸 바탕을 조금 짙게 → 흰 얼굴이 또렷하게 */ display: flex; align-items: center; justify-content: center; }
   .fpick button img { width: 100%; height: 100%; transform: translateY(1px); }   /* 칸 안 얼굴 크게 */
   .fpick button:active { transform: scale(.92); }
-  .fpick button.on { background: #f29cc4; box-shadow: inset 0 0 0 2.5px #ec4f93; }
+  .fpick button.on { background: #e07ab0; box-shadow: inset 0 0 0 2.5px #ec4f93; }
   #acUnread { flex: 1 1 auto; height: 46px; padding: 0 16px 2px; background: rgba(255, 255, 255, .06); color: var(--sub); font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 3px 0 rgba(0, 0, 0, .38); }   /* 창 색을 따라감 */   /* 표정 버튼처럼 아래 4px 받침 → 두 버튼 위 · 아래 끝이 같은 높이 */
   #acUnread:active { box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 1px 0 rgba(0, 0, 0, .38); }
   .b-cancel { background: linear-gradient(180deg, #8a3b80, #6f2d67); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 4px 0 #3e1539; }
