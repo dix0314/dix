@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05y";</script>
+<script>var APP_VERSION = "2026.12.05z";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -105,11 +105,9 @@
        화면 맨 위 시계 · 배터리 줄(--sat) 높이만큼은 앱 폭 그대로 올리고, 꼬리 · 꺾임 라인은 그 아래 70px 띠에만 → 홈이 위로 늘어나 보이던 것 없앰 */
   html { --sat: env(safe-area-inset-top, 0px); }
   html.pc #bandBox, html.wide #bandBox, html.wideview #bandBox { margin: 0 -30px -6px; padding-bottom: 6px; isolation: isolate;
-    --bandClip: polygon(18px 0, calc(100% - 18px) 0, calc(100% - 18px) var(--sat), 100% var(--sat), calc(100% - 17px) calc(50% + var(--sat) / 2), 100% 100%, 0 100%, 17px calc(50% + var(--sat) / 2), 0 var(--sat), 18px var(--sat));
-    /* 시계 줄이 있을 때(아이폰 · 아이패드 앱)만: 위 짧은 선이 앱 폭 띠 안쪽으로 들어간 부분은 숨김 (없으면 0 → 그대로) */
-    --cut: min(calc(var(--sat) * 100), 14px);
-    --stubL: polygon(0 0, calc(32px - var(--cut)) 0, calc(32px - var(--cut)) 3px, 32px 3px, 32px 100%, 0 100%);
-    --stubR: polygon(var(--cut) 0, 32px 0, 32px 100%, 0 100%, 0 3px, var(--cut) 3px); }
+    --bandClip: polygon(0 0, 100% 0, 100% var(--sat), calc(100% - 17px) calc(50% + var(--sat) / 2), 100% 100%, 0 100%, 17px calc(50% + var(--sat) / 2), 0 var(--sat));
+    /* 시계 줄이 있을 때(아이폰 · 아이패드 앱)만: 띠 끝은 그 높이만큼 곧게 위로 이어지고(꺾임 라인도 세로로), 위 짧은 선은 숨김 · 없으면 0 → PC 그대로 */
+    --cut: min(calc(var(--sat) * 100), 28px); }
   html.pc #bandBox::before, html.wide #bandBox::before, html.wideview #bandBox::before {   /* 아래 그림자 띠: 띠 모양 그대로 6px 아래 */
     content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 6px; height: calc(70px + var(--sat)); background: rgba(30, 6, 26, .35);
     -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); pointer-events: none; }
@@ -117,11 +115,15 @@
     -webkit-clip-path: var(--bandClip); clip-path: var(--bandClip); }   /* 끝: 깃발 · 리본처럼 V자로 파인 꼬리 */
   html.pc .band::before, html.wide .band::before, html.wideview .band::before,
   html.pc .band::after, html.wide .band::after, html.wideview .band::after {   /* 꺾임 라인 (선 굵기 절반은 띠 밖이라 잘려서 2.5px 로 보임) */
-    content: ''; position: absolute; z-index: 3; top: var(--sat); width: 32px; height: 70px; pointer-events: none; background: no-repeat 0 0 / 32px 70px; }
-  html.pc .band::before, html.wide .band::before, html.wideview .band::before { left: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='28,0 0,0 17,35 0,70 28,70' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E");
-    -webkit-clip-path: var(--stubL); clip-path: var(--stubL); }
-  html.pc .band::after, html.wide .band::after, html.wideview .band::after { right: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='4,0 32,0 15,35 32,70 4,70' fill='none' stroke='%23f7a2cb' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E");
-    -webkit-clip-path: var(--stubR); clip-path: var(--stubR); }
+    content: ''; position: absolute; z-index: 3; top: 0; width: 32px; height: calc(70px + var(--sat)); pointer-events: none; }
+  html.pc .band::before, html.wide .band::before, html.wideview .band::before { left: 0;   /* V 홈 선 + 위 짧은 선(시계 줄 있으면 0) + 아래 짧은 선 + 시계 줄 높이만큼 세로 선 */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='-5,-10.3 0,0 17,35 0,70 -5,80.3' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E"), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
+    background-repeat: no-repeat; background-position: 0 var(--sat), 0 var(--sat), 0 100%, 0 0;
+    background-size: 32px 70px, calc(28px - var(--cut)) 2.5px, 28px 2.5px, 2.5px var(--sat); }
+  html.pc .band::after, html.wide .band::after, html.wideview .band::after { right: 0;   /* V 홈 선 + 위 짧은 선(시계 줄 있으면 0) + 아래 짧은 선 + 시계 줄 높이만큼 세로 선 */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='70' viewBox='0 0 32 70'%3E%3Cpolyline points='37,-10.3 32,0 15,35 32,70 37,80.3' fill='none' stroke='%23f7a2cb' stroke-width='5' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E"), linear-gradient(#f7a2cb, #f7a2cb), linear-gradient(#f7a2cb, #f7a2cb), linear-gradient(#f7a2cb, #f7a2cb);
+    background-repeat: no-repeat; background-position: 100% var(--sat), 100% var(--sat), 100% 100%, 100% 0;
+    background-size: 32px 70px, calc(28px - var(--cut)) 2.5px, 28px 2.5px, 2.5px var(--sat); }
   html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div {   /* 리본 끝이 살짝 접혀 들어간 듯한 그늘 */
     box-shadow: inset 26px 0 18px -14px rgba(70, 14, 60, .35); }
   html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { box-shadow: inset -26px 0 18px -14px rgba(255, 140, 200, .18); }
@@ -2052,7 +2054,11 @@
   // ---------- 자동 새로고침 ----------
   render();
   load();
-  setInterval(function () { if (document.visibilityState === "visible" && !window.appBusy()) load(); }, REFRESH_MS);
+  setInterval(function () {
+    if (document.visibilityState !== "visible") return;
+    if (!window.appBusy()) load();
+    if (window.appAutoCheck) window.appAutoCheck();                     // 자동 새로고침 때도 새 버전 검사 (가볍게 · 1분에 한 번)
+  }, REFRESH_MS);
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible" && (!state.lastLoad || Date.now() - state.lastLoad > 5000)) load();
   });
@@ -2064,7 +2070,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "위 띠 끝 꺾임 라인 · 사진 저장 방식 개선 · 안정성 보강";
+  var UPD_NOTE = "아이패드 위 띠 끝 다듬기 · 자동 새로고침 때도 새 버전 검사";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -2119,9 +2125,19 @@
     var swReg = null;
     function ping() { if (document.visibilityState === "hidden") return; if (swReg) swReg.update().catch(function () {}); checkNew(); }
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { swReg = r; }).catch(function () {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) {
+        swReg = r;
+        r.addEventListener("updatefound", function () { lastChk = 0; checkNew(); });   // sw.js 가 바뀐 걸 찾으면 바로 새 화면 확인
+      }).catch(function () {});
       setTimeout(checkNew, 3000);
     });
+    //  · 자동 새로고침(20초)마다: 1분에 한 번 sw.js(작은 파일)만 새로 물어봄 → 바뀌었으면 위 updatefound 에서 새 버전 확인
+    //    (큰 index.html 을 20초마다 받으면 데이터가 많이 들어서)
+    var lastSw = Date.now();
+    window.appAutoCheck = function () {
+      if (!swReg || navigator.onLine === false || Date.now() - lastSw < 60000) return;
+      lastSw = Date.now(); swReg.update().catch(function () {});
+    };
     window.appCheckUpdate = function () { lastChk = 0; if (swReg) swReg.update().catch(function () {}); checkNew(); };   // 새로고침 버튼: 바로 새 버전 검사
     document.addEventListener("visibilitychange", ping);
     window.addEventListener("focus", ping);
