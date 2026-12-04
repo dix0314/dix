@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05k";</script>
+<script>var APP_VERSION = "2026.12.05l";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -474,16 +474,15 @@
   .dvHands { position: absolute; z-index: 2; left: 50%; top: -16px; width: 180px; height: 34px; margin-left: -90px; overflow: visible; pointer-events: none; }
   /* 창 위 딕스 효과: 반함(하트 눈) = 하트가 뿅뿅뿅 떠오름 / 울먹 = 눈물이 또로록 계속 떨어짐 */
   .dvFx { position: absolute; z-index: 3; left: 50%; top: -64px; width: 86px; height: 86px; margin-left: -43px; pointer-events: none; }
-  .dvFx i { position: absolute; display: none; }
+  .dvFx i { position: absolute; display: block; opacity: 0; }
   .dvFx i svg { display: block; width: 100%; height: 100%; }
-  .dvFx.love .h { display: block; left: var(--x, 35px); bottom: var(--y, 54px); width: calc(18px * var(--s, 1)); height: calc(17px * var(--s, 1)); opacity: 0;
-    animation: fxHeart var(--t, 2.1s) ease-out var(--d, 0s) infinite; }   /* 자리 · 크기 · 빠르기 · 시작은 한 번 돌 때마다 무작위 (JS) */
+  /* 하나씩 만들어서 한 번만 움직이고 사라짐 (자리 · 크기 · 빠르기는 만들 때 무작위) */
+  .dvFx .h { animation: fxHeart var(--t) ease-out forwards; }
   @keyframes fxHeart { 0% { transform: translateY(10px) scale(.3); opacity: 0; } 15% { transform: translateY(0) scale(1.15); opacity: 1; } 30% { transform: translateY(-6px) scale(.95) rotate(-8deg); }
     60% { transform: translateY(-20px) rotate(8deg); opacity: 1; } 100% { transform: translateY(-38px) rotate(-6deg) scale(.85); opacity: 0; } }
-  .dvFx.cry .t { display: block; left: var(--x, 24px); top: 58px; width: calc(9px * var(--s, 1)); height: calc(12px * var(--s, 1)); opacity: 0;
-    animation: fxTear var(--t, 1.6s) ease-in var(--d, 0s) infinite; }
-  @keyframes fxTear { 0% { transform: translateY(-4px) scale(.4); opacity: 0; } 15% { transform: translateY(0) scale(1); opacity: 1; } 35% { transform: translateY(2px); }
-    100% { transform: translateY(46px) scale(.9); opacity: 0; } }
+  .dvFx .t { top: 58px; animation: fxTear var(--t) cubic-bezier(.45, 0, .8, .6) forwards; }
+  @keyframes fxTear { 0% { transform: translateY(-4px) scale(.4); opacity: 0; } 12% { transform: translateY(0) scale(1); opacity: 1; } 25% { transform: translateY(3px); }
+    85% { opacity: 1; } 100% { transform: translateY(var(--fall)) scale(.9); opacity: 0; } }   /* 눈물: 창 위 띠를 지나 사진까지 또로록
   .hburst { position: fixed; z-index: 130; pointer-events: none; opacity: 0; animation: hBurst .95s cubic-bezier(.2, .8, .3, 1) both; }
   .hburst svg { display: block; width: 100%; height: 100%; }
   @keyframes hBurst { 0% { transform: translate(0, 0) scale(.2); opacity: 0; } 18% { opacity: 1; transform: translate(calc(var(--dx) * .3), calc(var(--dy) * .35)) scale(1.2) rotate(var(--r)); }
@@ -620,7 +619,7 @@
   <div class="sheetbg" id="actbg">
     <div class="sheet dv" id="acSheet">
       <img class="dvHead" id="acHead" src="img/symbol.svg" alt="">
-      <div class="dvFx" id="acFx" aria-hidden="true"><i class="h"><svg viewBox="0 0 24 22"><path d="M12 21C5 15.6 1.5 12.2 1.5 7.6A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10.5 2.6c0 4.6-3.5 8-10.5 13.4z" fill="#ff5f9e" stroke="#fff" stroke-width="2"/><ellipse cx="7.5" cy="7.5" rx="2" ry="1.4" fill="#fff" opacity=".8"/></svg></i><i class="h"><svg viewBox="0 0 24 22"><path d="M12 21C5 15.6 1.5 12.2 1.5 7.6A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10.5 2.6c0 4.6-3.5 8-10.5 13.4z" fill="#ff5f9e" stroke="#fff" stroke-width="2"/><ellipse cx="7.5" cy="7.5" rx="2" ry="1.4" fill="#fff" opacity=".8"/></svg></i><i class="h"><svg viewBox="0 0 24 22"><path d="M12 21C5 15.6 1.5 12.2 1.5 7.6A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10.5 2.6c0 4.6-3.5 8-10.5 13.4z" fill="#ff5f9e" stroke="#fff" stroke-width="2"/><ellipse cx="7.5" cy="7.5" rx="2" ry="1.4" fill="#fff" opacity=".8"/></svg></i><i class="t"><svg viewBox="0 0 12 16"><path d="M6 1c3 4 4.6 6.6 4.6 8.8a4.6 4.6 0 0 1-9.2 0C1.4 7.6 3 5 6 1z" fill="#9fdcff" stroke="#fff" stroke-width="1.4"/><ellipse cx="4.4" cy="10" rx="1.1" ry="1.6" fill="#fff" opacity=".8"/></svg></i><i class="t"><svg viewBox="0 0 12 16"><path d="M6 1c3 4 4.6 6.6 4.6 8.8a4.6 4.6 0 0 1-9.2 0C1.4 7.6 3 5 6 1z" fill="#9fdcff" stroke="#fff" stroke-width="1.4"/><ellipse cx="4.4" cy="10" rx="1.1" ry="1.6" fill="#fff" opacity=".8"/></svg></i></div>
+      <div class="dvFx" id="acFx" aria-hidden="true"></div>
       <div class="dvIn">
         <div class="dvTop">
           <h3 id="acTitle" class="chunky"></h3>
@@ -1205,25 +1204,37 @@
   $("acClose").onclick = function () { $("acPick").hidden = true; closeBg("actbg"); };
   // 표정 버튼: 이 소식 티켓(메인 화면)의 딕스 표정을 내가 고름 · 고른 걸 다시 누르면 '자동'(남은 시간 따라 바뀜)으로 (이 기기에 기억)
   var FACES = [["symbol", "보통"], ["symbol4", "신남"], ["symbol8", "윙크"], ["symbol5", "반함"], ["symbol0", "멍"], ["symbol2", "당황"], ["symbol3", "다급"], ["symbol6", "울먹"], ["symbol7", "뿌루퉁"], ["symbol1", "놀람"], ["symbol9", "메롱"]];
-  function headFx(src) {                                                  // 반함 → 하트 뿅뿅 · 울먹 → 눈물 또로록 (매번 조금씩 무작위)
-    var k = String(src).replace(/^img\/|\.svg$/g, ""), fx = $("acFx");
-    fx.className = "dvFx" + (k === "symbol5" ? " love" : k === "symbol6" ? " cry" : "");
-    Array.prototype.forEach.call(fx.children, function (el, i) { fxRand(el, true); });
+  // 창 위 딕스 효과: 반함 → 하트가 2~4개씩 뿅뿅 / 울먹 → 눈물 또로록 (하나씩 만들어 한 번 움직이고 지움 → 아이폰에서도 고르게)
+  var fxKind = "", fxTimer = 0, fxEye = 0;
+  var FX_HEART = '<svg viewBox="0 0 24 22"><path d="M12 21C5 15.6 1.5 12.2 1.5 7.6A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10.5 2.6c0 4.6-3.5 8-10.5 13.4z" fill="#ff5f9e" stroke="#fff" stroke-width="2"/><ellipse cx="7.5" cy="7.5" rx="2" ry="1.4" fill="#fff" opacity=".8"/></svg>', FX_DROP = '<svg viewBox="0 0 12 16"><path d="M6 1c3 4 4.6 6.6 4.6 8.8a4.6 4.6 0 0 1-9.2 0C1.4 7.6 3 5 6 1z" fill="#9fdcff" stroke="#fff" stroke-width="1.4"/><ellipse cx="4.4" cy="10" rx="1.1" ry="1.6" fill="#fff" opacity=".8"/></svg>';
+  function headFx(src) {
+    var k = String(src).replace(/^img\/|\.svg$/g, "");
+    var kind = k === "symbol5" ? "love" : k === "symbol6" ? "cry" : "";
+    if (kind === fxKind && fxTimer) return;
+    fxKind = kind; clearTimeout(fxTimer); fxTimer = 0; $("acFx").innerHTML = "";
+    if (kind) fxTimer = setTimeout(fxTick, 120);                            // 창이 열린 뒤에 시작
   }
-  function fxRand(el, first) {
-    var r = Math.random, st = el.style;
-    if (el.classList.contains("h")) {                                      // 하트: 머리 위 아무 데서나 · 크기 · 빠르기 제각각
-      st.setProperty("--x", (r() * 70 - 2).toFixed(0) + "px"); st.setProperty("--y", (46 + r() * 16).toFixed(0) + "px");
-      st.setProperty("--s", (.7 + r() * .6).toFixed(2)); st.setProperty("--t", (1.7 + r() * 1).toFixed(2) + "s");
-    } else {                                                               // 눈물: 왼눈 · 오른눈 근처에서 번갈아
-      st.setProperty("--x", ((el === el.parentNode.children[3] ? 22 : 51) + r() * 6).toFixed(0) + "px");
-      st.setProperty("--s", (.75 + r() * .45).toFixed(2)); st.setProperty("--t", (1.3 + r() * .9).toFixed(2) + "s");
+  function fxTick() {
+    if (!fxKind || !$("actbg").classList.contains("open")) { fxKind = ""; fxTimer = 0; return; }   // 창을 닫으면 멈춤
+    var fx = $("acFx"), r = Math.random, el = document.createElement("i"), t;
+    if (fxKind === "love") {
+      var want = 2 + Math.floor(r() * 3);                                  // 한 번에 떠 있는 하트: 2 ~ 4개 (매번 무작위)
+      if (fx.children.length < want) {
+        var sz = .7 + r() * .6; t = 1.7 + r() * 1;
+        el.className = "h"; el.innerHTML = FX_HEART;
+        el.style.cssText = "left:" + (r() * 70 - 2).toFixed(0) + "px;bottom:" + (46 + r() * 16).toFixed(0) + "px;width:" + (18 * sz).toFixed(1) + "px;height:" + (17 * sz).toFixed(1) + "px;--t:" + t.toFixed(2) + "s";
+        fx.appendChild(el);
+      }
+      fxTimer = setTimeout(fxTick, 220 + r() * 520);
+    } else {
+      var sz2 = .75 + r() * .45; t = 1.6 + r() * .9; fxEye = 1 - fxEye;   // 왼눈 · 오른눈 번갈아
+      el.className = "t"; el.innerHTML = FX_DROP;
+      el.style.cssText = "left:" + ((fxEye ? 22 : 51) + r() * 6).toFixed(0) + "px;width:" + (9 * sz2).toFixed(1) + "px;height:" + (12 * sz2).toFixed(1) + "px;--t:" + t.toFixed(2) + "s;--fall:" + (130 + r() * 70).toFixed(0) + "px";
+      fx.appendChild(el);
+      fxTimer = setTimeout(fxTick, 550 + r() * 650);
     }
-    if (first) st.setProperty("--d", (r() * 1.6).toFixed(2) + "s");
+    el.addEventListener("animationend", function () { el.remove(); });
   }
-  Array.prototype.forEach.call($("acFx").children, function (el) {          // 한 번 돌 때마다 자리 · 크기 다시 뽑기
-    el.addEventListener("animationiteration", function () { fxRand(el, false); });
-  });
   // 표정을 반함으로 바꾸면: 표정 버튼에서 하트가 여러 개 뾰뵤뵹 튀어 오름
   var HEART_SVG = '<svg viewBox="0 0 24 22"><path d="M12 21C5 15.6 1.5 12.2 1.5 7.6A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10.5 2.6c0 4.6-3.5 8-10.5 13.4z" fill="#ff5f9e" stroke="#fff" stroke-width="2"/><ellipse cx="7.5" cy="7.5" rx="2" ry="1.4" fill="#fff" opacity=".8"/></svg>';
   function heartBurst(btn) {
@@ -1231,7 +1242,7 @@
     for (var i = 0; i < 7; i++) {
       var h = document.createElement("i"), s = 12 + Math.random() * 12;
       h.className = "hburst"; h.innerHTML = HEART_SVG;
-      h.style.cssText = "left:" + ((b.left + b.width / 2) * z - s / 2) + "px;top:" + ((b.top + b.height * .35) * z - s / 2) + "px;width:" + s + "px;height:" + s + "px;--dx:" + ((Math.random() * 2 - 1) * 46).toFixed(0) + "px;--dy:" + (-50 - Math.random() * 60).toFixed(0) + "px;--r:" + ((Math.random() * 2 - 1) * 30).toFixed(0) + "deg;animation-delay:" + (i * 55 + Math.random() * 60).toFixed(0) + "ms";
+      h.style.cssText = "left:" + ((b.left + b.width / 2) * z - s / 2) + "px;top:" + ((b.top + b.height * .35) * z - s / 2) + "px;width:" + s + "px;height:" + s + "px;--dx:" + ((Math.random() * 2 - 1) * 30).toFixed(0) + "px;--dy:" + (-45 - Math.random() * 45).toFixed(0) + "px;--r:" + ((Math.random() * 2 - 1) * 30).toFixed(0) + "deg;animation-delay:" + (i * 55 + Math.random() * 60).toFixed(0) + "ms";
       document.body.appendChild(h);
       h.addEventListener("animationend", function () { this.remove(); });
     }
