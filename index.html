@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05w";</script>
+<script>var APP_VERSION = "2026.12.05x";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -98,11 +98,15 @@
   html.pc main { zoom: var(--pcz, 1.15); max-width: min(var(--maxw), calc(100vw / var(--pcz, 1.15) - 2px)); }   /* PC: 화면 크기에 맞춰 크게 (보통 1.15배 · 큰 모니터일수록 더 크게 · 창이 좁으면 넘치지 않게) */
   #bandBox { position: sticky; top: var(--instH, 0px); z-index: 35; }   /* 스크롤해도 위 띠는 고정 (설치 띠가 있으면 그 아래) */
   /* PC · 넓은 화면: 띠가 화면 끝까지 안 닿으면 좌우 끝을 부드럽게 흐려서 '탁' 잘린 느낌 없앰 (아래 그림자까지 같이) */
-  /* PC · 넓은 화면: 띠를 양옆으로 조금만(18px) 더 빼고, 끝은 흐리게 대신 가운데 칸과 같은 흰 톱니로 마감
+  /* PC · 넓은 화면: 띠를 양옆으로 조금만(18px) 더 빼고, 끝은 깃발 꼬리처럼 V자로 파서 흰 테두리로 마감
      · 화면 크기를 재지 않고 CSS로만 → 좌우로 옮기거나 넓게/좁게 바꿀 때 띠가 '탁탁' 바뀌지 않음 (화면 밖으로 나간 부분은 그냥 안 보임) */
   html.pc #bandBox, html.wide #bandBox, html.wideview #bandBox { margin: 0 -30px -6px; padding-bottom: 6px;
     filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 6px 0 rgba(30, 6, 26, .35)); }
-  html.pc .band, html.wide .band, html.wideview .band { margin: 0; box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45); clip-path: polygon(100% 0%, calc(100% - 9px) 10%, 100% 20%, calc(100% - 9px) 30%, 100% 40%, calc(100% - 9px) 50%, 100% 60%, calc(100% - 9px) 70%, 100% 80%, calc(100% - 9px) 90%, 100% 100%, 0 100%, 9px 90%, 0 80%, 9px 70%, 0 60%, 9px 50%, 0 40%, 9px 30%, 0 20%, 9px 10%, 0 0%); }
+  html.pc .band, html.wide .band, html.wideview .band { margin: 0; box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 17px) 50%, 100% 100%, 0 100%, 17px 50%); }   /* 끝: 깃발 · 리본처럼 V자로 파인 꼬리 */
+  html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div {   /* 리본 끝이 살짝 접혀 들어간 듯한 그늘 */
+    box-shadow: inset 26px 0 18px -14px rgba(70, 14, 60, .35); }
+  html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { box-shadow: inset -26px 0 18px -14px rgba(255, 140, 200, .18); }
   html.pc .band .bl > div, html.wide .band .bl > div, html.wideview .band .bl > div { padding-left: 31px; }   /* 늘린 만큼 안쪽 여백 → 로고 · 시계 버튼은 원래 자리 */
   html.pc .band .br > div, html.wide .band .br > div, html.wideview .band .br > div { padding-right: 30px; }
   .inst .in { max-width: var(--maxw); margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px; translate: var(--shift, 0px) 0; transition: translate .42s cubic-bezier(.2, .8, .2, 1), max-width .35s; }
@@ -1980,7 +1984,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "새로고침하면 새 버전도 검사 · 큰 화면 맞춤";
+  var UPD_NOTE = "새로고침하면 새 버전도 검사 · 위 띠 깃발 꼬리";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
