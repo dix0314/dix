@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05u";</script>
+<script>var APP_VERSION = "2026.12.05v";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1809,12 +1809,12 @@
     applyPos(); render();
     swingKick(Math.random() < .5 ? -1 : 1, .55);                           // 넓게 · 좁게: 살짝 흔들림
   }
-  // PC: 화면이 클수록 앱 전체를 비율대로 키움 (가로 1400px · 세로 680px 기준 · 둘 중 작은 쪽 · 1.15 ~ 1.9배)
+  // PC: 화면이 클수록 앱 전체를 비율대로 키움 (가로 1600px · 세로 780px 기준 · 둘 중 작은 쪽 · 1.15 ~ 1.6배 · 소식 창은 절반만 더 커짐)
   function pcZoom(root) {
     var w = root.clientWidth, h = root.clientHeight || window.innerHeight;
-    var z = Math.max(1.15, Math.min(1.9, w / 1400, h / 680));
+    var z = Math.max(1.15, Math.min(1.6, w / 1600, h / 780));
     z = Math.round(z * 100) / 100;
-    root.style.setProperty("--pcz", z); root.style.setProperty("--pcs", (z * 1.2 / 1.15).toFixed(3)); root.style.setProperty("--pcr", (z / 1.15).toFixed(3));
+    root.style.setProperty("--pcz", z); root.style.setProperty("--pcs", (1.2 + (z - 1.15) * .5).toFixed(3)); root.style.setProperty("--pcr", (z / 1.15).toFixed(3));
   }
   function applyPos() {
     var root = document.documentElement, pc = isPC();
