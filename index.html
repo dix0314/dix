@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.04e";</script>
+<script>var APP_VERSION = "2026.12.04f";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -178,28 +178,29 @@
      · 안 읽은 공지: 테두리가 숨 쉬듯 빛나고 떼는 칸 위에 NEW / 읽은 공지: 딕스 우편 도장이 쾅
      · 위 가운데 압정에 매달려 흔들림 (넓은 카드라 각도는 폭에 맞춰 작게) */
   .tks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 16px; padding: 6px 0 10px; }
-  .tk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 29%; height: 120px; cursor: pointer;
+  .tk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 29%; height: 128px; cursor: pointer;
+    /* 오른쪽 톱니: 위아래 끝 4px 은 곧게 → 톱니 10개 (12px 간격 · 깊이 6px) · 바깥 모양 / 테두리 3px 안쪽 모양 / 흰 빛 모양 (높이 128 기준) */
+    --tout: polygon(0 0px, 100% 0px, 100% 4px, calc(100% - 6px) 10px, 100% 16px, calc(100% - 6px) 22px, 100% 28px, calc(100% - 6px) 34px, 100% 40px, calc(100% - 6px) 46px, 100% 52px, calc(100% - 6px) 58px, 100% 64px, calc(100% - 6px) 70px, 100% 76px, calc(100% - 6px) 82px, 100% 88px, calc(100% - 6px) 94px, 100% 100px, calc(100% - 6px) 106px, 100% 112px, calc(100% - 6px) 118px, 100% 124px, 100% 128px, 0 128px); --tin: polygon(0 3px, calc(100% - 3.24px) 3px, calc(100% - 10.24px) 10px, calc(100% - 4.24px) 16px, calc(100% - 10.24px) 22px, calc(100% - 4.24px) 28px, calc(100% - 10.24px) 34px, calc(100% - 4.24px) 40px, calc(100% - 10.24px) 46px, calc(100% - 4.24px) 52px, calc(100% - 10.24px) 58px, calc(100% - 4.24px) 64px, calc(100% - 10.24px) 70px, calc(100% - 4.24px) 76px, calc(100% - 10.24px) 82px, calc(100% - 4.24px) 88px, calc(100% - 10.24px) 94px, calc(100% - 4.24px) 100px, calc(100% - 10.24px) 106px, calc(100% - 4.24px) 112px, calc(100% - 10.24px) 118px, calc(100% - 3.24px) 125px, 0 125px); --tglow: polygon(0 0px, calc(100% - 2px) 0px, calc(100% - 2px) 8.24px, calc(100% - 6.76px) 13px, calc(100% - 0.76px) 19px, calc(100% - 6.76px) 25px, calc(100% - 0.76px) 31px, calc(100% - 6.76px) 37px, calc(100% - 0.76px) 43px, calc(100% - 6.76px) 49px, calc(100% - 0.76px) 55px, calc(100% - 6.76px) 61px, calc(100% - 0.76px) 67px, calc(100% - 6.76px) 73px, calc(100% - 0.76px) 79px, calc(100% - 6.76px) 85px, calc(100% - 0.76px) 91px, calc(100% - 6.76px) 97px, calc(100% - 0.76px) 103px, calc(100% - 6.76px) 109px, calc(100% - 0.76px) 115px, calc(100% - 6.76px) 121px, calc(100% - 2px) 125.76px, calc(100% - 2px) 134px, 0 134px);
     transform-origin: 50% 5px; will-change: transform;   /* 도는 축 = 위 가운데 핀 */ touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
   }
   /* 그림자: 톱니를 따라 그리지 않고 아래에 곧게 (톱니 옆에 검은 톱니가 한 겹 더 생기던 것 수정) */
   .tk::before { content: ''; position: absolute; z-index: -2; left: 0; right: 6px; top: 8px; bottom: -5px; border-radius: 16px 0 0 16px; background: rgba(30, 6, 26, .45); pointer-events: none; }
   .tk.grab { cursor: grabbing; }
   /* 걸이: 압정 (위에서 본 모양) — 짙은 테두리 · 분홍 머리 · 안쪽 고리 · 반짝 · 바늘 그림자 / 흔들릴 때 이 압정이 축 */
-  .tk .tack { position: absolute; z-index: 6; top: -26px; left: 50%; width: 19px; height: 32px; margin-left: -9.5px; pointer-events: none;     /* 압정: 머리가 오른쪽 위로 보이게 45° (단순한 입체) · 바늘 끝 = 흔들리는 축 */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M11.2 27h1.6l-.5 12.4a.3.3 0 0 1-.6 0z' fill='%23aeb6c4'/%3E%3Cpath d='M12 27h.8l-.5 12.4a.3.3 0 0 1-.3.3z' fill='%237d8698'/%3E%3Cellipse cx='12' cy='27' rx='5.6' ry='2' fill='%23b8306f'/%3E%3Cpath d='M9.3 14.5h5.4l-1 12.5h-3.4z' fill='%23e5509a'/%3E%3Cpath d='M12 14.5h2.7l-1 12.5H12z' fill='%23c93a7d'/%3E%3Cpath d='M3.5 8.5v4.2a8.5 3.2 0 0 0 17 0V8.5z' fill='%23d43f88'/%3E%3Cpath d='M12 8.5h8.5v4.2a8.5 3.2 0 0 1-8.5 3.2z' fill='%23b8306f'/%3E%3Cellipse cx='12' cy='8.5' rx='8.5' ry='3.2' fill='%23ff9fcb'/%3E%3Cellipse cx='9.6' cy='7.9' rx='3.2' ry='1.1' fill='%23fff' opacity='.75'/%3E%3C/svg%3E") center / contain no-repeat; transform-origin: 50% 100%; transform: rotate(45deg); filter: drop-shadow(-2px 3px 1px rgba(30, 6, 26, .35)); }
+  .tk .tack { position: absolute; z-index: 6; top: -26px; left: 50%; width: 19px; height: 32px; margin-left: -9.5px; pointer-events: none;     /* 압정: 머리가 오른쪽 위로 45° · 살짝 위에서 내려다본 모양 (머리 윗면이 둥글게 넓고, 몸통 · 바늘은 짧아 보이지만 보임) · 바늘 끝 = 흔들리는 축 */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M11.3 30h1.4l-.45 9.6a.25.25 0 0 1-.5 0z' fill='%23aeb6c4'/%3E%3Cpath d='M12 30h.7l-.45 9.6a.25.25 0 0 1-.25.25z' fill='%237d8698'/%3E%3Cellipse cx='12' cy='30' rx='4.8' ry='2.3' fill='%23b8306f'/%3E%3Cpath d='M9.2 18.5h5.6l-1 11.5h-3.6z' fill='%23e5509a'/%3E%3Cpath d='M12 18.5h2.8l-1 11.5H12z' fill='%23c93a7d'/%3E%3Cpath d='M3 12v3.4a9 5.2 0 0 0 18 0V12z' fill='%23d43f88'/%3E%3Cpath d='M12 12h9v3.4a9 5.2 0 0 1-9 5.2z' fill='%23b8306f'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='5.2' fill='%23ff9fcb'/%3E%3Cellipse cx='12.4' cy='12.5' rx='5' ry='2.8' fill='none' stroke='%23ffc6df' stroke-width='.9'/%3E%3Cellipse cx='8.8' cy='10.6' rx='3.4' ry='1.6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E") center / contain no-repeat; transform-origin: 50% 100%; transform: rotate(45deg); filter: drop-shadow(-2px 3px 1px rgba(30, 6, 26, .35)); }
   .tk .main, .tk .stub { position: relative; overflow: hidden; border: 3px solid var(--edge); transition: border-color .4s; }
   .tk .main { border-radius: 16px 0 0 16px; border-right-width: 0; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%); }
   .tk .stub { border: 0; border-left: 2px dashed rgba(255, 255, 255, .5); border-radius: 0; background: var(--edge);
-    -webkit-mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 100% 12px repeat-y;
-    mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 100% 12px repeat-y; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 20px 6px 0 0; }
+    -webkit-clip-path: var(--tout); clip-path: var(--tout); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 23px 6px 0 0; }
   /* 떼는 칸 속: 테두리(3px)만큼 안쪽에 같은 톱니로 잘린 바탕 → 톱니를 따라 테두리 선이 끊기지 않고 이어짐 */
-  .tk .stub .sbg { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; right: 3px; border-radius: 0; background: linear-gradient(160deg, var(--s1) 0%, var(--s2) 100%);
-    -webkit-mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% -3px / 100% 12px repeat-y; mask: conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% -3px / 100% 12px repeat-y; }   /* 톱니를 위에서부터 같은 자리로 (기기마다 어긋나지 않게) */
+  .tk .stub .sbg { position: absolute; z-index: 0; inset: 0; border-radius: 0; background: linear-gradient(160deg, var(--s1) 0%, var(--s2) 100%);
+    -webkit-clip-path: var(--tin); clip-path: var(--tin); }   /* 톱니를 위에서부터 같은 자리로 (기기마다 어긋나지 않게) */
   .tk .main::before, .tk .stub::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
     background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 24px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 24px); }
   .tk .main::after, .tk .stub::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 42%; pointer-events: none; z-index: 1; background: linear-gradient(rgba(255, 255, 255, .16), transparent); }
-  .tk .stub::before { inset: 3px 3px 3px 0; }
-  .tk .stub::after { top: 3px; right: 3px; }
+  .tk .stub::before { inset: 0; -webkit-clip-path: var(--tin); clip-path: var(--tin); }
+  .tk .stub::after { top: 0; -webkit-clip-path: var(--tin); clip-path: var(--tin); }
   .tk .ph { position: absolute; right: 0; top: 0; bottom: 0; z-index: 0; width: min(100%, 186px);   /* 사진 칸: 최대 186px (16:9 보다 납작하게 잘림 없이) · 사진이 그보다 좁으면 사진 비율대로 좁아짐 → 확대 없음 */
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%); mask-image: linear-gradient(to right, transparent 0%, #000 40%); }
   .tk .ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--c2) 0%, transparent 45%); opacity: .55; }
@@ -253,16 +254,14 @@
   .tk .hp .ifn svg { width: 100%; height: 100%; }
   /* 안 읽은 공지: 빛이 왼쪽 → 오른쪽으로 쓱 (티켓 전체를 덮는 한 겹이라 두 칸 사이에서 끊기지 않음) */
   .tk .shw { position: absolute; z-index: 3; inset: 0; overflow: hidden; border-radius: 16px 0 0 16px; pointer-events: none;
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 12px 12px repeat-y;
-    mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 12px 12px repeat-y; }
+    -webkit-clip-path: var(--tout); clip-path: var(--tout); }
   .tk .sh { position: absolute; top: -10%; bottom: -10%; left: 0; width: 28%;
     background: linear-gradient(100deg, rgba(255, 255, 255, 0) 15%, rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0) 85%);
     transform: translateX(-130%) skewX(-14deg); animation: shAll 3.6s ease-in-out infinite; }
   @keyframes shAll { 0% { transform: translateX(-130%) skewX(-14deg); } 34%, 100% { transform: translateX(400%) skewX(-14deg); } }
   /* 안 읽은 공지: 테두리 바깥으로 흰 빛이 숨 쉬듯 */
-  .tk.unread::after { content: ''; position: absolute; z-index: -1; inset: -3px; border-radius: 19px 0 0 19px; pointer-events: none; background: rgba(255, 255, 255, .85);
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 3px / 12px 12px repeat-y;
-    mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 6px) 100% no-repeat, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 3px / 12px 12px repeat-y; animation: tkGlow 2.2s ease-in-out infinite; }   /* 흰 선도 오른쪽은 톱니 */
+  .tk.unread::after { content: ''; position: absolute; z-index: -1; inset: -3px -5px -3px -3px; border-radius: 19px 0 0 19px; pointer-events: none; background: rgba(255, 255, 255, .85);
+    -webkit-clip-path: var(--tglow); clip-path: var(--tglow); animation: tkGlow 2.2s ease-in-out infinite; }   /* 흰 선도 오른쪽은 톱니 */
   @keyframes tkGlow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   /* 읽은 공지: 딕스 우편 도장 (방금 읽었으면 쾅 찍힘) */
   .tk .stamp { position: absolute; z-index: 5; right: 12px; bottom: 7px; width: 60px; height: 32px; pointer-events: none;
@@ -345,7 +344,8 @@
   .fpick button img { width: 100%; height: 100%; }
   .fpick button:active { transform: scale(.92); }
   .fpick button.on { background: #ffc3dc; box-shadow: inset 0 0 0 2.5px #ec4f93; }
-  #acUnread { flex: 1 1 auto; height: 57px; padding: 0 16px 2px; background: rgba(255, 255, 255, .07); color: var(--sub); font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--panelEdge); }
+  #acUnread { flex: 1 1 auto; height: 57px; padding: 0 16px 2px; background: #4a1c44; color: var(--sub); font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 4px 0 #24081f; }   /* 표정 버튼처럼 아래 4px 받침 → 두 버튼 위 · 아래 끝이 같은 높이 */
+  #acUnread:active { box-shadow: inset 0 0 0 1.5px var(--panelEdge), 0 2px 0 #24081f; }
   .b-cancel { background: linear-gradient(180deg, #8a3b80, #6f2d67); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 4px 0 #3e1539; }
   .actions button:active { transform: translateY(2px); }
   .actions button:disabled { opacity: .5; }
@@ -401,7 +401,13 @@
     -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* <마킹> 노란 형광펜 */
   .dv-b a { color: #ffd0e6; font-weight: 700; word-break: break-all; }
   .dv-b.none { color: rgba(255, 234, 245, .45); }
-  .dv-link { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; height: 52px; padding: 0 14px 2px 8px; border-radius: 15px; text-decoration: none; color: #fff;
+  /* 링크 버튼 줄: [링크 버튼(남는 폭)] [공유 버튼(표정 버튼과 같은 57 정사각)] · 높이 57 = 안 읽음 버튼과 같음 */
+  .dv-acts { display: flex; justify-content: flex-end; gap: 8px; margin: 14px 0 0; }
+  .dv-sh { flex: none; width: 57px; height: 57px; padding: 0; border: 0; border-radius: 18px; color: #fff; background: linear-gradient(#ff86b8, #ec4f93);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 0 #a02462; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .dv-sh:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 2px 0 #a02462; }
+  .dv-sh svg { width: 26px; height: 26px; filter: drop-shadow(0 2px 0 rgba(90, 20, 60, .35)); }
+  .dv-link { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; height: 57px; padding: 0 14px 2px 8px; border-radius: 15px; text-decoration: none; color: #fff;
     background: linear-gradient(180deg, #ff86b8, #ec4f93); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 0 #a02462; font: 800 16px var(--font-body); }
   .dv-link:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 2px 0 #a02462; }
   .dv-link i { flex: none; width: 36px; height: 36px; border-radius: 11px; background: #fff; color: #e2468a; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 #f6c6dc; }
@@ -483,7 +489,7 @@
         <div class="dvBody">
           <div id="acCard"></div>
           <div class="acnote" id="acNote"></div>
-          <div class="actions" style="margin-top:var(--sh-btn)"><button class="b-cancel" id="acUnread">안 읽음으로 변경</button>
+          <div class="actions" style="margin-top:14px"><button class="b-cancel" id="acUnread">안 읽음으로 변경</button>
             <span class="fcw"><button class="fcl" id="acFaceBtn" aria-label="이 소식의 딕스 표정 바꾸기"><img id="acFace" src="img/symbol.svg" alt=""></button><div class="fpick" id="acPick" hidden></div></span></div>
         </div>
       </div>
@@ -557,6 +563,7 @@
 (function () {
   if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("android");
   try { localStorage.removeItem("notice_key"); sessionStorage.removeItem("notice_key"); } catch (e) {}   // 예전 버전이 남긴 관리자 열쇠 지우기
+  var sm = /[?&]n=(\d+)/.exec(location.search); if (sm) window.DIX_OPEN = +sm[1];    // 공유받은 주소(?n=번호)로 열면: 불러온 뒤 그 소식 창을 바로 엶
   if (location.search || location.hash) history.replaceState(null, "", location.origin + location.pathname);   // 예전 관리자 링크(#k=…)로 열어도 주소 정리
   if (!API_URL) {
     var gate = document.getElementById("gate");
@@ -757,6 +764,7 @@
     if (!state.all.notices.length && !Object.keys(read).length) {}   // 처음 쓰는 사람: 아무것도 안 함
     renderList();
     if (state.act != null) { var n = find(state.act); if (n) fillAct(n); else closeBg("actbg"); }
+    if (window.DIX_OPEN) { var o = find(window.DIX_OPEN); window.DIX_OPEN = 0; if (o) openAct(o.id); else toast("이미 사라졌거나 아직 시작 전인 소식이에요"); }
   }
   window.noticeLoad = load;
 
@@ -769,6 +777,7 @@
   var ICON_INF_W = ICON_INF.replace('stroke="currentColor" stroke-width="2.6"', 'stroke="#fff" stroke-width="3"');
   var ICON_STAR = '<svg viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z"/></svg>';
   var ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';
+  var ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.8 10.7l6.4-3.9M8.8 13.3l6.4 3.9"/></svg>';
   var ICON_GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
   var ICON_UP = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>';
   var ICON_WIDEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>';
@@ -924,7 +933,8 @@
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(parseAt(n.at)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
-      (n.url ? '<a class="dv-link" href="' + esc(n.url) + '" target="_blank" rel="noopener"><i>' + ICON_LINK + "</i><span>" + esc(n.btn || "바로 가기") + "</span>" + ICON_GO + "</a>" : "");
+      '<div class="dv-acts">' + (n.url ? '<a class="dv-link" href="' + esc(n.url) + '" target="_blank" rel="noopener"><i>' + ICON_LINK + "</i><span>" + esc(n.btn || "바로 가기") + "</span>" + ICON_GO + "</a>" : "") +
+        '<button type="button" class="dv-sh" id="acShare" aria-label="이 소식 공유하기">' + ICON_SHARE + "</button></div>";
   }
   function statusHtml() {
     if (state.err && !state.loading) return "실패";
@@ -1020,6 +1030,18 @@
     try { localStorage.setItem(MYFACE_KEY, JSON.stringify(myFaces)); } catch (x) {}
     $("acPick").hidden = true; faceUi(); renderList(); toast("메인 표정을 바꿨어요");
   };
+  // 공유: 이 소식만 바로 열리는 주소 (…/dix/?n=번호) · 휴대폰은 공유 창 · 안 되면 주소 복사
+  $("acCard").addEventListener("click", function (e) {
+    if (!e.target.closest("#acShare") || state.act == null) return;
+    var n = find(state.act); if (!n) return;
+    var url = location.origin + location.pathname + "?n=" + n.id;
+    var copy = function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast("소식 주소를 복사했어요"); }, function () { toast(url); });
+      else toast(url);
+    };
+    if (navigator.share) navigator.share({ title: "딕스Dix · " + n.title, text: n.sum || n.title, url: url }).catch(function (x) { if (!x || x.name !== "AbortError") copy(); });
+    else copy();
+  });
   $("acUnread").onclick = function () {                                   // 다시 NEW · 빛나는 상태로 (도장도 빠짐)
     if (state.act == null) return;
     var id = state.act; markUnread(id); pendStamp = null;
@@ -1406,7 +1428,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "표정 9가지 · <마킹> 형광펜 · 티켓 다듬기";
+  var UPD_NOTE = "공유 버튼 · 티켓 톱니 정리 · 압정 다듬기";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
