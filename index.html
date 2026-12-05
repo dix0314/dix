@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05zf";</script>
+<script>var APP_VERSION = "2026.12.05zg";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -807,7 +807,9 @@
     return days < 7 ? days + "일 전" : md(d);
   }
   function ampm(d) { var h = d.getHours(); return (h < 12 ? "오전 " : "오후 ") + ((h + 11) % 12 + 1) + ":" + pad(d.getMinutes()); }
-  function isNew(n) { return read[n.id] === -1 || (!read[n.id] && (Date.now() - atOf(n).getTime()) < NEW_DAYS * 864e5); }   // -1 = '안 읽음으로 표시'
+  // NEW 기준 시각: H 시작과 '서버가 이 소식을 처음 본 때(born)' 중 늦은 쪽 → H 를 예전 날짜로 적어 올린 새 소식도 NEW
+  function newAt(n) { var t = atOf(n).getTime(); return n.born > t ? n.born : t; }
+  function isNew(n) { return read[n.id] === -1 || (!read[n.id] && (Date.now() - newAt(n)) < NEW_DAYS * 864e5); }   // -1 = '안 읽음으로 표시'
   function markUnread(id) { read[id] = -1; try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }
   function markRead(n) { if (read[n.id] > 0) return; read[n.id] = Date.now(); try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }   // 읽은 시각 (도장 날짜)
 
@@ -855,7 +857,7 @@
         imgCache = imgClean(Object.assign({}, m || {}, imgCache)); imgReady = true;
         if (!state.all) return;
         renderList();
-        if (state.act != null) { var a = find(state.act); if (a) fillAct(a); }
+        if (state.act != null) { var a = find(state.act); if (a) refillAct(a); }
       }, 0);
     }
     try {
@@ -896,7 +898,7 @@
       });
       if (again) setTimeout(renderList, 2500);
       saveImgs(); renderList();
-      if (state.act != null) { var a = find(state.act); if (a) fillAct(a); }
+      if (state.act != null) { var a = find(state.act); if (a) refillAct(a); }
     }, function () {
       list.forEach(function (n) { delete imgAsked[n.photo]; });           // 서버 오류: 다음에 다시 부탁
     });
@@ -1033,7 +1035,7 @@
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
     if (!state.all.notices.length && !Object.keys(read).length) {}   // 처음 쓰는 사람: 아무것도 안 함
     renderList();
-    if (state.act != null) { var n = find(state.act); if (n) fillAct(n); else closeBg("actbg"); }
+    if (state.act != null) { var n = find(state.act); if (n) refillAct(n); else closeBg("actbg"); }   // 내용이 그대로면 다시 그리지 않음 (보던 자리 · 사진 · 효과 유지)
     if (window.DIX_OPEN) {
       var o = find(window.DIX_OPEN); window.DIX_OPEN = 0;
       try { if (/[?&]n=/.test(location.search)) history.replaceState(history.state, "", location.origin + location.pathname); } catch (x) {}   // 열었으니 주소의 ?n= 정리
@@ -1345,7 +1347,15 @@
     openBg("actbg");
     if (wasNew) { markRead(n); pendStamp = n.id; }                      // 도장은 창을 닫을 때 쾅
   }
+  // 소식 창 지문: 이 값이 같으면 창 안 모양도 같음 → 새로 불러와도 다시 그리지 않음
+  var actSig = "";
+  function actSigOf(n) {
+    var ps = n.photo ? (imgCache[n.photo] ? "y" : imgFailed[n.photo] ? "x" : "w") : "-";
+    return [n.id, n.title, n.sum, n.body, n.at, n.end, n.photo, ps, n.url, n.btn, n.color || "", (n.photo in photoCol ? JSON.stringify(photoCol[n.photo]) : "?")].join("\u0001");
+  }
+  function refillAct(n) { if (actSigOf(n) !== actSig) fillAct(n); }
   function fillAct(n) {
+    actSig = actSigOf(n);
     var d = atOf(n);
     $("acSheet").setAttribute("style", vars(n));
     $("acTitle").textContent = n.title;
@@ -2066,7 +2076,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "티켓 끝 다듬기 · 안 읽음 빛 정리 · 넓게/좁게 버벅임 줄임";
+  var UPD_NOTE = "NEW 표시 다듬기 · 소식 창 깜빡임 줄임";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

@@ -22,7 +22,7 @@
 //      → B 번호: 비워 두면 서버가 채움 (지금까지 쓴 가장 큰 번호 + 1 · 지운 번호는 다시 안 씀). 앱 순서 = 번호가 큰 것이 위
 //               같은 번호를 직접 다시 적어도 제목이 다르면 새 소식으로 봄 (읽음 · 즐겨찾기 · 표정 · T.T 가 새로 시작)
 //               (번호는 '읽음' · '즐겨찾기'를 기억하는 기준이기도 해서, 바꾸면 그 소식은 처음 상태가 됨)
-//      → 올라온 시각 = H 시작 (비우면 서버가 이 소식을 처음 본 때)
+//      → 올라온 시각 = H 시작 · NEW 표시는 H 와 '서버가 이 소식을 처음 본 때' 중 늦은 쪽부터 14일
 //      → 내용 안의 링크(https://…)는 앱에서 눌러짐 · 줄바꿈(Ctrl+Enter)도 그대로 보임
 //      → 지우려면 그 줄을 통째로 삭제
 //  · 시트를 고치면 앱에 자동으로 반영: 앱이 20초마다 새로 불러옴 → 늦어도 30초 안에 보임
@@ -239,19 +239,16 @@ function rowToNotice_(r, tz, seen) {
   const v = r.vals, title = String(v[1]).trim(), id = Number(v[0]);
   if (!title || !(id > 0)) return null;
   const now = Date.now();
-  const m = seen[id] || [now, "", now];
   const start = when_(v[6], false, tz), end = when_(v[7], true, tz);
   if (!start || start.getTime() > now) return null;                   // 시작(H) 이 비었거나 아직 시작 전: 보내지 않음 (내용도 미리 안 새게)
   if (end && end.getTime() <= now) return null;                        // 사라지는 시간이 지남
-  const d = start || new Date(m[0]), u = new Date(Math.max(m[2], d.getTime()));
+  const d = start;                                                     // 올라온 시각 = H 시작
   const url = String(v[9]).trim();
   const cm = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v[5]).trim());   // G 상자 색 (#코드)
   return {
     id: id, at: Utilities.formatDate(d, tz, "yyyy-MM-dd'T'HH:mm"),
     start: d.getTime(), end: end ? end.getTime() : 0,                  // 남은 시간 계산용 (밀리초)
     title: title, sum: String(v[2]).trim(), body: String(v[3]),
-    ver: Utilities.formatDate(u, tz, "yyyy-MM-dd'T'HH:mm:ss"),
-    edited: u.getTime() - d.getTime() > 60000,
     photo: photoUrl_(r.sh, v[4], r.photoF),
     url: /^https?:\/\//i.test(url) ? url : "",
     btn: String(v[8]).trim(),
