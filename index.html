@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05zn";</script>
+<script>var APP_VERSION = "2026.12.05zo";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -347,7 +347,7 @@
     mask: linear-gradient(90deg, #000 calc(71% - 5.89px), #0000 0 calc(71% - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;   /* 점선 구멍 자리엔 흰 빛 없음 · 위 · 아래 V 홈은 흰 테두리 그대로 */ animation: tkGlow 2.2s ease-in-out infinite; }   /* 흰 선도 오른쪽은 둥근 물결 */
   @keyframes tkGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }   /* 안 읽음: 3px 흰 테두리 (흐려져도 늘 보이게) */
   /* ---------- 도장 (날짜 도장 대신): 흰 잉크 고무도장 · 바깥 두 줄 테두리 → 딕스 얼굴 → 양옆 작은 별 순서로 찍힘 ----------
-     · 무엇을 먼저 하든 한 만큼 차례로 찍힘 (읽기 · 링크 누르기 · 표정 바꾸기) · 옆 작은 아이콘 = 한 것 / 남은 것
+     · 무엇을 먼저 하든 한 만큼 차례로 찍힘 (읽기 · 공유 누르기 · 표정 바꾸기) · 옆 작은 아이콘 = 한 것 / 남은 것
      · 아직 안 찍힌 자리는 옅은 점선 · 창을 닫을 때 새로 찍힌 부분이 쾅 · 셋 다 찍히면 한 번 더 쾅 + 잉크 튐
      · 잉크 질감 = 문서 맨 아래 숨은 SVG 의 #dxInk 필터 (가장자리 살짝 울퉁불퉁 + 잉크가 덜 묻은 작은 빈 점) */
   .tk .md { position: absolute; z-index: 4; left: calc(50% - 3px - 46.5px); top: calc(50% + 7.4px); width: 48px; pointer-events: none; }   /* 아래 한 줄 (폭 93): 도장 48 + 틈 4 + 아이콘 41 · 아래 여백 9px    /* 아래 한 줄 (폭 101): 메달 52 + 틈 6 + 아이콘 43 · 아래 끝은 그대로(여백 9px) 위로 키움 */
@@ -372,6 +372,8 @@
   .md .spk { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #fff;
     transform: rotate(var(--r)) translateY(-6px) scale(.3); opacity: 0; animation: mdSpk .7s var(--d, 0s) ease-out both; }
   @keyframes mdSpk { 0% { opacity: 0; transform: rotate(var(--r)) translateY(-14px) scale(.3); } 20% { opacity: .95; } 100% { opacity: 0; transform: rotate(var(--r)) translateY(-30px) scale(1); } }   /* 잉크 방울 */
+  /* 넓은 떼는 칸(PC): 도장만 조금 왼쪽으로 → 한쪽으로 몰려 보이지 않게 */
+  @container (min-width: 120px) { .tk .md { left: calc(50% - 3px - 58px); } }
   /* 좁은 떼는 칸(작은 화면): 얼굴 · 도장을 조금 작게 */
   @container (max-width: 96px) { .tk .fc { width: 54px; height: 54px; left: calc(50% - 3px - 27px); top: calc(50% - 53px); }
     .tk .md { left: calc(50% - 3px - 41.5px); top: calc(50% + 13px); width: 42px; } .tk .md svg { width: 42px; height: 42px; } .tk .mi { left: calc(50% - 3px + 3.5px); top: calc(50% + 28px); width: 38px; height: 12px; } .mi i { width: 12px; height: 12px; } }
@@ -528,7 +530,7 @@
   .bln span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bln:active i svg { transform: rotate(-20deg) scale(1.15); }
   @media (hover: hover) { .bln:hover i svg { transform: rotate(-20deg) scale(1.15); } }
-  .bln.off { background: linear-gradient(180deg, #a7929f, #84707e); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .25), 0 5px 0 #5f4c59; color: #f3e9ef; text-shadow: none; }   /* 링크 없음: 회색 (눌러도 메달 '링크'는 채워짐) */
+  .bln.off { background: linear-gradient(180deg, #a7929f, #84707e); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .25), 0 5px 0 #5f4c59; color: #f3e9ef; text-shadow: none; }   /* 링크 없음: 회색 */
   .bln.off i svg { filter: none; opacity: .8; }
   .bsh { flex: none; width: 50px; padding: 0; border: 0; border-radius: 0 15px 15px 0; display: flex; align-items: center; justify-content: center; color: #fff;
     background: linear-gradient(180deg, #ff93c0, #ec4f93); box-shadow: inset 1.5px 0 0 rgba(140, 20, 72, .35), inset 0 1.5px 0 rgba(255, 255, 255, .35), 0 5px 0 #a02462; }   /* 링크와 한 덩어리 · 사이에 얇은 금 */
@@ -1239,22 +1241,22 @@
   }
   setInterval(function () { if (document.visibilityState === "visible") tickTimes(); }, 1000);
 
-  // ---------- 메달: 읽기 · 링크 누르기 · 표정 바꾸기 (순서 상관없이 한 만큼 왼쪽 리본 → 메달 → 오른쪽 리본) ----------
+  // ---------- 도장: 읽기 · 공유 누르기 · 표정 바꾸기 (순서 상관없이 한 만큼 왼쪽 리본 → 메달 → 오른쪽 리본) ----------
   //  · 읽기 = 소식을 열어 봄 (안 읽음 상태로 바꾸면 빠짐) · 링크 = 링크 버튼 (링크가 없는 소식은 회색 버튼) · 표정 = 이 소식의 딕스 표정을 고름
   //  · 창을 열어 둔 동안엔 티켓 메달을 그대로 두고, 닫을 때 새로 붙은 조각만 쾅 (셋 다 모이면 합체 + 별)
   var stampNow = null, pendMedal = null;
-  var LINK_KEY = "notice_link_v1", linkHit = {};                           // 링크 버튼을 누른 소식 (이 기기에만)
+  var LINK_KEY = "notice_link_v1", linkHit = {};                           // 도장 '공유': 공유 버튼을 누른 소식 (이 기기에만 · 이름은 예전 그대로)
   try { linkHit = JSON.parse(localStorage.getItem(LINK_KEY) || "{}") || {}; } catch (e) {}
   function hitLink(id) { if (linkHit[id]) return; linkHit[id] = Date.now(); try { localStorage.setItem(LINK_KEY, JSON.stringify(linkHit)); } catch (e) {} }
   function medalFlags(n) { return { r: read[n.id] > 0, l: !!linkHit[n.id], f: !!myFaces[n.id] }; }
   function flagCount(f) { return (f.r ? 1 : 0) + (f.l ? 1 : 0) + (f.f ? 1 : 0); }
   function shownFlags(n) { return pendMedal && pendMedal.id === n.id ? pendMedal.f : medalFlags(n); }   // 창을 열어 둔 소식: 연 순간의 메달 그대로
-  var MI_ICON = {                                                         // 단순한 흰 선 아이콘 (체크 · 고리 · 웃는 얼굴)
+  var MI_ICON = {                                                         // 단순한 흰 선 아이콘 (체크 · 공유 · 웃는 얼굴)
     r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></svg>',   // 읽기 = 체크
-    l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
+    l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.8 10.7l6.4-3.9M8.8 13.3l6.4 3.9"/></svg>',   // 공유
     f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2c1 1.5 2.2 2.2 3.8 2.2s2.8-.7 3.8-2.2"/><path d="M9 9.6v.4M15 9.6v.4" stroke-width="3"/></svg>'
   };
-  var MI_NAME = { r: "읽기", l: "링크", f: "표정" };
+  var MI_NAME = { r: "읽기", l: "공유", f: "표정" };
   function medalHtml(n) {
     var f = shownFlags(n), c = flagCount(f);
     var G = "", S = "";                                                   // 점선 자리(빈 조각)를 먼저 모두 그리고, 찍힌 조각은 그 위에
@@ -1457,7 +1459,7 @@
     Array.prototype.forEach.call($("acCard").querySelectorAll("img"), function (im) { im.addEventListener("load", dvMoreSet); });
     requestAnimationFrame(dvMoreSet); setTimeout(dvMoreSet, 400);
     $("acNote").innerHTML = "";
-    var lk = $("acLink");                                                 // 링크 버튼: 링크가 없으면 회색 (눌러도 메달의 '링크'는 채워짐)
+    var lk = $("acLink");                                                 // 링크 버튼: 링크가 없으면 회색
     if (n.url) { lk.href = n.url; lk.classList.remove("off"); } else { lk.removeAttribute("href"); lk.classList.add("off"); }
     $("acLinkT").textContent = n.url ? (n.btn || "바로 가기") : "링크 없음";   // J열(버튼 글자): 링크 버튼 안 · 그림 오른쪽
     lk.setAttribute("aria-label", n.url ? (n.btn || "바로 가기") : "링크 없음");
@@ -1472,10 +1474,8 @@
     b.setAttribute("aria-pressed", on ? "true" : "false");
   }
   $("acLinkI").innerHTML = ICON_LINK; $("acShare").querySelector(".bi").innerHTML = ICON_SHARE;
-  $("acLink").addEventListener("click", function (e) {                    // 링크 누르기 = 도장 '링크' (링크가 없는 회색 버튼도 인정)
-    if (state.act == null) return;
-    hitLink(state.act);
-    if (this.classList.contains("off")) { e.preventDefault(); toast("이 소식엔 링크가 없어요 · 도장 '링크' 완료!"); }
+  $("acLink").addEventListener("click", function (e) {                    // 링크 없는 소식: 회색 버튼 (눌러도 아무 데도 안 감)
+    if (this.classList.contains("off")) { e.preventDefault(); toast("이 소식엔 링크가 없어요"); }
   });
   $("acFav").onclick = function () {
     if (state.act == null) return;
@@ -1555,6 +1555,7 @@
   // 공유: 이 소식만 바로 열리는 주소 (…/dix/?n=번호) · 휴대폰은 공유 창 · 안 되면 주소 복사
   $("acShare").addEventListener("click", function (e) {
     if (state.act == null) return;
+    hitLink(state.act);                                                   // 도장 '공유': 누르기만 하면 인정 (실제로 공유했는지는 안 봄)
     var n = find(state.act); if (!n) return;
     var url = location.origin + location.pathname + "?n=" + n.id;
     var copy = function () {
@@ -2183,7 +2184,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "완성 도장 분홍 · 링크 버튼 가운데 · 빈 화면 정리";
+  var UPD_NOTE = "도장: 링크 대신 공유 · PC 도장 위치";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
