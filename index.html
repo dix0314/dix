@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05zp";</script>
+<script>var APP_VERSION = "2026.12.05zq";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -376,7 +376,7 @@
      · 휴대폰(약 106 ~ 118px)은 이 규칙이 안 걸려서 그대로 */
   @container (min-width: 120px) {
     .tk .md { left: calc(50% - 3px - 52px); }
-    .tk .mi { left: calc(50% - 3px + 1px); width: min(calc(50% - 11px), 78px); justify-content: space-between; gap: 0; }   /* 도장 오른쪽 5px 부터 · 오른쪽 톱니 앞 14px 까지 */
+    .tk .mi { left: calc(50% - 3px + 1px); width: min(calc(50% - 19px), 70px); justify-content: space-between; gap: 0; }   /* 도장 오른쪽 5px 부터 · 오른쪽 톱니 앞 22px 까지 (공유 · 표정을 살짝 왼쪽으로) */
   }
   /* 좁은 떼는 칸(작은 화면): 얼굴 · 도장을 조금 작게 */
   @container (max-width: 96px) { .tk .fc { width: 54px; height: 54px; left: calc(50% - 3px - 27px); top: calc(50% - 53px); }
@@ -628,10 +628,10 @@
   .dv-tm.inf i { width: 30px; border-radius: 11px; }
   .dv-tm.inf i svg { width: 20px; }
   .dv-b { margin: 10px 0 0; min-height: 168px; padding: 16px 15px 18px; border-radius: 14px; background: rgba(40, 8, 34, .45); box-shadow: inset 0 0 0 1px var(--panelEdge); max-height: 52vh; overflow: auto;
-    font: 500 15.5px/1.7 var(--font-body); color: #ffeaf5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+    font: 500 14.5px/1.7 var(--font-body); color: #ffeaf5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
   /* <마킹>: 바깥 = 아래 물결 밑줄 (단색 · 낮고 얇게 · 왼쪽부터 매끈하게 시작) / 안쪽 글자 = 금색 → 분홍 그라데이션 (5글자 폭마다 반복) · 글꼴 · 굵기 · 크기는 그대로 */
   mark.hl { font: inherit; color: inherit; padding: 0 0 2px; margin: 0; border-radius: 0; text-shadow: none;
-    background: linear-gradient(#ff9ec4, #ff9ec4) 0 100% / 100% 1.5px no-repeat;   /* 밑줄: 한 줄 곧은 선 */
+    background: linear-gradient(#ff9ec4, #ff9ec4) 0 calc(100% - 1px) / 100% 1.5px no-repeat;   /* 밑줄: 한 줄 곧은 선 (글자 쪽으로 1px 올림) */
     -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   mark.hl > span { color: #ffc96b; -webkit-text-fill-color: transparent; background: linear-gradient(90deg, #ffd36b, #ff9ec4 50%, #ffd36b) 0 0 / 5em 100% repeat-x;
     -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -961,7 +961,11 @@
       var data = (map && map.data) || {}, er = (map && map.err) || {}, again = false;
       list.forEach(function (n) {
         var d = data[n.id];
-        if (typeof d === "string" && IMG_OK.test(d)) imgCache[n.photo] = d;
+        if (typeof d === "string" && IMG_OK.test(d)) {
+          var o = lastImg[n.id];                                          // 받은 사진이 보던 사진과 똑같으면: 색 · 비율을 그대로 이어 받음 (다시 뽑지 않음)
+          if (o && o !== n.photo && imgCache[o] === d) { if (o in photoCol) photoCol[n.photo] = photoCol[o]; if (imgRatio[o]) imgRatio[n.photo] = imgRatio[o]; }
+          imgCache[n.photo] = d;
+        }
         else if (er[n.id] === "잠시 후") { delete imgAsked[n.photo]; again = true; }   // 서버가 한 번에 받을 양을 넘김: 조금 뒤 다시 부탁
         else imgFailed[n.photo] = 1;
       });
@@ -980,6 +984,13 @@
     });
     imgCache = keep;
     if (imgReady) { try { imgDb.set(IMG_KEY, keep).catch(function () {}); } catch (e) {} }
+    if (state.all) {                                                      // 색 · 비율 기록도 지금 쓰는 사진 것만 (주소가 바뀔 때마다 쌓이지 않게)
+      var live = {}; state.all.notices.forEach(function (n) { if (n.photo) live[n.photo] = 1; if (lastImg[n.id]) live[lastImg[n.id]] = 1; });
+      [[photoCol, COL_KEY], [imgRatio, RATIO_KEY]].forEach(function (pr) {
+        var ch = false; Object.keys(pr[0]).forEach(function (k) { if (!live[k]) { delete pr[0][k]; ch = true; } });
+        if (ch) try { localStorage.setItem(pr[1], JSON.stringify(pr[0])); } catch (e) {}
+      });
+    }
   }
   // 압정 그림: 머리 색(.hd) · 아래 줄(.hl)은 티켓 색 변수로 칠함 · 눈은 딕스처럼 세로로 긴 ' '
   var TACK = '<svg viewBox="0 0 36 40" aria-hidden="true"><circle cx="10" cy="37.2" r="2.5" fill="#1c0517" opacity=".92"/><circle cx="10" cy="37.2" r="2.6" fill="none" stroke="#fff" stroke-width=".8" opacity=".55"/><path d="M10 37.2L14 30.5" stroke="#5a2454" stroke-width="2.6" stroke-linecap="round"/>' +
@@ -987,10 +998,12 @@
     '<path class="hl" d="M-8.6 6.2C-4 8 4 8 8.6 6.2" fill="none" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="-5.4" cy="-6.2" r="1.9" fill="#fff"/>' +
     '<ellipse cx="-2.9" cy="-2.3" rx="1.05" ry="1.8" fill="#2a0822"/><ellipse cx="3.1" cy="-2.3" rx="1.05" ry="1.8" fill="#2a0822"/></g></svg>';
   var GRAY = ["rgba(200,196,206,.16)", "rgba(150,146,158,.10)", "rgba(255,255,255,.2)", "rgba(200,196,206,.13)", "rgba(150,146,158,.08)"];   // 사진을 아직 못 받았을 때: 아주 투명한 회색
+  // 지금 화면에 보이는 사진의 이름표: 새 주소의 사진을 아직 못 받았으면 보던(예전 주소) 사진
+  function shownKey(n) { if (!n.photo || imgCache[n.photo]) return n.photo; var o = lastImg[n.id]; return o && imgCache[o] ? o : n.photo; }
   function vars(n) {
-    var ps = n.photo ? photoSrc(n) : null;
+    var ps = n.photo ? photoSrc(n) : null, sk = shownKey(n);
     // 사진 색을 아직 모르면 회색으로 기다림 (엉뚱한 기본색을 잠깐 보였다가 바뀌던 것 수정) · 흑백 사진(null)만 기본색
-    var c = n.color ? colorSet(n.color) : n.photo && (!ps || !(n.photo in photoCol)) ? GRAY : (n.photo && photoCol[n.photo]) || TK[(Math.abs(n.id) - 1) % TK.length];   // G열 색 코드가 있으면 그 색 (없으면 지금처럼 사진 색)
+    var c = n.color ? colorSet(n.color) : n.photo && (!ps || !(sk in photoCol)) ? GRAY : (n.photo && photoCol[sk]) || TK[(Math.abs(n.id) - 1) % TK.length];   // 보이는 사진의 색   // G열 색 코드가 있으면 그 색 (없으면 지금처럼 사진 색)
     var pin = c === GRAY ? ["#d9cfdc", "#b9adbd"] : [c[0], c[1]];          // 사진 색을 기다리는 동안(투명 회색): 핀은 옅은 회색 (투명해서 안 보이지 않게)
     return "--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4] + ";--pin1:" + pin[0] + ";--pin2:" + pin[1];
   }
@@ -1177,8 +1190,9 @@
   }
   function secHtml(t, k) { return '<div class="sec"><span class="st chunky">' + t + (k ? "<b>" + k + "</b>" : "") + "</span></div>"; }
   function sigOf(n) {                                                   // 이 값이 같으면 티켓 모양도 같음 (남은 시간 글자는 따로 1초마다 바꿈)
-    var ps = n.photo ? (imgCache[n.photo] ? "y" : imgFailed[n.photo] ? "x" : "w") : "-";
-    return [n.title, n.sum, n.at, n.end, n.photo, ps, read[n.id] > 0 ? 1 : read[n.id] === -1 ? 2 : 0, JSON.stringify(shownFlags(n)), (n.photo in photoCol ? JSON.stringify(photoCol[n.photo]) : "?"), myFaces[n.id] || "", n.color || ""].join("\u0001");   // 상자 색(G열)이 바뀌어도 다시 그림
+    var sk = shownKey(n), dat = sk && imgCache[sk];                       // 주소 대신 '보이는 사진 내용'으로 비교 → 같은 사진이면 티켓을 안 갈아 끼움
+    var ps = n.photo ? (dat ? "y" : imgFailed[n.photo] ? "x" : "w") : "-";
+    return [n.title, n.sum, n.at, n.end, dat ? dat.length + ":" + dat.slice(-40) : n.photo, ps, read[n.id] > 0 ? 1 : read[n.id] === -1 ? 2 : 0, JSON.stringify(shownFlags(n)), (sk in photoCol ? JSON.stringify(photoCol[sk]) : "?"), myFaces[n.id] || "", n.color || ""].join("\u0001");   // 상자 색(G열)이 바뀌어도 다시 그림
   }
   // 위 제목 띠: [딕스 심볼] 딕스Dix ··· [↔](모바일 넓은 화면) [✓ 07:21 ↻]
   function bandHtml() {
@@ -1298,7 +1312,7 @@
     return '<div class="tk' + (ps === null ? " nophoto" : "") + (nw ? " unread" : " read") + (fav[n.id] ? " mk" : "") + '" data-id="' + n.id + '" style="' + vars(n) + '">' +
       '<i class="tack">' + TACK + "</i>" +
       '<div class="main"><i class="vh"></i>' +
-        (ps === null ? "" : ps ? '<div class="ph"' + phW(n.photo) + '><img src="' + esc(ps) + '" alt="" data-p="' + esc(n.photo) + '"></div>'
+        (ps === null ? "" : ps ? '<div class="ph"' + phW(shownKey(n)) + '><img src="' + esc(ps) + '" alt="" data-p="' + esc(shownKey(n)) + '"></div>'
           : '<div class="ph ph0' + (ps === "" ? " wait" : "") + '"><span class="ldc"><img src="img/' + (ps === "" ? "symbol0.svg" : "symbol2.svg") + '" alt="">' +
             (ps === "" ? '<i class="spn">' + SPIN + "</i>" : "") + "</span></div>") +           // 받는 중: 스티커 딕스 + 머리 위 빙글 · 못 받음: 회색
         '<div class="tt chunky">' + esc(n.title) + "</div>" +
@@ -2188,7 +2202,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "도장: 링크 대신 공유 · PC 도장 · 아이콘 간격";
+  var UPD_NOTE = "사진 깜빡임 고침 · 공지 글자 크기 · 밑줄 위치";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
