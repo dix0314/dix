@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05zq";</script>
+<script>var APP_VERSION = "2026.12.05zr";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -353,8 +353,9 @@
   .tk .md { position: absolute; z-index: 4; left: calc(50% - 3px - 46.5px); top: calc(50% + 7.4px); width: 48px; pointer-events: none; }   /* 아래 한 줄 (폭 93): 도장 48 + 틈 4 + 아이콘 41 · 아래 여백 9px    /* 아래 한 줄 (폭 101): 메달 52 + 틈 6 + 아이콘 43 · 아래 끝은 그대로(여백 9px) 위로 키움 */
   .tk .md svg { display: block; width: 48px; height: 48px; overflow: visible; filter: drop-shadow(0 1px 0 rgba(40, 6, 34, .22)); }
   .md .p.s { display: none; } .md .p.s.on { display: inline; } .md .p.g.on { display: none; }
-  .tk .md.full svg { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px rgba(255, 255, 255, .85)); }   /* 다 찍힌 도장만: 분홍 잉크 + 흰 오라 */
-  .md.full .p.s [stroke="#fff"] { stroke: #ff4f97; } .md.full .p.s [fill="#fff"] { fill: #ff4f97; }
+  .tk .md.full:not(.pend) svg { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px rgba(255, 255, 255, .85)); }   /* 다 찍힌 도장만: 분홍 잉크 + 흰 오라 */
+  .md.full:not(.pend) .p.s [stroke="#fff"] { stroke: #ff4f97; } .md.full:not(.pend) .p.s [fill="#fff"] { fill: #ff4f97; }
+  .md .p.s * { transition: stroke .2s, fill .2s; }   /* 방금 다 찍힌 도장(.pend): 마지막 쾅 하는 순간까지 흰색 → 그때 분홍 */
   .md .g * { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 1.3; stroke-dasharray: 2.2 2.2; }
   .md .p { transform-box: fill-box; transform-origin: 50% 50%; }
   .tk .mi { position: absolute; z-index: 4; left: calc(50% - 3px + 5.5px); top: calc(50% + 24.9px);   /* 아이콘 가운데 = 도장 가운데 높이 */ width: 41px; height: 13px; display: flex; align-items: center; gap: 1px; pointer-events: none; }
@@ -768,8 +769,8 @@
   <div class="sheetbg" id="updbg">
     <div class="sheet" role="alertdialog" aria-modal="true" aria-label="업데이트">
       <h3>업데이트</h3>
-      <div class="updmsg"><span class="ui" id="updIco"></span><span><b>새 버전이 준비됐어요</b><small>업데이트하면 새 버전으로 다시 열려요.</small></span></div>
-      <div class="actions"><button class="b-save" id="updGo">지금 업데이트</button></div>
+      <div class="updmsg"><span class="ui" id="updIco"></span><span><b>신규 패치가 준비되었습니다!</b><small>새로운 버전으로 업데이트 해주세요!</small></span></div>
+      <div class="actions"><button class="b-save" id="updGo">업데이트</button></div>
     </div>
   </div>
   <div class="navfill" aria-hidden="true"></div>
@@ -1127,7 +1128,7 @@
     if (window.DIX_OPEN) {
       var o = find(window.DIX_OPEN); window.DIX_OPEN = 0;
       try { if (/[?&]n=/.test(location.search)) history.replaceState(history.state, "", location.origin + location.pathname); } catch (x) {}   // 열었으니 주소의 ?n= 정리
-      if (o) openAct(o.id); else toast("이미 사라졌거나 아직 시작 전인 소식이에요");
+      if (o) openAct(o.id); else toast("현재 확인할 수 없는 공지입니다");
     }
   }
   window.noticeLoad = load;
@@ -1300,7 +1301,8 @@
     for (var k = st.from; k < st.to; k++) { var p = md.querySelector(".p.s.p" + k); if (p) { p.classList.add("pop"); p.style.setProperty("--d", d + "s"); d += .18; } }
     ["r", "l", "f"].forEach(function (k, i) { var ic = el.querySelector(".mi ." + k); if (ic && st.nf[k] && !st.of[k]) { ic.classList.add("pop"); ic.style.setProperty("--d", (.1 + i * .06) + "s"); } });
     if (st.to >= 3 && st.from < 3) {
-      var fd = d + .25; md.classList.add("fin"); md.style.setProperty("--fd", fd + "s");   // 별 · 통 튀기 = 조각이 다 붙은 뒤
+      var fd = d + .25; md.classList.add("fin", "pend"); md.style.setProperty("--fd", fd + "s");
+      setTimeout(function () { md.classList.remove("pend"); }, fd * 1000 + 240);   // 쾅(크게 눌리는 순간)에 분홍 + 흰 오라   // 별 · 통 튀기 = 조각이 다 붙은 뒤
       for (var i = 0; i < 9; i++) { var sp = document.createElement("i"); sp.className = "spk"; sp.style.cssText = "--r:" + (i * 40 + Math.random() * 18) + "deg;--d:" + (fd + .12) + "s;width:" + (2.5 + Math.random() * 2.5).toFixed(1) + "px;height:" + (2.5 + Math.random() * 2.5).toFixed(1) + "px"; md.appendChild(sp); }
       setTimeout(function () { if (navigator.vibrate) try { navigator.vibrate([12, 40, 24]); } catch (e) {} }, fd * 1000);
     }
@@ -1493,13 +1495,13 @@
   }
   $("acLinkI").innerHTML = ICON_LINK; $("acShare").querySelector(".bi").innerHTML = ICON_SHARE;
   $("acLink").addEventListener("click", function (e) {                    // 링크 없는 소식: 회색 버튼 (눌러도 아무 데도 안 감)
-    if (this.classList.contains("off")) { e.preventDefault(); toast("이 소식엔 링크가 없어요"); }
+    if (this.classList.contains("off")) { e.preventDefault(); toast("해당 공지는 링크가 없습니다"); }
   });
   $("acFav").onclick = function () {
     if (state.act == null) return;
     var on = toggleFav(state.act);
     favBtn(state.act, true);
-    toast(on ? "★ 즐겨찾기로 설정했습니다" : "즐겨찾기에서 해제했습니다");
+    toast(on ? "즐겨찾기★로 등록했습니다" : "즐겨찾기를 해제했습니다");
     renderList(true);
   };
   $("acClose").onclick = function () { $("acPick").hidden = true; closeBg("actbg"); };
@@ -1562,7 +1564,7 @@
     var f = b.getAttribute("data-f"), id = state.act;
     myFaces[id] = f;
     try { localStorage.setItem(MYFACE_KEY, JSON.stringify(myFaces)); } catch (x) {}
-    $("acPick").hidden = true; faceUi(); renderList(); toast("메인 표정을 변경했습니다");
+    $("acPick").hidden = true; faceUi(); renderList(); toast("해당 공지 표정을 바꿨습니다");
     $("acHead").src = "img/" + f + ".svg"; headFx("img/" + f + ".svg");
     if (f === "symbol5") heartBurst($("acFaceBtn"));
     [$("acFace"), $("acHead"), document.querySelector('.tks .tk[data-id="' + id + '"] .fc')].forEach(function (im) {
@@ -1570,23 +1572,42 @@
       im.addEventListener("animationend", function () { im.classList.remove("pop"); }, { once: true });
     });
   };
-  // 공유: 이 소식만 바로 열리는 주소 (…/dix/?n=번호) · 휴대폰은 공유 창 · 안 되면 주소 복사
+  // 공유할 사진 파일: 이 기기에 받아 둔 사진(data URL)을 그대로 파일로 · 없으면 null
+  function shareFile(n) {
+    try {
+      var d = n.photo && imgCache[shownKey(n)]; if (!d || !window.File) return null;
+      var m = /^data:(image\/(jpeg|png|webp|gif|avif));base64,(.*)$/.exec(d); if (!m) return null;
+      var bin = atob(m[3]), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new File([u8], "dix-" + n.id + "." + (m[2] === "jpeg" ? "jpg" : m[2]), { type: m[1] });
+    } catch (e) { return null; }
+  }
+  // 공유: 이 소식만 바로 열리는 주소 (…/dix/?n=번호) · 휴대폰은 공유 창(사진 같이) · 안 되면 주소 복사
   $("acShare").addEventListener("click", function (e) {
     if (state.act == null) return;
     hitLink(state.act);                                                   // 도장 '공유': 누르기만 하면 인정 (실제로 공유했는지는 안 봄)
     var n = find(state.act); if (!n) return;
     var url = location.origin + location.pathname + "?n=" + n.id;
-    var copy = function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast("소식 주소를 복사했습니다"); }, function () { toast(url); });
+    var copy = function () {                                              // 공유 창이 없는 기기(주로 PC): 주소만 복사
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast("공유 링크를 복사했습니다!"); }, function () { toast(url); });   // T04
       else toast(url);
     };
-    if (navigator.share) navigator.share({ title: "딕스Dix · " + n.title, text: n.sum || n.title, url: url }).catch(function (x) { if (!x || x.name !== "AbortError") copy(); });
-    else copy();
+    if (!navigator.share) { copy(); return; }
+    // S01 제목: 딕스Dix / {제목} (두 줄) · S02 본문: {요약}(없으면 {제목}) + 한 줄 띄고 공지 주소 · 사진이 있으면 사진 파일도 같이
+    //  · 주소는 본문 안에만 넣음 (url 칸에도 넣으면 앱에 따라 주소가 두 번 나와서)
+    var data = { title: "딕스Dix\n" + n.title, text: (n.sum || n.title) + "\n\n" + url };
+    var f = shareFile(n);                                                 // 사진: 받아 둔 사진을 바로 파일로 (누른 순간 안에 공유 창을 열어야 해서 기다리지 않음)
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) data.files = [f];
+    navigator.share(data).catch(function (x) {
+      if (x && x.name === "AbortError") return;                           // 사람이 닫음
+      if (data.files) { delete data.files; navigator.share(data).catch(function (y) { if (!y || y.name !== "AbortError") copy(); }); }   // 사진 때문에 막히면 글만 다시
+      else copy();
+    });
   });
   $("acUnread").onclick = function () {                                   // 다시 NEW · 빛나는 상태로 (도장도 빠짐)
     if (state.act == null) return;
     var id = state.act; markUnread(id); pendMedal = null;
-    closeBg("actbg"); renderList(); toast("안 읽음 상태로 바꿨습니다");
+    closeBg("actbg"); renderList(); toast("어라.. 까먹게 되었나요?");
   };
 
   // ---------- 티켓 흔들기: 위 가운데 압정에 매달린 진자 ----------
@@ -1705,7 +1726,7 @@
     toast("공지를 복구했습니다!!");
   });
   // 떨어질 때 · 찢길 때: 티켓 속 딕스가 잠깐 '으아악' 얼굴로 바뀌고 파닥파닥 (화면에서만 · 고른 표정은 그대로)
-  function sadFace(el) { var f = el.querySelector(".fc"); if (f) { f.src = "img/symbol10.svg"; f.classList.add("sad"); } }   // 빙글빙글 눈 + 으아악 (떨어질 때만 쓰는 표정)
+  function sadFace(el) { var f = el.querySelector(".fc"); if (f) { f.src = "img/fall.svg"; f.classList.add("sad"); } }   // 동그란 O O 눈 + 으아악 (떨어질 때만 쓰는 표정)
   // 여러 장을 연달아 찢거나 떨어뜨릴 때: 하나 끝날 때마다 목록을 다시 그리면 '탁탁탁' 튀므로,
   // T.T 무더기에는 바로 쌓고, 목록은 날아가는 공지가 모두 끝난 뒤 한 번만 스르륵 올림 (빈자리는 그동안 그대로)
   var leaving = 0, leavePend = false, pileWait = {}, PILE_LAG = 320;    // PILE_LAG: 티켓이 화면 밖으로 떨어진 뒤 T.T 무더기에 툭 닿기까지 (밀리초)
@@ -1910,7 +1931,7 @@
     if (editing || Date.now() < edNoClick) return;                          // 꾹 눌러 옮긴 직후엔 켜고 끄지 않음
     var off = document.documentElement.classList.toggle("noant");
     try { localStorage.setItem(ANT_KEY, off ? "off" : "on"); } catch (e) {}
-    antUi(); toast(off ? "더듬이를 껐습니다" : "더듬이를 켰습니다");
+    antUi(); toast(off ? "더듬이를 껐습니다 (왜요..?)" : "더듬이를 켰습니다");
   };
   function snsApply(keys) {
     var row = document.querySelector(".sns .row"); if (!row || !keys) return;
@@ -1948,7 +1969,7 @@
     d.el.classList.remove("lift"); d.el.style.transform = "";
     var now = Array.prototype.indexOf.call(d.group.children, d.el);
     edNoClick = Date.now() + 300;
-    if (now !== d.from) { edSave(d.group); toast("순서를 변경했습니다"); }
+    if (now !== d.from) { edSave(d.group); toast("순서를 교체했습니다"); }
     editEnd();                                                               // 내려놓으면 바로 끝 (같은 자리여도)
   }
   document.addEventListener("pointerdown", function (e) {
@@ -2104,7 +2125,7 @@
       if (Date.now() - lastBack < 2000) { history.back(); return; }
       lastBack = Date.now();
       history.pushState({ app: "guard" }, "");
-      toast("한 번 더 뒤로 가기를 누르면 종료돼요");
+      toast("한 번 더 뒤로 가기를 누르면 종료됩니다");
     });
   })();
 
@@ -2129,7 +2150,7 @@
     window.addEventListener("resize", instH); setTimeout(instH, 0);
     show();
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); bip = e; });
-    window.addEventListener("appinstalled", function () { bar.hidden = true; closeBg("instbg"); toast("설치됐어요! 홈 화면에서 열어 주세요"); });
+    window.addEventListener("appinstalled", function () { bar.hidden = true; closeBg("instbg"); toast("설치됐어요! 홈 화면에서 만나요!"); });
     $("instX").onclick = function () { try { sessionStorage.setItem("notice_inst_x", "1"); } catch (e) {} bar.hidden = true; };
     function url() { return location.origin + location.pathname; }
     function steps(list) { return '<ol class="isteps">' + list.map(function (t, i) { return '<li><span class="no">' + (i + 1) + "</span><span>" + t + "</span></li>"; }).join("") + "</ol>"; }
@@ -2202,7 +2223,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "사진 깜빡임 고침 · 공지 글자 크기 · 밑줄 위치";
+  var UPD_NOTE = "알림 문구 변경 · 사진과 함께 공유 · 도장 · 떨어질 때 얼굴";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -2217,7 +2238,7 @@
   el.addEventListener("click", hide);
   var prev = get(VER_KEY), used = prev || get("notice_cache_v1");
   set(VER_KEY, APP_VERSION);
-  if (used && prev !== APP_VERSION) setTimeout(function () { show("새 버전으로 업데이트됐어요", UPD_NOTE); }, 900);
+  if (used && prev !== APP_VERSION) setTimeout(function () { show("신규 버전으로 패치되었습니다.", UPD_NOTE); }, 900);
 
   function forceUpdate() {
     var bg = document.getElementById("updbg");
@@ -2228,7 +2249,7 @@
   }
   //  · 새로 열기: 서비스 워커가 화면을 맡고 있으면 그냥 새로고침 · 아니면(사생활 보호 모드 · 앱 안 브라우저 등) 주소 끝을 바꿔 브라우저 저장본을 건너뜀
   document.getElementById("updGo").addEventListener("click", function () {
-    this.disabled = true; this.textContent = "업데이트 중…";
+    this.disabled = true; this.textContent = "업데이트 중..";
     var ctl = navigator.serviceWorker && navigator.serviceWorker.controller;
     if (ctl) location.reload(); else location.replace(location.pathname + "?u=" + Date.now());
   });
@@ -2244,7 +2265,7 @@
     fetch("./index.html?vc=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
       var v = verOf(t);
       if (!v || v === APP_VERSION) return;
-      if (forcedOnce(v)) { show("새 버전이 있어요", "잠시 뒤 앱을 다시 열면 바뀌어요"); return; }   // 업데이트 창에 갇히지 않게
+      if (forcedOnce(v)) { show("신규 패치가 준비되었습니다!", "잠시 뒤 앱을 열어주세요."); return; }   // 업데이트 창에 갇히지 않게
       markForced(v);
       return caches.keys().then(function (ks) {
         return Promise.all(ks.filter(function (k) { return k.indexOf("notice-app-") === 0; }).map(function (k) {
