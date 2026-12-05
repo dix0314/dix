@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.05zr";</script>
+<script>var APP_VERSION = "2026.12.05zs";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1572,17 +1572,8 @@
       im.addEventListener("animationend", function () { im.classList.remove("pop"); }, { once: true });
     });
   };
-  // 공유할 사진 파일: 이 기기에 받아 둔 사진(data URL)을 그대로 파일로 · 없으면 null
-  function shareFile(n) {
-    try {
-      var d = n.photo && imgCache[shownKey(n)]; if (!d || !window.File) return null;
-      var m = /^data:(image\/(jpeg|png|webp|gif|avif));base64,(.*)$/.exec(d); if (!m) return null;
-      var bin = atob(m[3]), u8 = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      return new File([u8], "dix-" + n.id + "." + (m[2] === "jpeg" ? "jpg" : m[2]), { type: m[1] });
-    } catch (e) { return null; }
-  }
-  // 공유: 이 소식만 바로 열리는 주소 (…/dix/?n=번호) · 휴대폰은 공유 창(사진 같이) · 안 되면 주소 복사
+  // 공유: 이 소식만 바로 열리는 주소 (…/dix/?n=번호) · 휴대폰은 공유 창(글 + 주소) · 안 되면 주소 복사
+  //  · 사진은 붙이지 않음: 카카오톡은 사진이 붙으면 글 · 주소를 버리고 사진만 보내서
   $("acShare").addEventListener("click", function (e) {
     if (state.act == null) return;
     hitLink(state.act);                                                   // 도장 '공유': 누르기만 하면 인정 (실제로 공유했는지는 안 봄)
@@ -1593,16 +1584,10 @@
       else toast(url);
     };
     if (!navigator.share) { copy(); return; }
-    // S01 제목: 딕스Dix / {제목} (두 줄) · S02 본문: {요약}(없으면 {제목}) + 한 줄 띄고 공지 주소 · 사진이 있으면 사진 파일도 같이
+    // S01 제목: 딕스Dix / {제목} (두 줄) · S02 본문: {요약}(없으면 {제목}) + 한 줄 띄고 공지 주소
     //  · 주소는 본문 안에만 넣음 (url 칸에도 넣으면 앱에 따라 주소가 두 번 나와서)
     var data = { title: "딕스Dix\n" + n.title, text: (n.sum || n.title) + "\n\n" + url };
-    var f = shareFile(n);                                                 // 사진: 받아 둔 사진을 바로 파일로 (누른 순간 안에 공유 창을 열어야 해서 기다리지 않음)
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) data.files = [f];
-    navigator.share(data).catch(function (x) {
-      if (x && x.name === "AbortError") return;                           // 사람이 닫음
-      if (data.files) { delete data.files; navigator.share(data).catch(function (y) { if (!y || y.name !== "AbortError") copy(); }); }   // 사진 때문에 막히면 글만 다시
-      else copy();
-    });
+    navigator.share(data).catch(function (x) { if (!x || x.name !== "AbortError") copy(); });   // 사람이 닫은 게 아니면 주소 복사
   });
   $("acUnread").onclick = function () {                                   // 다시 NEW · 빛나는 상태로 (도장도 빠짐)
     if (state.act == null) return;
@@ -2223,7 +2208,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "알림 문구 변경 · 사진과 함께 공유 · 도장 · 떨어질 때 얼굴";
+  var UPD_NOTE = "공유: 카카오톡에서도 글 · 주소가 가게";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
