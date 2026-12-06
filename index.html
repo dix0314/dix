@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07f";</script>
+<script>var APP_VERSION = "2026.12.07g";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -679,7 +679,7 @@
   .aic .av svg { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 0 rgba(30, 6, 26, .4)); }
   .aic .ab { min-width: 0; flex: 1 1 auto; padding: 8px 11px 9px; border-radius: 4px 14px 14px 14px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 190, 222, .22); }
   .aic .ab b { display: block; margin: 0 0 3px; font: 800 11.5px/1.2 var(--font-body); }
-  .aic.g .ab b { color: #e2c4ff; } .aic.c .ab b { color: #ffd59a; }
+  .aic.g .ab b { color: #e2c4ff; } .aic.c .ab b { color: #ffd59a; } .aic.l .ab b { color: #f6dfb8; }
   .aic .ab p { margin: 0; font: 500 13px/1.6 var(--font-body); color: #ffeaf5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
   .aibox .aie { padding: 14px 6px 8px; text-align: center; font: 600 12.5px/1.5 var(--font-body); color: #f3b9d3; }
   @keyframes fpIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -777,28 +777,18 @@
     font: 500 13.5px/1.7 var(--font-body); color: #ffeaf5; word-break: keep-all; overflow-wrap: anywhere; }
   .dv-t { white-space: pre-wrap; }
   /* 내용이 길 때만: 접어서 보여 주고 아래가 흐려짐 + [펼쳐 보기] · 펼치면 [접기] */
-  .dv-b.fold .dv-t { max-height: 230px; overflow: hidden; -webkit-mask: linear-gradient(#000 calc(100% - 64px), transparent); mask: linear-gradient(#000 calc(100% - 64px), transparent); }   /* 말이 쪽으로 갈수록 글이 말려 들어가 흐려짐 */
+  .dv-b.fold .dv-t { max-height: 230px; overflow: hidden; -webkit-mask: linear-gradient(#000 calc(100% - 70px), transparent); mask: linear-gradient(#000 calc(100% - 70px), transparent); }   /* 아래로 갈수록 스르륵 흐려짐 */
   .dv-t.reveal { animation: dvReveal .4s ease-out; }   /* 펼칠 때: 가려졌던 아래쪽이 스르륵 또렷해짐 */
   @keyframes dvReveal { from { -webkit-mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); } }
-  .dv-b.fold, .dv-b.open { position: relative; }
-  .dv-b.open { padding-bottom: 44px; }   /* 말기 버튼 자리 */
-  /* 접혀 있을 때: 내용 상자(종이) 자체의 아래 끝이 둘둘 말려 있음 → 상자 아래 가장자리 = 가로로 누운 종이 말이 (양 끝에 돌돌 말린 단면) · 펼치면 말이가 풀려 보통 상자
-     · 말이는 상자 양옆보다 살짝 넓고 상자 아래로 살짝 나옴 · 펼치기 버튼은 말이 위에 */
-  .dv-b.fold { padding-bottom: 34px; margin-bottom: 8px; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; }   /* 아래로 나온 말이만큼 띄움 */
-  .dv-b.fold::before { content: ''; position: absolute; z-index: 1; left: -5px; right: -5px; bottom: -9px; height: 32px; pointer-events: none; border-radius: 16px;
-    background:
-      radial-gradient(7px 14px at 12px 50%, #2c0b28 0 18%, #b8789f 18% 30%, #3b1236 30% 46%, #c58bb0 46% 58%, #4a1a43 58% 74%, #d39dbf 74% 86%, #5a2450 86% 97%, transparent 100%),
-      radial-gradient(7px 14px at calc(100% - 12px) 50%, #2c0b28 0 18%, #b8789f 18% 30%, #3b1236 30% 46%, #c58bb0 46% 58%, #4a1a43 58% 74%, #d39dbf 74% 86%, #5a2450 86% 97%, transparent 100%),
-      linear-gradient(180deg, #6e2f63 0%, #8c4880 22%, #6a2b5f 52%, #45163f 80%, #2a0a26 100%);
-    box-shadow: inset 0 0 0 1px rgba(255, 159, 203, .28), inset 0 2px 0 rgba(255, 220, 238, .22), 0 8px 12px -4px rgba(10, 0, 8, .6); }
-  .dv-b.fold::after { content: ''; position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 21px; height: 2px; pointer-events: none; border-radius: 2px; background: rgba(255, 225, 240, .16); }   /* 말이 윗면 반짝 */
-  .dv-fold { display: none; position: absolute; right: 10px; bottom: 10px; align-items: center; justify-content: center; gap: 3px; margin: 0; height: 26px; padding: 0 7px 0 11px; border: 0; border-radius: 999px; cursor: pointer;
-    background: rgba(255, 255, 255, .08); color: #ffd0e6; font: 700 11.5px/1 var(--font-body); box-shadow: inset 0 0 0 1px rgba(255, 159, 203, .38); -webkit-tap-highlight-color: transparent; }   /* 내용 상자 오른쪽 아래 작은 알약 */
-  .dv-fold svg { width: 13px; height: 13px; transition: transform .3s; }
+  .dv-b.fold, .dv-b.open { position: relative; margin-bottom: 36px; padding-bottom: 24px; }   /* 아래 가운데 동그란 버튼이 상자 테두리에 반쯤 걸치고 · 그 밑에 '더보기' 글자 → 그만큼 띄움 */
+  /* 더보기 / 접기: 상자 아래 가운데, 테두리에 반쯤 걸친 분홍 동그라미 + 아래 작은 글자 */
+  .dv-fold { display: none; position: absolute; z-index: 2; left: 50%; bottom: -36px; transform: translateX(-50%); flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+    color: #ff9ec8; font: 800 11.5px/1.2 var(--font-body); -webkit-tap-highlight-color: transparent; }
+  .dv-fold svg { box-sizing: border-box; width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: linear-gradient(180deg, #e8559a, #c93579); color: #fff;
+    box-shadow: 0 0 0 3px #4a1a43, 0 0 0 4.5px rgba(255, 158, 200, .35), 0 3px 6px rgba(20, 2, 18, .4); transition: transform .3s; }
   .dv-b.fold .dv-fold, .dv-b.open .dv-fold { display: flex; }
-  .dv-b.fold .dv-fold { z-index: 2; bottom: -6px; right: 28px; background: #8a477d; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 200, 228, .45), 0 2px 0 rgba(30, 4, 26, .45); }   /* 펼치기: 말이 위에 붙은 꼬리표처럼 */
   .dv-b.open .dv-fold svg { transform: rotate(180deg); }
-  .dv-fold:active { transform: translateY(1px); }
+  .dv-fold:active svg { filter: brightness(.92); }
   /* <마커>: 바깥 = 아래 물결 밑줄 (단색 · 낮고 얇게 · 왼쪽부터 매끈하게 시작) / 안쪽 글자 = 금색 → 분홍 그라데이션 (5글자 폭마다 반복) · 글꼴 · 굵기 · 크기는 그대로 */
   mark.hl { font: inherit; color: inherit; padding: 0 0 2px; margin: 0; border-radius: 0; text-shadow: none;
     background: linear-gradient(#ff9ec4, #ff9ec4) 0 calc(100% - 1px) / 100% 1.5px no-repeat;   /* 밑줄: 한 줄 곧은 선 (글자 쪽으로 1px 올림) */
@@ -1332,7 +1322,8 @@
 
   // ---------- 화면 ----------
   var ICON_AI = '<svg id="acAiI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.4c0-1.3 1-2.3 2.3-2.3h7.6c1.3 0 2.3 1 2.3 2.3v4.4c0 1.3-1 2.3-2.3 2.3H9.4l-3 2.5v-2.5h-.5c-1.3 0-2.3-1-2.3-2.3z"/><path d="M18.4 8.6h.3c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2h-.4v2.2l-2.7-2.2h-3.5c-.9 0-1.6-.5-1.9-1.2"/><path d="M7.4 8.6h.01M10.1 8.6h.01" stroke-width="2.8"/></svg>';   // AI 댓글 버튼 (말풍선 두 개 · 주고받는 느낌)
-  var AI_GEM = '<svg viewBox="0 0 32 32"><path d="M9.5 6.5h13l5 6.2L16 27.5 4.5 12.7z" fill="#d9a6ff" stroke="#6a3f9a" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 12.7h23" stroke="#6a3f9a" stroke-width="1.4"/><path d="M9.5 6.5l1.8 6.2L16 27.5" fill="none" stroke="#9b6fd0" stroke-width="1.1"/><path d="M10.2 8.4l1.6 3.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".85"/><path d="M24.5 7.6l1.5 2-1.9.4" fill="#fff3c4" stroke="#6a3f9a" stroke-width="1" stroke-linejoin="round"/><rect x="10.4" y="15.4" width="4.4" height="3.2" rx="1.3" fill="#fff" stroke="#3a1f5c" stroke-width=".7"/><rect x="17.2" y="15.4" width="4.4" height="3.2" rx="1.3" fill="#fff" stroke="#3a1f5c" stroke-width=".7"/><rect x="12.6" y="15.4" width="2.2" height="3.2" rx="1" fill="#2a1240"/><rect x="17.2" y="15.4" width="2.2" height="3.2" rx="1" fill="#2a1240"/><path d="M15 20.2h2" stroke="#3a1f5c" stroke-width="1.3" stroke-linecap="round"/></svg>';   // 젬미니 = 귀퉁이 살짝 깨진 플라스틱 보석 (로고 아님)
+  var AI_GEM = '<svg viewBox="0 0 32 32"><path d="M9.5 6.5h13l5 6.2L16 27.5 4.5 12.7z" fill="#d9a6ff" stroke="#6a3f9a" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 12.7h23" stroke="#6a3f9a" stroke-width="1.4"/><path d="M9.5 6.5l1.8 6.2L16 27.5" fill="none" stroke="#9b6fd0" stroke-width="1.1"/><path d="M10.2 8.4l1.6 3.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".85"/><path d="M24.5 7.6l1.5 2-1.9.4" fill="#fff3c4" stroke="#6a3f9a" stroke-width="1" stroke-linejoin="round"/><rect x="10.4" y="16" width="4.4" height="2.2" rx=".9" fill="#fff" stroke="#3a1f5c" stroke-width=".7"/><rect x="17.2" y="16" width="4.4" height="2.2" rx=".9" fill="#fff" stroke="#3a1f5c" stroke-width=".7"/><rect x="12.6" y="16" width="2.2" height="2.2" rx=".7" fill="#2a1240"/><rect x="17.2" y="16" width="2.2" height="2.2" rx=".7" fill="#2a1240"/><path d="M15 20.2h2" stroke="#3a1f5c" stroke-width="1.3" stroke-linecap="round"/></svg>';   // 젬미니 = 귀퉁이 살짝 깨진 플라스틱 보석 (로고 아님)
+  var AI_LLAMA = '<svg viewBox="0 0 32 32"><path d="M9.5 9 8 2.5l4 4.5M22.5 9 24 2.5 20 7" fill="#fff6e6" stroke="#7a6248" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 28V16c0-5 2.6-8 6-8s6 3 6 8v12" fill="#fff6e6" stroke="#7a6248" stroke-width="1.5"/><path d="M11 9.6c.8-2.6 3-3.8 5-3.4 2.4-.6 4.6 1 5 3.6-1.4-.8-2.8-.8-3.8 0-.8-1-2.2-1.2-3.2-.4-1-.6-2-.6-3 .2z" fill="#f2d6b0" stroke="#7a6248" stroke-width="1"/><path d="M11.4 15.6h3M17.6 15.6h3" stroke="#3a2b1e" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="16.6" r="1" fill="#3a2b1e"/><circle cx="19" cy="16.6" r="1" fill="#3a2b1e"/><ellipse cx="16" cy="21.4" rx="3.4" ry="2.4" fill="#f2d6b0"/><path d="M15 21h2M16 21v1.6" stroke="#3a2b1e" stroke-width="1" stroke-linecap="round"/><circle cx="11.4" cy="19" r="1.1" fill="#ffb7cf" opacity=".8"/><circle cx="20.6" cy="19" r="1.1" fill="#ffb7cf" opacity=".8"/></svg>';   // 라마형 = 키 큰 라마 형 (로고 아님)
   var AI_CLOUD = '<svg viewBox="0 0 32 32"><path d="M9.4 24.5h13.4a5.4 5.4 0 0 0 .9-10.7 7.3 7.3 0 0 0-14-1.3 6 6 0 0 0-.3 12z" fill="#fff" stroke="#8a6a9e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="13.9" cy="15.4" r="2.5" fill="#fff" stroke="#2b2133" stroke-width="1.1"/><circle cx="18.6" cy="15.4" r="2.5" fill="#fff" stroke="#2b2133" stroke-width="1.1"/><circle cx="14.6" cy="15.2" r="1" fill="#2b2133"/><circle cx="17.9" cy="15.2" r="1" fill="#2b2133"/><path d="M13.4 19.4c1.2-.9 4-.9 5.2 0 .3.9-.6 1.8-2.6 1.8s-2.9-.9-2.6-1.8z" fill="#ffb04a" stroke="#c2701e" stroke-width="1.1" stroke-linejoin="round"/><path d="M13.6 19.6c1.5.5 3.3.5 4.8 0" fill="none" stroke="#c2701e" stroke-width=".9"/><circle cx="10.4" cy="18.6" r="1.2" fill="#ffb7cf" opacity=".8"/><circle cx="21.8" cy="18.6" r="1.2" fill="#ffb7cf" opacity=".8"/></svg>';   // 클로둥 = 오리 부리 달린 구름 (로고 아님)
   var ICON_RCHK = '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6c1.7.8 3 2.1 4.3 4 2-4.2 5-7.6 9.7-10.1"/></svg>';   // 새로고침 끝 표시 (✓)
   var ICON_REFRESH = '<svg class="rr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
@@ -1561,7 +1552,7 @@
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(atOf(n)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '"><div class="dv-t">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
-      (txt ? '<button type="button" class="dv-fold"><span>펼치기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>' : "") + "</div>";
+      (txt ? '<button type="button" class="dv-fold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span>더보기</span></button>' : "") + "</div>";
   }
   function statusHtml() {
     if (state.err && !state.loading) return "실패";
@@ -1669,19 +1660,19 @@
     var b = document.querySelector("#acCard .dv-b"), t = b && b.querySelector(".dv-t"); if (!t || b.classList.contains("none")) return;
     var long = t.scrollHeight > 300;
     b.classList.toggle("fold", long && !foldMap[id]); b.classList.toggle("open", long && !!foldMap[id]);
-    var fs = b.querySelector(".dv-fold span"); if (fs) fs.textContent = foldMap[id] ? "말기" : "펼치기";
+    var fs = b.querySelector(".dv-fold span"); if (fs) fs.textContent = foldMap[id] ? "접기" : "더보기";
   }
   $("acCard").addEventListener("click", function (e) {
     var f = e.target.closest(".dv-fold"); if (!f) return;
     var b = f.closest(".dv-b"), t = b.querySelector(".dv-t"), dvIn = document.querySelector("#acSheet .dvIn");
     if (b.classList.contains("fold")) {                                   // 펼치기: 지금 높이에서 끝까지 스르륵
       foldMap[state.act] = 1; saveFold();
-      b.classList.remove("fold"); b.classList.add("open"); f.querySelector("span").textContent = "말기";
+      b.classList.remove("fold"); b.classList.add("open"); f.querySelector("span").textContent = "접기";
       dvIn.scrollTo({ top: Math.max(0, b.offsetTop - document.querySelector("#acSheet .dvTop").offsetHeight - 8), behavior: "smooth" });   // 내용 첫 줄이 맨 위로
       t.classList.add("reveal"); setTimeout(function () { t.classList.remove("reveal"); dvMoreSet(); }, 450);
     } else {                                                              // 접기: 내용 맨 위가 보이게 올려 줌
       delete foldMap[state.act]; saveFold(); t.style.maxHeight = "";
-      b.classList.remove("open"); b.classList.add("fold"); f.querySelector("span").textContent = "펼치기";
+      b.classList.remove("open"); b.classList.add("fold"); f.querySelector("span").textContent = "더보기";
       var top = b.offsetTop - document.querySelector("#acSheet .dvTop").offsetHeight - 10;
       if (dvIn.scrollTop > top) dvIn.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
       setTimeout(dvMoreSet, 50);
@@ -1841,7 +1832,7 @@
   // AI 댓글: 시트 F열 (젬: … / 클: …) → 말풍선에 두 친구가 한마디씩
   $("acAiBtn").querySelector(".bi").innerHTML = ICON_AI;
   function aiFill(n) {
-    var a = (n && n.ai) || {}, rows = [["g", "젬미니", AI_GEM, a.g], ["c", "클로둥", AI_CLOUD, a.c]].filter(function (r) { return r[3]; }), k = 0;
+    var a = (n && n.ai) || {}, rows = [["g", "젬미니", AI_GEM, a.g], ["c", "클로둥", AI_CLOUD, a.c], ["l", "라마형", AI_LLAMA, a.l]].filter(function (r) { return r[3]; }), k = 0;
     $("acAi").innerHTML = '<div class="aih">AI 댓글</div><div class="ail">' +
       (rows.length ? rows.map(function (r) { return '<div class="aic ' + r[0] + '" style="--i:' + (k++) + '"><span class="av">' + r[2] + '</span><div class="ab"><b>' + r[1] + "</b><p>" + marks(esc(r[3])) + "</p></div></div>"; }).join("")
         : '<div class="aie">아직 남긴 댓글이 없어요</div>') + "</div>";
@@ -2595,7 +2586,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "긴 공지: 종이가 아래로 둘둘 말림";
+  var UPD_NOTE = "AI 친구 라마형 · 더보기 버튼";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

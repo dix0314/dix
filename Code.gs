@@ -13,6 +13,7 @@
 //      → F AI 댓글: 소식 창의 [AI 댓글] 말풍선에 나옴 · 이렇게 적음 (줄바꿈 = Ctrl+Enter)
 //               젬: 젬미니(싸구려 보석)가 남길 말   (젬미니: 라고 써도 됨)
 //               클: 클로둥(오리 구름)이 남길 말   (클로둥: 이라고 써도 됨)
+//               라: 라마형(키 큰 라마 형)이 남길 말   (라마형: 이라고 써도 됨)
 //               (한 사람 말이 여러 줄이어도 됨 · 다음 '젬:' '클:' 이 나올 때까지 이어짐 · 비우면 '아직 남긴 댓글이 없어요')
 //      → G 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
@@ -263,12 +264,12 @@ function rowToNotice_(r, tz, seen) {
   };
 }
 
-// F AI 댓글 칸 → { g: "젬 말", c: "클 말" } (줄 맨 앞 '젬:' '클:' 로 나눔 · 다음 이름이 나올 때까지 여러 줄 이어짐 · 이름 없이 시작한 줄은 버림)
+// F AI 댓글 칸 → { g: "젬미니 말", c: "클로둥 말", l: "라마형 말" } (줄 맨 앞 '젬:' '클:' 로 나눔 · 다음 이름이 나올 때까지 여러 줄 이어짐 · 이름 없이 시작한 줄은 버림)
 function aiOf_(x) {
   const out = {}; let cur = "";
   String(x == null ? "" : x).replace(/\r/g, "").split("\n").forEach(function (line) {
-    const m = /^\s*(젬미니|젬|클로둥|클)\s*[:：]\s?(.*)$/.exec(line);   // 젬: · 젬미니: / 클: · 클로둥: 다 됨
-    if (m) { cur = m[1].charAt(0) === "젬" ? "g" : "c"; out[cur] = (out[cur] ? out[cur] + "\n" : "") + m[2]; }
+    const m = /^\s*(젬미니|젬|클로둥|클|라마형|라)\s*[:：]\s?(.*)$/.exec(line);   // 젬: · 젬미니: / 클: · 클로둥: 다 됨
+    if (m) { cur = { "젬": "g", "클": "c", "라": "l" }[m[1].charAt(0)]; out[cur] = (out[cur] ? out[cur] + "\n" : "") + m[2]; }
     else if (cur) out[cur] += "\n" + line;
   });
   Object.keys(out).forEach(function (k) { out[k] = out[k].trim(); if (!out[k]) delete out[k]; });
