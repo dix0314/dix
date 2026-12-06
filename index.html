@@ -16,8 +16,9 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.06e";</script>
+<script>var APP_VERSION = "2026.12.06f";</script>
 <meta name="theme-color" content="#3b1a3a">
+<meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="딕스Dix">
@@ -60,7 +61,7 @@
     --sh-pad: 19px; --sh-top: 12px; --sh-note: 14px; --sh-btn: 11px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--bg); overflow-x: clip; }
+  html { background: var(--bg); overflow-x: clip; color-scheme: dark; }
   body { overflow-x: clip; }
   body.locked { position: fixed; left: 0; right: 0; overflow: hidden; }   /* 창이 열렸을 때 뒤 화면 고정 */   /* 찢거나 떨어지는 조각이 화면 밖으로 나가도 옆으로 밀리지 않게 */
   body { margin: 0; min-height: 100vh; font-family: var(--font-body); color: var(--ink); font-size: 16px; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums;
@@ -333,16 +334,16 @@
   /* 아이폰 · 아이패드: 글자 테두리(text-stroke) 를 그리면 마지막 글자만 굵어 보임 → 딱딱한 그림자 8방향으로 테두리를 대신 그림 */
   html.ios .chunky { -webkit-text-stroke: 0; paint-order: normal;
     text-shadow: -.9px 0 0 #3a0f33, .9px 0 0 #3a0f33, 0 -.9px 0 #3a0f33, 0 .9px 0 #3a0f33, -.7px -.7px 0 #3a0f33, .7px -.7px 0 #3a0f33, -.7px .7px 0 #3a0f33, .7px .7px 0 #3a0f33, 0 3px 0 rgba(50, 10, 42, .75); }
-  /* 티켓 제목: 에스코어드림 굵게 + 픽셀 테두리 (번지지 않는 네모난 2px 테두리 + 오른쪽 아래로 계단처럼 2px 더) · 테두리 색 = 티켓 색을 아주 어둡게
-     · 그림자를 겹쳐 그리는 방식이라 아이폰에서도 똑같이 보임 */
-  .tk { --tto: #2a0822; }
-  @supports (color: color-mix(in srgb, red, blue)) { .tk { --tto: color-mix(in srgb, var(--c2, #2a0822) 40%, #12020e); } }
-  .tk .tt, html.ios .tk .tt { font-family: var(--font-body); font-weight: 800; -webkit-text-stroke: 0; paint-order: normal; filter: none; letter-spacing: .3px;
-    text-shadow: -2px -2px 0 var(--tto), 0 -2px 0 var(--tto), 2px -2px 0 var(--tto), -2px 0 0 var(--tto), 2px 0 0 var(--tto), -2px 2px 0 var(--tto), 0 2px 0 var(--tto), 2px 2px 0 var(--tto),
-      3px 3px 0 var(--tto), 4px 4px 0 var(--tto), 4px 3px 0 var(--tto), 3px 4px 0 var(--tto), 0 4px 0 var(--tto), 1px 4px 0 var(--tto); }
+  /* 티켓 제목: 에스코어드림 굵게 + 가는 테두리(1.5px) + 아래로 살짝 떨어지는 그림자 · 테두리 색 = 티켓 색을 아주 어둡게
+     · 번지지 않는 그림자를 겹쳐 그리는 방식이라 아이폰에서도 똑같이 보임 */
+  .tk { --tto: #2a0822; --tdash: rgba(255, 222, 238, .55); }
+  @supports (color: color-mix(in srgb, red, blue)) { .tk { --tto: color-mix(in srgb, var(--c2, #2a0822) 40%, #12020e); --tdash: color-mix(in srgb, var(--edge, #ffdeee) 85%, transparent); } }
+  .tk .tt, html.ios .tk .tt { font-family: var(--font-body); font-weight: 800; -webkit-text-stroke: 0; paint-order: normal; filter: none; letter-spacing: .2px;
+    text-shadow: -1.5px -1.5px 0 var(--tto), 0 -1.5px 0 var(--tto), 1.5px -1.5px 0 var(--tto), -1.5px 0 0 var(--tto), 1.5px 0 0 var(--tto), -1.5px 1.5px 0 var(--tto), 0 1.5px 0 var(--tto), 1.5px 1.5px 0 var(--tto),
+      0 3px 0 var(--tto); }
   .tk .tt { position: absolute; z-index: 2; left: 15px; top: 10px; right: 12px; padding: 2px 4px 6px 2px; font-size: 20.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 제목 아래 점선 (글자 길이만큼) */
-  .tk .tt > span { padding-bottom: 5px; background: repeating-linear-gradient(90deg, rgba(255, 222, 238, .55) 0 5px, transparent 5px 8px) 0 100% / 100% 2px no-repeat; }
+  .tk .tt > span { padding-bottom: 5px; background: repeating-linear-gradient(90deg, var(--tdash) 0 5px, transparent 5px 8px) 0 100% / 100% 2px no-repeat; }   /* 색 = 티켓 테두리 색 */
   .tk .ex { position: absolute; z-index: 2; left: 15px; right: 26%; top: 47px; font: 600 12.5px/1.5 var(--font-body);
     white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -421,6 +422,7 @@
     .tk .mi { left: calc(50% - 3px + 1px); width: min(calc(50% - 19px), 70px); justify-content: space-between; gap: 0; }   /* 도장 오른쪽 5px 부터 · 오른쪽 톱니 앞 22px 까지 (공유 · 표정을 살짝 왼쪽으로) */
   }
   /* 좁은 떼는 칸(작은 화면): 얼굴 · 도장을 조금 작게 */
+  html:not(.pc) .tk .fc { top: calc(50% - 47px); }   /* 휴대폰: 얼굴을 6px 아래로 (PC 는 그대로) */
   @container (max-width: 96px) { .tk .fc { width: 54px; height: 54px; left: calc(50% - 3px - 27px); top: calc(50% - 53px); }
     .tk .md { left: calc(50% - 3px - 41.5px); top: calc(50% + 13px); width: 42px; } .tk .md svg { width: 42px; height: 42px; } .tk .mi { left: calc(50% - 3px + 3.5px); top: calc(50% + 28px); width: 38px; height: 12px; } .mi i { width: 12px; height: 12px; } }
   /* ---------- 순서 바꾸기 (꾹 누르면): 티켓끼리 · SNS 아이콘끼리 끌어서 옮김 ---------- */
@@ -499,21 +501,23 @@
   .pile span.b img.p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.75) saturate(.85); }   /* 떨어진 공지: 살짝 어둡게 */
   .pile span.b::after { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2.5px rgba(255, 244, 250, .92); pointer-events: none; }   /* 테두리: 늘 보이게 */
   .pile span.b img.f { position: relative; z-index: 1; width: 36px; height: 36px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); }
-  .pile span.b::before { content: ''; position: absolute; z-index: 3; top: 4px; right: 7px; width: 7.5px; height: 17px; pointer-events: none;   /* 시무룩 ll (길이 다른 두 줄) */
-    background: linear-gradient(rgba(235, 240, 255, .92) 0 0) 0 0 / 2.2px 17px no-repeat, linear-gradient(rgba(235, 240, 255, .92) 0 0) 100% 0 / 2.2px 11px no-repeat;
-    -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); filter: drop-shadow(0 0 1px rgba(30, 6, 40, .6)); }
-  .pile button.new { animation: pileIn 1s linear both; }        /* 위에서 떨어져 → 무더기에 툭 부딪혀 살짝 튀고 → 자리 잡음 */
+  .pile span.b::before { content: ''; position: absolute; z-index: 3; inset: 0 0 auto 0; height: 62%; pointer-events: none;   /* 시무룩: 위에서 내려오는 푸르스름한 그늘 + 길이가 다른 세로줄 4개 */
+    background: linear-gradient(rgba(214, 226, 255, .9) 0 0) 11px 0 / 2px 17px no-repeat, linear-gradient(rgba(214, 226, 255, .9) 0 0) 17px 0 / 2px 11px no-repeat,
+      linear-gradient(rgba(214, 226, 255, .9) 0 0) 23px 0 / 2px 15px no-repeat, linear-gradient(rgba(214, 226, 255, .9) 0 0) 29px 0 / 2px 8px no-repeat,
+      linear-gradient(rgba(58, 52, 140, .62), rgba(58, 52, 140, 0));
+    -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); }
+  .pile button.new { animation: pileIn 1.05s linear both; }        /* 화면 왼쪽 밖에서 빙글 돌며 날아와 → 무더기에 툭 부딪혀 살짝 튀고 → 자리 잡음 (--fx = 화면 왼쪽 끝까지 거리) */
   @keyframes pileIn {
-    0% { transform: translateY(-230px) rotate(calc(var(--tr) * -4)); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
-    10% { opacity: 1; }
-    52% { transform: translateY(0) rotate(calc(var(--tr) * 1.6)); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
-    70% { transform: translateY(-16px) rotate(calc(var(--tr) * .6)); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
-    84% { transform: translateY(0) rotate(var(--tr)); }
-    92% { transform: translateY(-3px) rotate(var(--tr)); }
+    0% { transform: translate(var(--fx, -260px), -90px) rotate(calc(var(--tr) - 400deg)); animation-timing-function: cubic-bezier(.25, .5, .55, 1); }
+    38% { transform: translate(calc(var(--fx, -260px) * .42), -135px) rotate(calc(var(--tr) - 190deg)); animation-timing-function: cubic-bezier(.45, 0, .9, .55); }
+    66% { transform: translate(0, 0) rotate(calc(var(--tr) * 1.6)); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    79% { transform: translate(3px, -14px) rotate(calc(var(--tr) * .6)); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
+    90% { transform: translate(0, 0) rotate(var(--tr)); }
+    95% { transform: translateY(-3px) rotate(var(--tr)); }
     100% { transform: rotate(var(--tr)); } }
-  .pile.hit button[data-tot]:not(.new) { animation: pileBump .5s .5s ease-out; }    /* 떨어진 카드가 닿을 때 아래 카드들이 움찔 */
+  .pile.hit button[data-tot]:not(.new) { animation: pileBump .5s .69s ease-out; }    /* 떨어진 카드가 닿을 때 아래 카드들이 움찔 */
   @keyframes pileBump { 0%, 100% { transform: rotate(var(--tr)); } 30% { transform: translateY(3px) rotate(calc(var(--tr) * .7)); } 60% { transform: translateY(-1px) rotate(var(--tr)); } }
-  .pile.hit .wr { animation: wrPop .5s .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .pile.hit .wr { animation: wrPop .5s .69s cubic-bezier(.3, 1.6, .5, 1) both; }
   .pile button[data-tot]:active { transform: rotate(var(--tr)) translateY(2px) scale(.96); }
   @media (hover: hover) { .pile button[data-tot]:hover { transform: rotate(0deg) translateY(-5px) scale(1.06); z-index: 50 !important; } }
   /* 찢는 중 · 찢어진 티켓: 바깥 장식(압정 · 홈 테두리 · 빛 · 그림자)은 숨기고 두 조각만 */
@@ -535,7 +539,7 @@
     padding: var(--sh-pad) 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
   .sheetbg.open .sheet { transform: none; }
   .sheetbg:not(.open) .sheet.dv { transform: translateY(calc(100% + 100px)); }   /* 닫힌 뒤 위로 삐죽 나온 딕스 머리도 화면 밖 */
-  .sheet h3 { margin: 0; font: 700 20px var(--font-title); position: relative; padding-left: 13px; line-height: 1.15; color: #fff; }
+  .sheet h3 { margin: 0; font: 800 20px var(--font-body); letter-spacing: -.2px; position: relative; padding-left: 13px; line-height: 1.15; color: #fff; }
   .sheet h3::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 1px; width: 4px; border-radius: 2px; background: var(--hot); }
   .achead { display: flex; align-items: center; gap: 10px; }
   .achead h3 { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1768,6 +1772,8 @@
       html +
       (n > 1 ? '<span class="wr" style="left:' + Math.min(W - 92, W / 2 + (rows[rows.length - 1] - 1) / 2 * STEP + 36) + "px;top:" + Math.max(0, topY - 8) + 'px">와르르<span class="sigh">' + SIGH + "</span></span>"   // 맨 윗줄 오른쪽 카드 바깥에 (겹치지 않게) · …; 는 와르르 바로 오른쪽
         : '<span class="sigh" style="left:' + (W / 2 + gw / 2 + 8) + "px;top:" + (base - 24) + 'px">' + SIGH + "</span>") + "</div>";
+    var nb = box.querySelector("button.new");                              // 날아올 출발점 = 화면 왼쪽 밖 (카드 왼쪽 끝 + 70px 만큼 왼쪽)
+    if (nb) { var pz = zoomOf(nb.parentNode) || 1, pl = nb.parentNode.getBoundingClientRect().left / pz + parseFloat(nb.style.left); nb.style.setProperty("--fx", -Math.round(pl + 70) + "px"); }   // PC 확대 배율만큼 나눔
   }
   $("totBox").addEventListener("click", function (e) {
     if (e.target.closest(".allback")) {                                    // 모두 복구: 떨어진 공지를 한꺼번에 원래 자리로
@@ -1802,6 +1808,8 @@
     leavePend = false;
     slideList(function () { renderList(true); });
   }
+  // 화면 맨 아래 밖으로 완전히 빠질 만큼의 거리 (티켓이 화면 어디에 있든 · 돌아가며 떨어져도 모서리까지 안 보이게)
+  function outY(el) { var r = el.getBoundingClientRect(); return Math.round(Math.max(window.innerHeight - r.top, 0) + r.height + 160); }
   // 공지 떨어뜨리기: 압정에서 뚝 빠져서 화면 아래로 떨어짐 → T.T 로
   function dropTicket(el, id) {
     var s = swingOf(id); s.drag = false; s.v = 0; delete SW[id]; leaving++;
@@ -1814,7 +1822,7 @@
     var fall = el.animate([
       { transform: "rotate(" + a0 + "deg)" },
       { transform: "translateY(-10px) rotate(" + (a0 + dir * 4) + "deg)", offset: .12 },
-      { transform: "translate(" + dir * 40 + "px, " + (window.innerHeight + 200) + "px) rotate(" + (a0 + dir * 50) + "deg)" }
+      { transform: "translate(" + dir * 70 + "px, " + outY(el) + "px) rotate(" + (a0 + dir * 60) + "deg)" }
     ], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" });
     fall.onfinish = function () {
       leaveDone(id);
@@ -1955,7 +1963,7 @@
       delete SW[id]; swingNoClick = Date.now() + 900;
       if (navigator.vibrate) try { navigator.vibrate([30, 30, 50]); } catch (x) {}
       leaving++; sadFace(t); t.classList.add("torn"); t.style.zIndex = 40; t.style.pointerEvents = "none";
-      var H = window.innerHeight + 220, anims = [
+      var H = outY(t) + 40, anims = [
         ps[0] && ps[0].animate([{ transform: ps[0].style.transform || "none" }, { transform: "translate(-70px, " + H + "px) rotate(-28deg)" }], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" }),
         ps[1] && ps[1].animate([{ transform: ps[1].style.transform || "none" }, { transform: "translate(60px, " + H + "px) rotate(40deg)" }], { duration: 1050, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" })
       ].filter(Boolean);
@@ -2324,7 +2332,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "티켓 제목: 픽셀 테두리 · 점선";
+  var UPD_NOTE = "제목 · 점선 다듬기 · T.T 날아오기 · 다크 모드 막기";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
