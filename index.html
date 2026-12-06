@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.06a";</script>
+<script>var APP_VERSION = "2026.12.06b";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -164,27 +164,27 @@
     background: repeating-linear-gradient(-45deg, rgba(214, 92, 152, .14) 0 1.5px, transparent 1.5px 8px), #fbeef6;
     box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45); }
   #bandBox { isolation: isolate; min-height: calc(70px + env(safe-area-inset-top)); pointer-events: none; }   /* 자리는 늘 그대로 (줄어도 아래가 안 들썩임) · 띠 바깥 빈 곳은 눌러도 뒤로 통과 */
-  #bandBox .band { pointer-events: auto; width: calc(100% + 24px);
-    transition: width .5s cubic-bezier(.3, 1.05, .35, 1), height .5s cubic-bezier(.3, 1.05, .35, 1), margin .5s cubic-bezier(.3, 1.05, .35, 1), border-radius .5s, box-shadow .4s, background-color .4s; }
-  html.pc #bandBox .band, html.wide #bandBox .band, html.wideview #bandBox .band { width: calc(100% + 60px); }
-  #bandBox .bnsh { transition: opacity .3s; }
-  #bandBox .band .bl > div, #bandBox .band .br > div, #bandBox .band .bm, #bandBox .band h1 img, #bandBox .band .bc, #bandBox .band .sym, #bandBox .band .rf { transition: all .45s cubic-bezier(.3, 1.05, .35, 1); }
-  /* 줄어든 배너 (#bandBox.mini): 가운데 둥근 알약 · 유리처럼 뒤가 뿌옇게 비침 (어둡게가 아니라 살짝 투명하게) */
+  #bandBox .band { pointer-events: auto; }
+  /* 스크롤하면: 큰 배너는 살짝 위로 빠지며 사라지고, 미리 만들어 둔 작은 유리 알약(.bp)이 나타남
+     · 크기는 바꾸지 않고 투명도 · 위치만 움직임 → 배너 그림을 다시 그리지 않아서 휴대폰에서도 부드러움 */
+  #bandBox .band, #bandBox .bnsh { transition: opacity .3s ease, transform .4s cubic-bezier(.3, 1.05, .35, 1); will-change: opacity, transform; }
+  #bandBox.mini > .band:not(.bp) { opacity: 0; transform: translateY(-12px) scale(.98); pointer-events: none; }
   #bandBox.mini .bnsh { opacity: 0; }
-  #bandBox.mini .band { width: 236px; height: 46px; margin: calc(env(safe-area-inset-top) + 8px) auto 0; border-radius: 23px; -webkit-mask: none; mask: none;
+  /* 작은 유리 알약: 화면 맨 위에서 14px 떨어져 가운데 · 뒤가 뿌옇게 비침 (어둡게가 아니라 살짝 투명하게) */
+  html #bandBox .band.bp { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 14px); width: 236px; height: 46px; margin: 0; border-radius: 23px;
+    -webkit-mask: none; mask: none; opacity: 0; transform: translate(-50%, -10px) scale(.92); pointer-events: none;
     background: repeating-linear-gradient(-45deg, rgba(214, 92, 152, .12) 0 1.5px, transparent 1.5px 8px), rgba(251, 238, 246, .5);
-    -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
     box-shadow: inset 0 -3px 0 rgba(173, 63, 120, .3), 0 0 0 1.5px rgba(255, 255, 255, .75), 0 8px 18px rgba(20, 2, 18, .4); }
-  html #bandBox.mini .band { width: 236px; }   /* PC · 넓은 화면의 띠 폭 규칙보다 앞서게 */
-  #bandBox.mini .band .bl, #bandBox.mini .band .br { min-width: 0; }
-  #bandBox.mini .band .bl > div { padding: 0 14px 3px 12px; opacity: .8; }
-  #bandBox.mini .band .br > div { padding: 0 6px 3px 14px; opacity: .8; }
-  #bandBox.mini .band .bm { flex: 0 0 52px; min-width: 0; padding: 0 0 3px; }
-  #bandBox.mini .band h1 img { height: 20px; }
-  #bandBox.mini .band .bc { width: 32px; height: 32px; box-shadow: 0 0 0 1.5px #f07aab, 0 0 0 3.5px #fff, 0 2px 6px rgba(150, 40, 100, .25); }
-  #bandBox.mini .band .sym { width: 25px; height: 25px; }
-  #bandBox.mini .band .rf { height: 30px; padding: 0 3px; background: none; box-shadow: none; }
-  #bandBox.mini .band .rf .status, #bandBox.mini .band .wd { display: none; }
+  html #bandBox.mini .band.bp { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #bandBox .band.bp .bl, #bandBox .band.bp .br { min-width: 0; }
+  #bandBox .band.bp .bl > div { padding: 0 14px 3px 12px; opacity: .8; }
+  #bandBox .band.bp .br > div { padding: 0 6px 3px 14px; opacity: .8; }
+  #bandBox .band.bp .bm { flex: 0 0 52px; min-width: 0; padding: 0 0 3px; }
+  .band .lg { line-height: 0; } .band .lg img { display: block; height: 20px; width: auto; filter: drop-shadow(0 2px 0 rgba(60, 12, 50, .55)); -webkit-user-drag: none; }
+  #bandBox .band.bp .bc { width: 32px; height: 32px; box-shadow: 0 0 0 1.5px #f07aab, 0 0 0 3.5px #fff, 0 2px 6px rgba(150, 40, 100, .25); }
+  #bandBox .band.bp .sym { width: 25px; height: 25px; }
+  #bandBox .band.bp .rf { height: 30px; padding: 0 3px; background: none; box-shadow: none; }
   /* 배너 뒤에 옅게 깔린 흰 그림자 층 (띠 6px 아래): 안쪽(i)을 띠 모양으로 자르고, 바깥(.bnsh)째로 번지게 → 사선 조각 끝까지 통째로 부드럽게 */
   .bnsh { position: absolute; z-index: -1; left: -12px; right: -12px; top: 6px; height: calc(70px + env(safe-area-inset-top)); pointer-events: none; filter: blur(5px); }
   .bnsh i { position: absolute; inset: 0; background: var(--bandSh); }
@@ -1245,9 +1245,12 @@
   // 위 제목 띠: [딕스 심볼] 딕스Dix ··· [↔](모바일 넓은 화면) [✓ 07:21 ↻]
   function bandHtml() {
     var wbtn = canWiden() && !isPC() ? '<button class="wd" data-act="widen" title="' + (wideView ? "좁게 보기" : "넓게 보기") + '">' + (wideView ? ICON_NARROW : ICON_WIDEN) + "</button>" : "";
+    var pill = '<div class="band bp"><div class="bl"><div><span class="lg"><img src="img/logo.svg" alt=""></span></div></div>' +   // 스크롤했을 때의 작은 유리 알약
+      '<div class="bm"><span class="bc"><img class="sym" src="img/symbol.svg" alt=""></span></div>' +
+      '<div class="br"><div><button class="rf" data-act="refresh" aria-label="새로고침"><span class="ic">' + ICON_REFRESH + "</span></button></div></div></div>";
     return '<div class="bnsh" aria-hidden="true"><i></i></div><div class="band"><div class="bl"><div><h1><img src="img/logo.svg" alt="딕스Dix"></h1></div></div>' +
       '<div class="bm"><span class="bc"><img class="sym" src="img/symbol.svg" alt=""></span></div>' +
-      '<div class="br"><div>' + wbtn + '<button class="rf' + (state.loading ? " spin" : "") + '" data-act="refresh" aria-label="새로고침"><span class="status"></span><span class="ic">' + ICON_REFRESH + "</span></button></div></div></div>";
+      '<div class="br"><div>' + wbtn + '<button class="rf' + (state.loading ? " spin" : "") + '" data-act="refresh" aria-label="새로고침"><span class="status"></span><span class="ic">' + ICON_REFRESH + "</span></button></div></div></div>" + pill;
   }
 
   // ---------- 남은 시간 ----------
@@ -1391,8 +1394,7 @@
     return state.lastLoad ? ICON_OK + "<span>" + hhmm(state.lastLoad) + "</span>" : "";
   }
   function updateStatus() {
-    var rb = document.querySelector(".band .rf");
-    if (rb) rb.classList.toggle("spin", !!state.loading);
+    Array.prototype.forEach.call(document.querySelectorAll(".band .rf"), function (rb) { rb.classList.toggle("spin", !!state.loading); });   // 큰 띠 · 알약 둘 다
     var el = document.querySelector(".band .status");
     if (!el) return;
     el.innerHTML = statusHtml();
@@ -2283,7 +2285,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "스크롤하면 배너가 유리 알약으로 · 공유 주소로 바로 열기";
+  var UPD_NOTE = "유리 알약 배너: 더 부드럽게 · 위치 조정";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
