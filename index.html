@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.06b";</script>
+<script>var APP_VERSION = "2026.12.06c";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -165,21 +165,24 @@
     box-shadow: inset 0 -4px 0 rgba(173, 63, 120, .45); }
   #bandBox { isolation: isolate; min-height: calc(70px + env(safe-area-inset-top)); pointer-events: none; }   /* 자리는 늘 그대로 (줄어도 아래가 안 들썩임) · 띠 바깥 빈 곳은 눌러도 뒤로 통과 */
   #bandBox .band { pointer-events: auto; }
-  /* 스크롤하면: 큰 배너는 살짝 위로 빠지며 사라지고, 미리 만들어 둔 작은 유리 알약(.bp)이 나타남
-     · 크기는 바꾸지 않고 투명도 · 위치만 움직임 → 배너 그림을 다시 그리지 않아서 휴대폰에서도 부드러움 */
-  #bandBox .band, #bandBox .bnsh { transition: opacity .3s ease, transform .4s cubic-bezier(.3, 1.05, .35, 1); will-change: opacity, transform; }
-  #bandBox.mini > .band:not(.bp) { opacity: 0; transform: translateY(-12px) scale(.98); pointer-events: none; }
-  #bandBox.mini .bnsh { opacity: 0; }
-  /* 작은 유리 알약: 화면 맨 위에서 14px 떨어져 가운데 · 뒤가 뿌옇게 비침 (어둡게가 아니라 살짝 투명하게) */
-  html #bandBox .band.bp { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 14px); width: 236px; height: 46px; margin: 0; border-radius: 23px;
-    -webkit-mask: none; mask: none; opacity: 0; transform: translate(-50%, -10px) scale(.92); pointer-events: none;
-    background: repeating-linear-gradient(-45deg, rgba(214, 92, 152, .12) 0 1.5px, transparent 1.5px 8px), rgba(251, 238, 246, .5);
-    -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
-    box-shadow: inset 0 -3px 0 rgba(173, 63, 120, .3), 0 0 0 1.5px rgba(255, 255, 255, .75), 0 8px 18px rgba(20, 2, 18, .4); }
-  html #bandBox.mini .band.bp { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  /* 스크롤하면: 큰 배너 크기 그대로인 알약이 가운데로 '쭉 모이며' 작아짐 · 맨 위로 오면 알약이 다시 '쭉 늘어나' 큰 배너가 됨
+     · 크기는 transform(늘이고 줄이기)으로만 움직임 → 배너 그림을 다시 그리지 않아서 휴대폰에서도 부드러움
+     · 늘어날 크기 · 위치(--bsx --bsy --bpx --bpy)는 화면 폭에 맞춰 스크립트가 재 둠 */
+  #bandBox > .band:not(.bp) { transition: opacity .14s ease .2s; will-change: opacity; }   /* 펴질 때: 알약이 거의 다 늘어난 뒤 큰 배너가 나타남 */
+  #bandBox.mini > .band:not(.bp) { opacity: 0; pointer-events: none; transition: opacity .12s ease; }   /* 접힐 때: 바로 알약으로 바뀜 */
+  #bandBox .bnsh { transition: opacity .2s ease .26s; }
+  #bandBox.mini .bnsh { opacity: 0; transition: opacity .12s ease; }
+  /* 작은 알약: 화면 맨 위에서 14px 떨어져 가운데 · 투명하지 않게 (큰 배너와 같은 바탕) */
+  html #bandBox .band.bp { position: absolute; left: calc(50% - 118px); top: calc(env(safe-area-inset-top) + 14px); width: 236px; height: 46px; margin: 0; border-radius: 23px;
+    -webkit-mask: none; mask: none; opacity: 0; pointer-events: none; transform-origin: 50% 50%;
+    transform: translate(var(--bpx, 0px), var(--bpy, 0px)) scale(var(--bsx, 1.6), var(--bsy, 1.5));
+    transition: transform .3s cubic-bezier(.55, 0, .35, 1), opacity .1s linear .3s; will-change: transform, opacity;
+    background: repeating-linear-gradient(-45deg, rgba(214, 92, 152, .14) 0 1.5px, transparent 1.5px 8px), #fbeef6;
+    box-shadow: inset 0 -3px 0 rgba(173, 63, 120, .38), 0 0 0 1.5px rgba(255, 255, 255, .8), 0 8px 18px rgba(20, 2, 18, .4); }
+  html #bandBox.mini .band.bp { opacity: 1; transform: none; pointer-events: auto; transition: transform .48s cubic-bezier(.3, 1.22, .45, 1), opacity .05s linear; }   /* 모일 때 살짝 쫀득하게 */
   #bandBox .band.bp .bl, #bandBox .band.bp .br { min-width: 0; }
-  #bandBox .band.bp .bl > div { padding: 0 14px 3px 12px; opacity: .8; }
-  #bandBox .band.bp .br > div { padding: 0 6px 3px 14px; opacity: .8; }
+  #bandBox .band.bp .bl > div { padding: 0 14px 3px 12px; }
+  #bandBox .band.bp .br > div { padding: 0 6px 3px 14px; }
   #bandBox .band.bp .bm { flex: 0 0 52px; min-width: 0; padding: 0 0 3px; }
   .band .lg { line-height: 0; } .band .lg img { display: block; height: 20px; width: auto; filter: drop-shadow(0 2px 0 rgba(60, 12, 50, .55)); -webkit-user-drag: none; }
   #bandBox .band.bp .bc { width: 32px; height: 32px; box-shadow: 0 0 0 1.5px #f07aab, 0 0 0 3.5px #fff, 0 2px 6px rgba(150, 40, 100, .25); }
@@ -1200,7 +1203,17 @@
   //  → 20초마다 새로 받아도, 사진이 도착해도, 다른 티켓의 사진이 다시 그려지며 깜빡이지 않음
   var lastSig = {}, lastOrder = "";
   function render() { renderBand(); renderList(true); }
-  function renderBand() { $("bandBox").innerHTML = bandHtml(); updateStatus(); }
+  function renderBand() { $("bandBox").innerHTML = bandHtml(); updateStatus(); bandFit(); }
+  // 알약이 큰 배너 크기로 늘어날 때의 배율 · 위치 (화면 폭마다 다름 · PC처럼 아주 넓으면 글자가 너무 늘지 않게 가로 배율을 줄임)
+  function bandFit() {
+    var bb = $("bandBox"), b = bb && bb.querySelector(".band:not(.bp)"), p = bb && bb.querySelector(".band.bp");
+    if (!b || !p || !b.offsetWidth) return;
+    var sy = b.offsetHeight / 46, sx = Math.min(b.offsetWidth / 236, sy * 1.15);
+    bb.style.setProperty("--bsx", sx.toFixed(3)); bb.style.setProperty("--bsy", sy.toFixed(3));
+    bb.style.setProperty("--bpx", (b.offsetLeft + b.offsetWidth / 2 - p.offsetLeft - 118).toFixed(1) + "px");
+    bb.style.setProperty("--bpy", (b.offsetTop + b.offsetHeight / 2 - p.offsetTop - 23).toFixed(1) + "px");
+  }
+  window.addEventListener("resize", function () { requestAnimationFrame(bandFit); });
   function renderList(force) {
     if (editing) { editPend = true; return; }                              // 순서 바꾸는 중엔 다시 그리지 않음 (끝나면 그림)
     if (leaving && !force) { leavePend = true; return; }                  // 공지가 날아가는 중: 끝나고 한 번에 그림
@@ -2285,7 +2298,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "유리 알약 배너: 더 부드럽게 · 위치 조정";
+  var UPD_NOTE = "위 배너: 쭉 모이고 쭉 늘어나게 · 알약 불투명";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
