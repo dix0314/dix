@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.06c";</script>
+<script>var APP_VERSION = "2026.12.06d";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -168,15 +168,17 @@
   /* 스크롤하면: 큰 배너 크기 그대로인 알약이 가운데로 '쭉 모이며' 작아짐 · 맨 위로 오면 알약이 다시 '쭉 늘어나' 큰 배너가 됨
      · 크기는 transform(늘이고 줄이기)으로만 움직임 → 배너 그림을 다시 그리지 않아서 휴대폰에서도 부드러움
      · 늘어날 크기 · 위치(--bsx --bsy --bpx --bpy)는 화면 폭에 맞춰 스크립트가 재 둠 */
-  #bandBox > .band:not(.bp) { transition: opacity .14s ease .2s; will-change: opacity; }   /* 펴질 때: 알약이 거의 다 늘어난 뒤 큰 배너가 나타남 */
+  #bandBox > .band:not(.bp) { transition: opacity .24s ease .12s; will-change: opacity; }   /* 펴질 때: 알약이 늘어나는 동안 큰 배너가 밑에서 미리 서서히 나타남 */
   #bandBox.mini > .band:not(.bp) { opacity: 0; pointer-events: none; transition: opacity .12s ease; }   /* 접힐 때: 바로 알약으로 바뀜 */
-  #bandBox .bnsh { transition: opacity .2s ease .26s; }
+  #bandBox .bnsh { transition: opacity .3s ease .3s; }
   #bandBox.mini .bnsh { opacity: 0; transition: opacity .12s ease; }
+  #bandBox > .band:not(.bp) .rf .status { transition: opacity .25s ease .46s; }   /* 시계(✓ 16:49)는 배너가 다 나타난 뒤 살짝 늦게 */
+  #bandBox.mini > .band:not(.bp) .rf .status { opacity: 0; transition: opacity .1s; }
   /* 작은 알약: 화면 맨 위에서 14px 떨어져 가운데 · 투명하지 않게 (큰 배너와 같은 바탕) */
   html #bandBox .band.bp { position: absolute; left: calc(50% - 118px); top: calc(env(safe-area-inset-top) + 14px); width: 236px; height: 46px; margin: 0; border-radius: 23px;
     -webkit-mask: none; mask: none; opacity: 0; pointer-events: none; transform-origin: 50% 50%;
     transform: translate(var(--bpx, 0px), var(--bpy, 0px)) scale(var(--bsx, 1.6), var(--bsy, 1.5));
-    transition: transform .3s cubic-bezier(.55, 0, .35, 1), opacity .1s linear .3s; will-change: transform, opacity;
+    transition: transform .34s cubic-bezier(.45, 0, .3, 1), opacity .28s ease .24s; will-change: transform, opacity;   /* 늘어난 알약은 위에서 천천히 녹아 사라짐 (탁 바뀌지 않게) */
     background: repeating-linear-gradient(-45deg, rgba(214, 92, 152, .14) 0 1.5px, transparent 1.5px 8px), #fbeef6;
     box-shadow: inset 0 -3px 0 rgba(173, 63, 120, .38), 0 0 0 1.5px rgba(255, 255, 255, .8), 0 8px 18px rgba(20, 2, 18, .4); }
   html #bandBox.mini .band.bp { opacity: 1; transform: none; pointer-events: auto; transition: transform .48s cubic-bezier(.3, 1.22, .45, 1), opacity .05s linear; }   /* 모일 때 살짝 쫀득하게 */
@@ -2080,8 +2082,26 @@
   function setWide(on) {
     wideSaved = on ? "1" : "0";
     try { localStorage.setItem(WIDE_KEY, wideSaved); } catch (e) {}
+    var r0 = bandRect();                                                   // 바뀌기 전 배너 자리 · 폭
+    layoutKey = isPC() + "|" + canWiden() + "|" + (isPC() || (canWiden() && on));   // 아래에서 바로 다시 그리니, applyPos가 한 번 더 그리지 않게 (두 번 그리면 늘어나는 움직임이 끊김)
     applyPos(); render();
+    widenMotion(r0);
     swingKick(Math.random() < .5 ? -1 : 1, .55);                           // 넓게 · 좁게: 살짝 흔들림
+  }
+  // 넓게 · 좁게 바뀔 때의 움직임: 폭은 한 번에 바꾸고 (티켓 모양 다시 계산은 한 번만) · 바뀐 배너를 예전 폭으로 눌러 놨다가 쭉 펴 줌 → 늘이기만 해서 가벼움
+  function bandRect() { var b = document.querySelector("#bandBox > .band:not(.bp)"); return b ? b.getBoundingClientRect() : null; }
+  function widenMotion(r0) {
+    if (!r0 || !r0.width || !Element.prototype.animate) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var bb = $("bandBox"), b = bb.querySelector(".band:not(.bp)"), r1 = b && b.getBoundingClientRect();
+    if (r1 && r1.width && !bb.classList.contains("mini")) {                 // 작은 알약일 땐 배너가 안 보이니 그대로
+      var sx = r0.width / r1.width, dx = (r0.left + r0.width / 2) - (r1.left + r1.width / 2);
+      var from = { transform: "translateX(" + dx.toFixed(1) + "px) scaleX(" + sx.toFixed(4) + ")" };
+      [b, bb.querySelector(".bnsh")].forEach(function (el) { if (el) el.animate([from, { transform: "none" }], { duration: 460, easing: "cubic-bezier(.3, 1.12, .4, 1)" }); });
+    }
+    [$("listBox"), document.querySelector("main > footer")].forEach(function (el) {   // 티켓 · 아래 칸: 살짝 흐려졌다가 새 자리에서 또렷하게
+      if (el) el.animate([{ opacity: .12, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 60, easing: "cubic-bezier(.25, .8, .3, 1)", fill: "backwards" });
+    });
   }
   // PC: 화면이 클수록 앱 전체를 비율대로 키움 (가로 1600px · 세로 780px 기준 · 둘 중 작은 쪽 · 1.15 ~ 1.6배 · 소식 창은 절반만 더 커짐)
   function pcZoom(root) {
@@ -2298,7 +2318,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "위 배너: 쭉 모이고 쭉 늘어나게 · 알약 불투명";
+  var UPD_NOTE = "위 배너: 펴질 때 스르르 · 넓게 보기 쭉 늘어나게";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
