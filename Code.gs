@@ -1,28 +1,33 @@
 // =============================================================
-// 딕스Dix — 서버(API) v14  (B 번호 · C 제목 · D 요약 · E 내용 · F 사진 · G 상자 색 · H 시작 · I 사라지는 시간 · J 버튼 글자 · K 버튼 링크)
+// 딕스Dix — 서버(API) v15  (B 번호 · C 제목 · D 요약 · E 내용 · F AI 댓글 · G 사진 · H 상자 색 · I 시작 · J 사라지는 시간 · K 버튼 글자 · L 버튼 링크)
 //  · 화면은 GitHub 의 index.html. 여기는 '딕스의 소식' 목록만 보내 줌 (doPost)
 //  · 이 파일 하나만 Apps Script 에 붙여 넣으면 됨 (다른 파일 필요 없음)
 //  · 처음 배포할 때 '외부 서비스에 연결' 권한을 허용해 주세요 (사진을 서버가 받아 오는 데 필요)
 //
 //  · NOTICE 시트 (4행 머리글, 5행부터 한 줄에 소식 하나)
-//      B 번호 | C 제목 | D 요약 | E 내용 | F 사진 | G 상자 색 | H 시작 | I 사라지는 시간 | J 버튼 글자 | K 버튼 링크
-//      → 꼭 쓸 것: C 제목 · H 시작 (둘 중 하나라도 비면 앱에 안 나옴)
+//      B 번호 | C 제목 | D 요약 | E 내용 | F AI 댓글 | G 사진 | H 상자 색 | I 시작 | J 사라지는 시간 | K 버튼 글자 | L 버튼 링크
+//      ★ v15: E 와 예전 F(사진) 사이에 F 'AI 댓글' 칸이 새로 생김 (시트에서 F열 왼쪽에 열 하나 삽입 → 뒤 칸들이 한 칸씩 밀림)
+//      → 꼭 쓸 것: C 제목 · I 시작 (둘 중 하나라도 비면 앱에 안 나옴)
 //      → D 요약: 메인 화면 티켓에 보이는 짧은 글 (두 줄까지) · 비우면 티켓엔 제목만
 //      → E 내용: 티켓을 눌렀을 때 보이는 전체 글 · 비우면 요약을 대신 보여 줌
-//      → F 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
+//      → F AI 댓글: 소식 창의 [AI 댓글] 말풍선에 나옴 · 이렇게 적음 (줄바꿈 = Ctrl+Enter)
+//               젬: 젬이 남길 말
+//               클: 클이 남길 말
+//               (한 사람 말이 여러 줄이어도 됨 · 다음 '젬:' '클:' 이 나올 때까지 이어짐 · 비우면 '아직 남긴 댓글이 없어요')
+//      → G 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
-//      → G 상자 색: #ff6fa8 처럼 색 코드 (# 은 빼도 됨 · #f6a 처럼 3자리도 됨) · 비우면 지금처럼 사진 색을 따라감
+//      → H 상자 색: #ff6fa8 처럼 색 코드 (# 은 빼도 됨 · #f6a 처럼 3자리도 됨) · 비우면 지금처럼 사진 색을 따라감
 //               적으면 그 칸 글자가 그 색으로 바뀜 (시트를 고칠 때마다 자동)
-//      → H 시작: 이 시각부터 앱에 보임 (그 전엔 숨김) · 비우면 앱에 안 나옴 (꼭 적어야 함)
-//      → I 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 비우면 계속 보임(∞)
-//      → H · I 쓰는 법: 26. 12. 03 / 23시   (= 2026년 12월 3일 23시)
+//      → I 시작: 이 시각부터 앱에 보임 (그 전엔 숨김) · 비우면 앱에 안 나옴 (꼭 적어야 함)
+//      → J 사라지는 시간: 이 시각이 지나면 앱에서 사라짐 · 비우면 계속 보임(∞)
+//      → I · J 쓰는 법: 26. 12. 03 / 23시   (= 2026년 12월 3일 23시)
 //               26. 12. 03 / 23시 30분 · 2026. 12. 3 · 26.12.03 23:30 도 됨 · 시트 날짜 칸도 됨
 //               시각을 빼면: 시작은 그날 0시, 사라지는 시간은 그날 밤 23:59:59
-//      → J 버튼 글자 · K 버튼 링크: 소식을 열면 아래에 링크 버튼이 생김 (K 가 있어야 보임 · J 를 비우면 '바로 가기')
+//      → K 버튼 글자 · L 버튼 링크: 소식을 열면 아래에 링크 버튼이 생김 (L 이 있어야 보임 · K 를 비우면 '바로 가기')
 //      → B 번호: 비워 두면 서버가 채움 (지금까지 쓴 가장 큰 번호 + 1 · 지운 번호는 다시 안 씀). 앱 순서 = 번호가 큰 것이 위
 //               같은 번호를 직접 다시 적어도 제목이 다르면 새 소식으로 봄 (읽음 · 즐겨찾기 · 표정 · T.T 가 새로 시작)
 //               (번호는 '읽음' · '즐겨찾기'를 기억하는 기준이기도 해서, 바꾸면 그 소식은 처음 상태가 됨)
-//      → 올라온 시각 = H 시작 · NEW 표시는 H 와 '서버가 이 소식을 처음 본 때' 중 늦은 쪽부터 14일
+//      → 올라온 시각 = I 시작 · NEW 표시는 I 와 '서버가 이 소식을 처음 본 때' 중 늦은 쪽부터 14일
 //      → 내용 안의 링크(https://…)는 앱에서 눌러짐 · 줄바꿈(Ctrl+Enter)도 그대로 보임
 //      → 지우려면 그 줄을 통째로 삭제
 //  · 시트를 고치면 앱에 자동으로 반영: 앱이 20초마다 새로 불러옴 → 늦어도 30초 안에 보임
@@ -37,8 +42,8 @@ const WEB_TITLE = "딕스Dix";
 const NOTICE_SHEET = "NOTICE";
 const HEAD_ROW = 4;           // 머리글 줄 (5행부터 내용)
 const FIRST_COL = 2;          // 첫 칸 = B열
-const N_COLS = 10;            // B ~ K
-const PHOTO_COL = FIRST_COL + 4;   // F열: 사진
+const N_COLS = 11;            // B ~ L
+const PHOTO_COL = FIRST_COL + 5;   // G열: 사진 (v15: F 는 AI 댓글)
 const MAXID_KEY = "maxid_v1";      // 지금까지 준 가장 큰 번호 (줄을 지워도 같은 번호를 다시 주지 않게)
 const SEEN_KEY = "seen_v1";        // 서버가 기억하는 { 번호: [처음 본 시각, 글 지문, 고친 시각] }
 
@@ -147,8 +152,8 @@ function remember_(rows, seen) {
 }
 // 글 지문: 제목 · 요약 · 내용 · 사진이 바뀌면 달라짐 (사라지는 시간만 바꾸면 '고침'으로 안 셈)
 function hashOf_(r, legacy) {
-  const v = r.vals, ph = r.photoF || (typeof v[4] === "string" ? v[4] : (v[4] && typeof v[4] === "object" ? (legacy ? "img" : "img:" + cellImgKey_(v[4])) : ""));
-  const raw = [v[1], v[2], v[3], ph, v[8], v[9]].map(function (x) { return String(x); }).join("\u0001");
+  const v = r.vals, ph = r.photoF || (typeof v[5] === "string" ? v[5] : (v[5] && typeof v[5] === "object" ? (legacy ? "img" : "img:" + cellImgKey_(v[5])) : ""));
+  const raw = [v[1], v[2], v[3], ph, v[9], v[10]].map(function (x) { return String(x); }).join("\u0001");
   return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw, Utilities.Charset.UTF_8)).slice(0, 12);
 }
 
@@ -166,16 +171,16 @@ function cellImgKey_(img) {
 function onEdit(e) {
   if (!(e && e.range && e.range.getSheet().getName() === NOTICE_SHEET)) return;
   CacheService.getScriptCache().remove("notices");
-  const gc = FIRST_COL + 5, c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1;
-  if (c0 <= gc && gc <= c1) { try { paintBoxColors_(e.range.getSheet()); } catch (x) {} }   // G열(상자 색)을 고쳤을 때만 칠함
+  const gc = FIRST_COL + 6, c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1;
+  if (c0 <= gc && gc <= c1) { try { paintBoxColors_(e.range.getSheet()); } catch (x) {} }   // H열(상자 색)을 고쳤을 때만 칠함
 }
-// G열(상자 색): 적은 색 코드 글자를 그 색으로 칠해 줌 (배경은 그대로) · 비우거나 틀린 코드는 원래 글자색
-//  · 시트를 고칠 때마다 G열 전체를 한 번에 칠함 · 처음 한 번은 아래 paintBoxColors 를 실행하거나 아무 칸이나 고치면 됨
+// H열(상자 색): 적은 색 코드 글자를 그 색으로 칠해 줌 (배경은 그대로) · 비우거나 틀린 코드는 원래 글자색
+//  · 시트를 고칠 때마다 H열 전체를 한 번에 칠함 · 처음 한 번은 아래 paintBoxColors 를 실행하거나 아무 칸이나 고치면 됨
 function paintBoxColors() { paintBoxColors_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOTICE_SHEET)); }
 function paintBoxColors_(sh) {
   if (!sh) return;
   const first = HEAD_ROW + 1, last = sh.getLastRow(); if (last < first) return;
-  const rng = sh.getRange(first, FIRST_COL + 5, last - first + 1, 1), vals = rng.getValues();
+  const rng = sh.getRange(first, FIRST_COL + 6, last - first + 1, 1), vals = rng.getValues();
   const fg = [];
   vals.forEach(function (row) {
     const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(row[0]).trim());
@@ -239,25 +244,38 @@ function rowToNotice_(r, tz, seen) {
   const v = r.vals, title = String(v[1]).trim(), id = Number(v[0]);
   if (!title || !(id > 0)) return null;
   const now = Date.now();
-  const start = when_(v[6], false, tz), end = when_(v[7], true, tz);
-  if (!start || start.getTime() > now) return null;                   // 시작(H) 이 비었거나 아직 시작 전: 보내지 않음 (내용도 미리 안 새게)
+  const start = when_(v[7], false, tz), end = when_(v[8], true, tz);
+  if (!start || start.getTime() > now) return null;                   // 시작(I) 이 비었거나 아직 시작 전: 보내지 않음 (내용도 미리 안 새게)
   if (end && end.getTime() <= now) return null;                        // 사라지는 시간이 지남
-  const d = start;                                                     // 올라온 시각 = H 시작
-  const url = String(v[9]).trim();
-  const cm = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v[5]).trim());   // G 상자 색 (#코드)
+  const d = start;                                                     // 올라온 시각 = I 시작
+  const url = String(v[10]).trim();
+  const cm = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v[6]).trim());   // H 상자 색 (#코드)
   return {
     id: id, at: Utilities.formatDate(d, tz, "yyyy-MM-dd'T'HH:mm"),
     start: d.getTime(), end: end ? end.getTime() : 0,                  // 남은 시간 계산용 (밀리초)
     title: title, sum: String(v[2]).trim(), body: String(v[3]),
-    photo: photoUrl_(r.sh, v[4], r.photoF),
+    photo: photoUrl_(r.sh, v[5], r.photoF),
+    ai: aiOf_(v[4]),                                                   // F AI 댓글 → { g: 젬, c: 클 }
     url: /^https?:\/\//i.test(url) ? url : "",
-    btn: String(v[8]).trim(),
+    btn: String(v[9]).trim(),
     color: cm ? "#" + cm[1].toLowerCase() : "",
     born: seen[id] ? seen[id][0] : 0                                   // 이 소식이 처음 생긴 때 → 앱이 '같은 번호 · 다른 소식'을 알아봄
   };
 }
 
-// G · H 칸 → 시각 (없으면 null)
+// F AI 댓글 칸 → { g: "젬 말", c: "클 말" } (줄 맨 앞 '젬:' '클:' 로 나눔 · 다음 이름이 나올 때까지 여러 줄 이어짐 · 이름 없이 시작한 줄은 버림)
+function aiOf_(x) {
+  const out = {}; let cur = "";
+  String(x == null ? "" : x).replace(/\r/g, "").split("\n").forEach(function (line) {
+    const m = /^\s*(젬|클)\s*[:：]\s?(.*)$/.exec(line);
+    if (m) { cur = m[1] === "젬" ? "g" : "c"; out[cur] = (out[cur] ? out[cur] + "\n" : "") + m[2]; }
+    else if (cur) out[cur] += "\n" + line;
+  });
+  Object.keys(out).forEach(function (k) { out[k] = out[k].trim(); if (!out[k]) delete out[k]; });
+  return out;
+}
+
+// I · J 칸 → 시각 (없으면 null)
 //  · 시트 날짜 칸 그대로 · 또는 글자: "26. 12. 03 / 23시" · "26. 12. 03 / 23시 30분" · "26. 12. 03 / 9시 반" · "2026. 12. 3" · "26.12.03 23:30" · "2026-12-03 23:30"
 //  · 날짜 없이 시각만 ("21시 30분" · "오후 3시" · "21:30") → 오늘 그 시각
 //  · 시각이 없으면: 시작 = 그날 0시 / 끝 = 그날 23:59:59 (날짜 칸이 0시 정각일 때도 같음)
@@ -328,7 +346,7 @@ function photoUrl_(sh, v, formula) {
 
 // -------------------------------------------------------------
 // 사진을 서버에서 받아서 data URL 로 전달 (TIMELINE 앱 getImages 와 같은 방식)
-//  · 누구나 부를 수 있는 서버라서: 주소가 아니라 '소식 번호'를 받아 그 소식의 F열 사진만 받아 줌
+//  · 누구나 부를 수 있는 서버라서: 주소가 아니라 '소식 번호'를 받아 그 소식의 G열 사진만 받아 줌
 //    (아무 주소나 대신 받아 주면 내 로그인 정보로 남의 것까지 받아 올 수 있어서)
 //  · 1차: 로그인 정보 없이 → 실패한 '구글 사진 주소'만 2차: 내 로그인 정보를 붙여 다시
 //    v14: 2차는 자동으로 다른 주소로 넘어가지 않음 (넘어가라고 하면 그 주소도 구글 사진 주소일 때만 직접 따라감)
