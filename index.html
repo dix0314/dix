@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07a";</script>
+<script>var APP_VERSION = "2026.12.07b";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,6 +62,14 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: var(--bg); overflow-x: clip; color-scheme: dark; }
+  /* PC 스크롤 바: 얇은 분홍 알약 (테두리 띄움 · 누르면 진하게) */
+  html.pc::-webkit-scrollbar { width: 12px; }
+  html.pc::-webkit-scrollbar-track { background: transparent; }
+  html.pc::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: linear-gradient(180deg, #ff9cc8, #c9579b) padding-box; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+  html.pc::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffb3d4, #db6aab) padding-box; }
+  html.pc::-webkit-scrollbar-thumb:active { background: linear-gradient(180deg, #ff7fb8, #b8438a) padding-box; }
+  @supports not selector(::-webkit-scrollbar) { html.pc { scrollbar-width: thin; scrollbar-color: #d96aa8 transparent; } }   /* 파이어폭스 */
+  .dvIn { scrollbar-width: none; } .dvIn::-webkit-scrollbar { display: none; }   /* 공지 창 안: 스크롤은 되고 막대만 안 보임 */
   body { overflow-x: clip; }
   body.locked { position: fixed; left: 0; right: 0; overflow: hidden; }   /* 창이 열렸을 때 뒤 화면 고정 */   /* 찢거나 떨어지는 조각이 화면 밖으로 나가도 옆으로 밀리지 않게 */
   body { margin: 0; min-height: 100vh; font-family: var(--font-body); color: var(--ink); font-size: 16px; -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums;
@@ -228,12 +236,12 @@
   .band .rf .status.err { color: #ffe0e8; }
   .band .rf .ic { width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--band2); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(60, 10, 50, .45); }
   .band .rf .ic svg { width: 14px; height: 14px; }
-  .band .rf.spin .ic svg.rr { animation: spin .8s linear infinite; }
+  .band .rf.spin .ic svg.rr, .band .rf.ok .ic svg.rr { animation: spin .8s linear infinite; }
   .band .rf .ic { position: relative; }
-  .band .rf .ic svg { transition: transform .38s cubic-bezier(.3, 1.4, .5, 1), opacity .25s; }
-  .band .rf .ic svg.ok { position: absolute; left: 50%; top: 50%; margin: -7px 0 0 -7px; opacity: 0; transform: scale(.3) rotate(-90deg); }   /* 새로고침 끝: ↻ 가 돌며 작아지고 → ✓ 가 그어지듯 나타남 → 잠시 뒤 다시 ↻ */
+  .band .rf .ic svg { transition: transform .35s ease, opacity .3s ease; }
+  .band .rf .ic svg.ok { position: absolute; left: 50%; top: 50%; margin: -7px 0 0 -7px; opacity: 0; transform: scale(.7); }   /* 새로고침 끝: ↻ 가 돌며 작아지고 → ✓ 가 그어지듯 나타남 → 잠시 뒤 다시 ↻ */
   .band .rf .ic svg.ok path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .35s .12s ease-out; }
-  .band .rf.ok .ic svg.rr { opacity: 0; transform: scale(.3) rotate(200deg); }
+  .band .rf.ok .ic svg.rr { opacity: 0; }
   .band .rf.ok .ic svg.ok { opacity: 1; transform: none; }
   .band .rf.ok .ic svg.ok path { stroke-dashoffset: 0; }
   .band .status > * { animation: stIn .3s ease-out; }   /* 시계 · 점 바뀔 때 탁 바뀌지 않게 */
@@ -354,7 +362,7 @@
     text-shadow: 2px 2px 0 var(--tto); filter: drop-shadow(0 2px 6px rgba(15, 2, 12, .3)); }   /* 테두리 없이: 자간 촘촘 + 오른쪽 아래 딱딱한 그림자(티켓 색 어둡게) + 은은한 번짐 */
   .tk .tt { position: absolute; z-index: 2; left: 13.5px; top: 10px; right: 12px; padding: 2px 4px 6px 2px; font-size: 19px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 제목 아래 점선 (글자 길이만큼) */
-  .tk .tt::after { content: ''; position: absolute; left: 3px; bottom: 2px; width: min(186px, calc(100% - 8px)); height: 1px; background: repeating-linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px 8px); }   /* 점선: 제목 길이와 상관없이 늘 같은 길이 (짧은 칸 · 넓은 간격 · 1px) · 색 = 티켓 테두리 색 */
+  .tk .tt::after { content: ''; position: absolute; left: 3px; bottom: 2px; width: min(170px, calc(100% - 8px)); height: 1.5px; background: repeating-linear-gradient(90deg, var(--tdash) 0 2.5px, transparent 2.5px 5.5px); }   /* 점선: 제목 길이와 상관없이 늘 같은 길이 (굵기 1.5 · 길이 170 · 한 칸 2.5 · 간격 3) · 색 = 티켓 테두리 색 */
   .tk .ex { position: absolute; z-index: 2; left: 15px; right: 26%; top: 47px; font: 600 12.5px/1.5 var(--font-body);
     white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -513,15 +521,15 @@
   .pile span.b img.p { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.75) saturate(.85); }   /* 떨어진 공지: 살짝 어둡게 */
   .pile span.b::after { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2.5px rgba(255, 244, 250, .92); pointer-events: none; }   /* 테두리: 늘 보이게 */
   .pile span.b img.f { position: relative; z-index: 1; width: 36px; height: 36px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); }
-  .pile span.b::before { content: ''; position: absolute; z-index: 1; inset: 2.5px 2.5px auto 2.5px; height: 60%; border-radius: 12.5px 12.5px 0 0; pointer-events: none;   /* 흰 테두리(::after) 안쪽에서만 */   /* 시무룩: 위에서 내려오는 푸르스름한 그늘 + 길이가 다른 세로줄 4개 */
-    background: linear-gradient(rgba(214, 226, 255, .9) 0 0) 8.5px 0 / 2px 15px no-repeat, linear-gradient(rgba(214, 226, 255, .9) 0 0) 14.5px 0 / 2px 10px no-repeat,
-      linear-gradient(rgba(214, 226, 255, .9) 0 0) 20.5px 0 / 2px 13px no-repeat, linear-gradient(rgba(214, 226, 255, .9) 0 0) 26.5px 0 / 2px 7px no-repeat,
+  .pile span.b::before { content: ''; position: absolute; z-index: 1; inset: 1px 1px auto 1px; height: 61%; border-radius: 14px 14px 0 0; pointer-events: none;   /* 흰 테두리(::after) 안쪽에서만 */   /* 시무룩: 위에서 내려오는 푸르스름한 그늘 + 길이가 다른 세로줄 4개 */
+    background: linear-gradient(rgba(214, 226, 255, .9) 0 0) 10px 0 / 2px 16px no-repeat, linear-gradient(rgba(214, 226, 255, .9) 0 0) 16px 0 / 2px 11px no-repeat,
+      linear-gradient(rgba(214, 226, 255, .9) 0 0) 22px 0 / 2px 14px no-repeat, linear-gradient(rgba(214, 226, 255, .9) 0 0) 28px 0 / 2px 8px no-repeat,
       linear-gradient(rgba(58, 52, 140, .62), rgba(58, 52, 140, 0));
     -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); }
   .pile button.new { animation: pileIn 1.25s linear both; }        /* 화면 아래 밖에서 빙글빙글빙글 높이 솟구쳤다 → 뚝 떨어져 착지(찌부는 한 번만) → 어질어질 좌우로 휘청 + 머리 위로 별이 뱅글뱅글 */
   @keyframes pileIn {
-    0% { transform: translate(-4px, var(--fy, 260px)) rotate(calc(var(--tr) - 2520deg)); animation-timing-function: cubic-bezier(.12, .62, .32, 1); }
-    40% { transform: translate(6px, -112px) rotate(calc(var(--tr) - 160deg)); animation-timing-function: cubic-bezier(.55, 0, .95, .6); }
+    0% { transform: translate(-4px, var(--fy, 260px)) rotate(calc(var(--tr) - 2520deg)); animation-timing-function: cubic-bezier(.2, .5, .55, .9); }
+    40% { transform: translate(6px, -112px) rotate(calc(var(--tr) - 160deg)); animation-timing-function: cubic-bezier(.4, .15, .95, .65); }   /* 꼭대기에서 멈칫하지 않게: 올라가는 끝 · 떨어지는 시작 모두 속도를 남겨 둠 */
     58% { transform: translate(0, 0) rotate(var(--tr)) scale(1); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
     65% { transform: translateY(1px) rotate(var(--tr)) scale(1.32, .7); animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
     73% { transform: translateY(-2px) rotate(var(--tr)) scale(.96, 1.05); }
@@ -644,7 +652,8 @@
   @keyframes fpIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
   .fpick .fph { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; padding: 2px 4px 3px; font: 800 13px/1.2 var(--font-body); color: #fff; }
   .fpick .fph small { font: 600 11px/1.2 var(--font-body); color: #f3b9d3; }
-  .fpick .fph { align-items: center; justify-content: space-between; }   /* 제목 글자: '지금' 칸 높이의 가운데 */
+  .fpick .fph { align-items: flex-start; justify-content: space-between; }
+  .fpick .fpt { padding-top: 6px; }   /* 제목 글자: 가운데보다 조금 위 */
   .fpick .fpt { display: flex; flex-direction: column; gap: 3px; }
   .fpick .fnow { flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 54px; box-sizing: border-box; padding: 0; border-radius: 15px;
     background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 2px rgba(255, 158, 200, .55); }   /* 지금 표정: 따로 · 큼직한 둥근 네모 */
@@ -746,7 +755,7 @@
   mark.hl > span { color: #ffc96b; -webkit-text-fill-color: transparent; background: linear-gradient(90deg, #ffd36b, #ff9ec4 50%, #ffd36b) 0 0 / 5em 100% repeat-x;
     -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .dv-b a { color: #ffd0e6; font-weight: 700; word-break: break-all; }
-  b.sub { font-weight: 500; font-size: 1.3em; line-height: 1.5; color: #fff; letter-spacing: -.2px; }   /* <부제>: 굵고 크게 */
+  b.sub { font-weight: 500; font-size: 1.22em; line-height: 1.5; color: #fff; letter-spacing: -.2px; }   /* <부제>: 굵고 크게 */
   .dim { position: relative; top: -2.5px; font-size: calc(1em - 1.3px); color: rgba(255, 234, 245, .4); }   /* <흐림>: 1pt 작고 살짝 흐리게 */
   .num { display: inline-flex; align-items: center; justify-content: center; min-width: 1.45em; height: 1.45em; padding: .09em .22em 0; margin: 0 .12em; box-sizing: border-box; border-radius: .38em; vertical-align: .14em;
     background: linear-gradient(180deg, #ec6ba5, #cc3a7c); color: #fff; font: 800 .8em/1 var(--font-body); letter-spacing: 0; box-shadow: 0 1.5px 0 #861c4f; text-shadow: 0 1px 0 rgba(140, 20, 72, .45); }   /* <넘버1>: 둥근 네모 숫자 */
@@ -1433,7 +1442,7 @@
   var MI_ICON = {                                                         // 단순한 흰 선 아이콘 (체크 · 공유 · 웃는 얼굴)
     r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12.6c1.9.9 3.5 2.4 4.9 4.6C11.4 12.4 14.8 8.6 20 5.8"/></svg>',   // 읽기 = 붓으로 휙 그은 듯 휘어진 체크
     l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.8 10.7l6.4-3.9M8.8 13.3l6.4 3.9"/></svg>',   // 공유
-    f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.6 14.6c1 1.2 2.1 1.8 3.4 1.8s2.4-.6 3.4-1.8"/><path d="M7.9 10.2h2.6M13.5 10.2h2.6" stroke-width="2.4"/></svg>'
+    f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 3.6c.7 1.8.8 3.4.6 5-.2 1.8.4 3.6.6 5.8" stroke-width="2.8"/><path d="M17.4 3.2c.4 2.9.4 5.9.2 9.4.7 0 1.3 0 1.9.3" stroke-width="2.8"/><path d="M9.8 19.6c2.9-.1 5.6-.2 8.5-.1" stroke-width="2.8"/></svg>'
   };
   var MI_NAME = { r: "읽기", l: "공유", f: "표정" };
   function medalHtml(n) {
@@ -1770,7 +1779,7 @@
     var id = state.act, n = id != null && find(id), cur = id != null ? myFaces[id] : null;
     $("acFace").src = n ? faceOf(n) : "img/symbol.svg";
     var now = n ? faceOf(n).replace(/^img\/|\.svg$/g, "") : "";      // 지금 쓰는 표정은 목록에서 뺌 → 11개 중 10개 (2×5)
-    $("acPick").innerHTML = '<div class="fph"><span class="fpt">꾸미기<small>해당 공지의 딕스 표정이 바뀝니다</small></span>' +
+    $("acPick").innerHTML = '<div class="fph"><span class="fpt">꾸미기<small>해당 공지의 딕스 표정이 교체됩니다</small></span>' +
       (now ? '<span class="fnow" aria-label="지금 표정"><img src="img/' + now + '.svg" alt=""></span>' : "") + "</div>" +
       FACES.filter(function (f) { return f[0] !== now; }).slice(0, 10).map(function (f, i) { return '<button type="button" data-f="' + f[0] + '" aria-label="' + f[1] + '" style="--i:' + i + '"><img src="img/' + f[0] + '.svg" alt=""><span>' + f[1] + "</span></button>"; }).join("");
   }
@@ -1778,6 +1787,17 @@
     e.stopPropagation(); faceUi(); var pk = $("acPick"); pk.hidden = !pk.hidden;
     if (!pk.hidden) faceRise();
   };
+  // 말풍선이 닫히면: 고르지 않았으면 얼굴이 '지금' 칸에서 버튼으로 다시 내려옴 · 골랐으면 버튼에 새 얼굴이 바로
+  new MutationObserver(function () {
+    var pk = $("acPick"), src = $("acFace"); if (!pk.hidden || src.style.opacity !== "0") return;
+    var r1 = faceRise.r1, r0 = src.getBoundingClientRect();
+    if (faceRise.picked || !r1 || !r0.width || !Element.prototype.animate) { src.style.opacity = ""; return; }
+    var fl = document.createElement("img"); fl.src = src.getAttribute("src"); fl.className = "facefly";
+    fl.style.cssText = "left:" + r1.left + "px;top:" + r1.top + "px;width:" + r1.width + "px;height:" + r1.height + "px";
+    document.body.appendChild(fl);
+    var dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2), sc = r0.width / r1.width;
+    fl.animate([{ transform: "none" }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + sc + ")" }], { duration: 300, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "forwards" }).onfinish = function () { fl.remove(); src.style.opacity = ""; };
+  }).observe($("acPick"), { attributes: true, attributeFilter: ["hidden"] });
   // 말풍선을 열 때: 표정 버튼의 지금 얼굴이 '지금' 칸으로 쓰윽 올라가 쏙 들어감
   function faceRise() {
     var pk = $("acPick"), src = $("acFace"), dst = pk.querySelector(".fnow img"); if (!dst || !Element.prototype.animate) return;
@@ -1785,7 +1805,7 @@
     var r0 = src.getBoundingClientRect(); if (!r0.width || !r1.width) return;
     var fl = document.createElement("img"); fl.src = dst.getAttribute("src"); fl.className = "facefly";
     fl.style.cssText = "left:" + r0.left + "px;top:" + r0.top + "px;width:" + r0.width + "px;height:" + r0.height + "px";
-    document.body.appendChild(fl); dst.style.opacity = "0";
+    document.body.appendChild(fl); dst.style.opacity = "0"; src.style.opacity = "0"; faceRise.r1 = r1; faceRise.picked = false;   // 버튼 얼굴을 옮김 (말풍선이 열려 있는 동안 버튼은 비어 있음)
     var dx = r1.left + r1.width / 2 - (r0.left + r0.width / 2), dy = r1.top + r1.height / 2 - (r0.top + r0.height / 2), sc = r1.width / r0.width;
     fl.animate([{ transform: "none" }, { transform: "translate(" + dx * .35 + "px," + dy * .62 + "px) scale(" + (1 + (sc - 1) * .6) + ") rotate(-8deg)", offset: .55 }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + sc + ")" }],
       { duration: 420, easing: "cubic-bezier(.35, 0, .25, 1)", fill: "forwards" }).onfinish = function () { fl.remove(); dst.style.opacity = ""; };
@@ -1796,7 +1816,7 @@
     var f = b.getAttribute("data-f"), id = state.act;
     myFaces[id] = f;
     try { localStorage.setItem(MYFACE_KEY, JSON.stringify(myFaces)); } catch (x) {}
-    $("acPick").hidden = true; faceUi();                                  // 고르면 바로 닫힘
+    faceRise.picked = true; $("acPick").hidden = true; faceUi();         // 고르면 바로 닫힘 (버튼엔 새 얼굴)
     renderList(); toast("해당 공지 표정을 바꿨습니다");
     $("acHead").src = "img/" + f + ".svg"; headFx("img/" + f + ".svg");
     if (f === "symbol5") heartBurst($("acFaceBtn"));
@@ -1973,7 +1993,11 @@
       { duration: 520, easing: "cubic-bezier(.2, .8, .4, 1)", fill: "forwards" }).onfinish = function () { c.remove(); };
   }
   // 화면 맨 아래 밖으로 완전히 빠질 만큼의 거리 (티켓이 화면 어디에 있든 · 돌아가며 떨어져도 모서리까지 안 보이게)
-  function outY(el) { var r = el.getBoundingClientRect(); return Math.round(Math.max(window.innerHeight - r.top, 0) + r.height + 160); }
+  function outY(el) {                                                     // 화면 맨 아래 밖 · 또는 페이지 맨 아래 밖 중 먼 쪽까지 (스크롤로 따라 내려가도 중간에 툭 사라지지 않게)
+    var r = el.getBoundingClientRect(), toPage = document.documentElement.scrollHeight - window.scrollY - r.top;
+    return Math.round(Math.max(Math.max(window.innerHeight - r.top, 0) + r.height + 160, toPage + 60));
+  }
+  function fallMs(d, base) { return Math.round(base * Math.min(2.4, Math.max(1, Math.sqrt(d / (window.innerHeight + 200))))); }   // 멀리 떨어질수록 조금 더 오래 (중력처럼)
   // 공지 떨어뜨리기: 압정에서 뚝 빠져서 화면 아래로 떨어짐 → T.T 로
   function dropTicket(el, id) {
     var s = swingOf(id); s.drag = false; s.v = 0; delete SW[id]; leaving++;
@@ -1983,11 +2007,11 @@
     var a0 = parseFloat((/rotate\(([-\d.]+)deg\)/.exec(el.style.transform) || [0, 0])[1]) || 0, dir = a0 >= 0 ? 1 : -1;
     var tk = el.querySelector(".tack"); if (tk) { pinPop(tk); tk.style.visibility = "hidden"; }
     sadFace(el);       // 압정은 판에 남은 셈 (같이 떨어지지 않음)
-    var fall = el.animate([
+    var fy = outY(el), fall = el.animate([
       { transform: "rotate(" + a0 + "deg)" },
       { transform: "translateY(-10px) rotate(" + (a0 + dir * 4) + "deg)", offset: .12 },
-      { transform: "translate(" + dir * 70 + "px, " + outY(el) + "px) rotate(" + (a0 + dir * 60) + "deg)" }
-    ], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" });
+      { transform: "translate(" + dir * 70 + "px, " + fy + "px) rotate(" + (a0 + dir * 60) + "deg)" }
+    ], { duration: fallMs(fy, 950), easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" });
     fall.onfinish = function () {
       leaveDone(id);
       toast("공지를 떨궜습니다....;");
@@ -2129,8 +2153,8 @@
       if (navigator.vibrate) try { navigator.vibrate([30, 30, 50]); } catch (x) {}
       leaving++; sadFace(t); t.classList.add("torn"); t.style.zIndex = 40; t.style.pointerEvents = "none";
       var H = outY(t) + 40, anims = [
-        ps[0] && ps[0].animate([{ transform: ps[0].style.transform || "none" }, { transform: "translate(-70px, " + H + "px) rotate(-28deg)" }], { duration: 950, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" }),
-        ps[1] && ps[1].animate([{ transform: ps[1].style.transform || "none" }, { transform: "translate(60px, " + H + "px) rotate(40deg)" }], { duration: 1050, easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" })
+        ps[0] && ps[0].animate([{ transform: ps[0].style.transform || "none" }, { transform: "translate(-70px, " + H + "px) rotate(-28deg)" }], { duration: fallMs(H, 950), easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" }),
+        ps[1] && ps[1].animate([{ transform: ps[1].style.transform || "none" }, { transform: "translate(60px, " + H + "px) rotate(40deg)" }], { duration: fallMs(H, 1050), easing: "cubic-bezier(.45, 0, .85, .45)", fill: "forwards" })
       ].filter(Boolean);
       Promise.all(anims.map(function (an) { return an.finished; })).then(function () {
         tearOn = false; el = null;
@@ -2500,7 +2524,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "꾸미기 · 마감 공지 스르륵 · 새로고침 ✓ · T.T 어질어질";
+  var UPD_NOTE = "PC 스크롤 바 · 표정 아이콘 · 떨어지기 끝까지";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
