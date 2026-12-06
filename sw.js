@@ -7,7 +7,7 @@
 //  · v66: 잘 안 바뀌는 그림 · 글꼴 · 아이콘은 따로 보관(STATIC) → 앱을 고칠 때마다 23개를 전부 다시 받지 않음
 //          (이미 있는 건 그대로 두고, 화면에서 쓸 때 뒤에서 새 파일인지 확인해 바꿔 둠 · 하나가 실패해도 업데이트는 됨)
 //  · 첫 화면 주소("./")는 따로 받지 않음: 페이지를 열 때는 늘 index.html 저장본을 씀 (같은 파일을 두 번 받지 않게)
-var CACHE = "notice-app-v105", STATIC = "notice-static-v1", FONTS = "notice-fonts-v2";
+var CACHE = "notice-app-v106", STATIC = "notice-static-v1", FONTS = "notice-fonts-v2";
 var APP_FILES = ["./index.html", "./manifest.json"];                    // 앱 코드: 버전마다 꼭 새로 받음
 var STATIC_FILES = ["./icon-192.png", "./icon-512.png",                 // 그림 · 글꼴: 없을 때만 받음 (같은 이름으로 바꾼 그림은 쓸 때 뒤에서 새로 받아 둠)
   "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.png",
