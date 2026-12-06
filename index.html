@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07c";</script>
+<script>var APP_VERSION = "2026.12.07d";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -291,6 +291,9 @@
     -webkit-mask: linear-gradient(90deg, #000 calc(var(--spb) + 2.76px), #0000 0 calc(var(--spb) + 5.76px), #000 0) 0 0 / 100% calc(100% - 5px) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 5px no-repeat;
     mask: linear-gradient(90deg, #000 calc(var(--spb) + 2.76px), #0000 0 calc(var(--spb) + 5.76px), #000 0) 0 0 / 100% calc(100% - 5px) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 5px no-repeat; }   /* 티켓 아래로 삐져나온 그림자엔 틈 없음 */   /* 점선 빈칸 아래엔 그림자도 없음 → 배경이 그대로 비침 */
   .tk.grab { cursor: grabbing; }
+  .tk { transition: translate .18s ease-out; }
+  @media (hover: hover) { .tks .tk:hover:not(.grab):not(.tearing) { translate: 0 -3px; } }   /* PC: 마우스를 올리면 살짝 떠오름 */
+  .tks .tk:active:not(.grab):not(.tearing) { translate: 0 3px; transition-duration: .08s; }   /* 누르면 꾹 (흔들기 · 찢기 중엔 안 함) */
   /* 걸이: 압정 (위에서 본 모양) — 짙은 테두리 · 분홍 머리 · 안쪽 고리 · 반짝 · 바늘 그림자 / 흔들릴 때 이 압정이 축 */
   .tk .tack { position: absolute; z-index: 6; top: -23px; left: 50%; width: 30px; height: 33.3px; margin-left: -8.3px; transform-origin: 8.3px 31.2px;   /* 핀 끝 = 티켓 도는 축 · 티켓이 흔들려도 압정은 거꾸로 돌려서 제자리 */ pointer-events: none;     /* 압정: 말랑한 젤리 머리(티켓 색 · 흰 테두리 · 반짝 점 · 딕스처럼 세로로 긴 ' ' 눈) + 짙은 바늘 + 꽂힌 자리 그림자 · 바늘 끝 = 흔들리는 축 */
     filter: drop-shadow(0 1.5px 0 rgba(30, 6, 26, .35)); }
@@ -334,7 +337,7 @@
   .tk .main::after, .tk .stub::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 42%; pointer-events: none; z-index: 1; background: linear-gradient(rgba(255, 255, 255, .16), transparent); }
   .tk .stub::before { inset: 0; -webkit-clip-path: var(--tin); clip-path: var(--tin); }
   .tk .stub::after { top: 0; -webkit-clip-path: var(--tin); clip-path: var(--tin); }
-  .tk .ph { position: absolute; right: 0; top: 0; bottom: 0; z-index: 0; width: min(100%, max(186px, 100% - 290px));   /* 왼쪽 칸이 넓으면 글자 자리(290px)만 남기고 사진을 더 넓게 */   /* 사진 칸: 최대 186px (16:9 보다 납작하게 잘림 없이) · 사진이 그보다 좁으면 사진 비율대로 좁아짐 → 확대 없음 */
+  .tk .ph { position: absolute; right: 0; top: 0; bottom: 0; z-index: 0; width: min(100%, max(186px, min(var(--pn, 186px), 100% - 290px)));   /* 사진 칸: 보통 186px · 왼쪽 칸이 넓으면 글자 자리(290px)를 남기고 사진 원래 비율 폭(--pn)까지만 넓어짐 → 확대되지 않음 */
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%); mask-image: linear-gradient(to right, transparent 0%, #000 40%); }
   .tk .ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--c2) 0%, transparent 45%); opacity: .55; }
   .tk .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; -webkit-user-drag: none; pointer-events: none; }
@@ -363,7 +366,7 @@
     text-shadow: 2px 2px 0 var(--tto); filter: drop-shadow(0 2px 6px rgba(15, 2, 12, .3)); }   /* 테두리 없이: 자간 촘촘 + 오른쪽 아래 딱딱한 그림자(티켓 색 어둡게) + 은은한 번짐 */
   .tk .tt { position: absolute; z-index: 2; left: 13.5px; top: 10px; right: 12px; padding: 2px 4px 6px 2px; font-size: 19px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 제목 아래 점선 (글자 길이만큼) */
-  .tk .tt::after { content: ''; position: absolute; left: 3px; bottom: 2px; width: min(170px, calc(100% - 8px)); height: 1.5px; background: repeating-linear-gradient(90deg, var(--tdash) 0 2.5px, transparent 2.5px 5.5px); }   /* 점선: 제목 길이와 상관없이 늘 같은 길이 (굵기 1.5 · 길이 170 · 한 칸 2.5 · 간격 3) · 색 = 티켓 테두리 색 */
+  .tk .tt::after { content: ''; position: absolute; left: 3px; bottom: 0; width: min(153px, calc(100% - 8px)); height: 1.5px; background: linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px) 0 0 / 6px 100% space; }   /* 점선: 한 칸 3px · 간격 약 3px · 153px(26칸) · 칸이 끝에서 잘리지 않게 (좁으면 간격만 살짝 조절) */
   .tk .ex { position: absolute; z-index: 2; left: 15px; right: 26%; top: 47px; font: 600 12.5px/1.5 var(--font-body);
     white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -590,7 +593,7 @@
   .b-save { background: linear-gradient(180deg, #ff86b8, #ec4f93); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 0 #a02462; }
   /* ---------- 소식 창 아래 버튼 줄: [즐겨찾기] [링크 | 공유] [표정] · 아래 J열 설명 · 그 아래 '안 읽음 상태로'
      · 양옆 버튼은 상자 없이 아이콘 + 글자만 · 가운데는 링크와 공유가 한 덩어리인 분홍 알약 ---------- */
-  .dvBar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px; align-items: center; margin: 12px 0 0; padding: 7px 2px; border-radius: 22px;
+  .dvBar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px; align-items: center; margin: 7px 0 0; padding: 7px 2px; border-radius: 22px;
     background: rgba(40, 8, 34, .45); box-shadow: inset 0 0 0 1px var(--panelEdge); }
   .fcw { position: relative; display: flex; justify-content: center; min-width: 0; }
   .bq { min-width: 0; width: 100%; padding: 6px 0 4px; border: 0; border-radius: 12px; background: none; color: #ffd6ea; display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -616,7 +619,7 @@
   @keyframes favPop { 0% { transform: scale(.4) rotate(-30deg); } 100% { transform: none; } }
   .bq #acFace { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .4)); transition: transform .2s; }
   @media (hover: hover) { .bq:hover #acFace { transform: translateY(-2px) scale(1.08); } }
-  .bmid { min-width: 0; margin: 0 6px 0 5px; }
+  .bmid { min-width: 0; margin: 0 6px 0 14px; }
   .aiw { position: relative; display: flex; justify-content: center; min-width: 0; }
   .bpill { min-width: 0; display: flex; height: 50px; transform: translateY(-2.5px); filter: drop-shadow(0 7px 7px rgba(20, 2, 18, .35)); transition: transform .12s; }   /* 아래 받침(5px)까지 합친 모양이 버튼 줄 상하 가운데 */
   .bpill:active { transform: translateY(0); }
@@ -671,13 +674,11 @@
   .aibox .ail::-webkit-scrollbar { display: none; }
   .aic { display: flex; align-items: flex-start; gap: 9px; animation: aiIn .35s calc(var(--i, 0) * 90ms + 80ms) cubic-bezier(.3, 1.4, .5, 1) both; }
   @keyframes aiIn { from { opacity: 0; transform: translateY(8px) scale(.96); } }
-  .aic .av { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(0, 0, 0, .18), 0 2px 0 rgba(30, 6, 26, .35); }
-  .aic .av svg { width: 26px; height: 26px; display: block; }
-  .aic.g .av { background: radial-gradient(120% 95% at 50% 25%, #b9c9ff, #7d8ef0); }
-  .aic.c .av { background: radial-gradient(120% 95% at 50% 25%, #ffd4b8, #f19a73); }
+  .aic .av { flex: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }   /* 캐릭터만 (뒷배경 없음) */
+  .aic .av svg { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 0 rgba(30, 6, 26, .4)); }
   .aic .ab { min-width: 0; flex: 1 1 auto; padding: 8px 11px 9px; border-radius: 4px 14px 14px 14px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 190, 222, .22); }
   .aic .ab b { display: block; margin: 0 0 3px; font: 800 11.5px/1.2 var(--font-body); }
-  .aic.g .ab b { color: #c3d0ff; } .aic.c .ab b { color: #ffc9a8; }
+  .aic.g .ab b { color: #e2c4ff; } .aic.c .ab b { color: #ffd59a; }
   .aic .ab p { margin: 0; font: 500 13px/1.6 var(--font-body); color: #ffeaf5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
   .aibox .aie { padding: 14px 6px 8px; text-align: center; font: 600 12.5px/1.5 var(--font-body); color: #f3b9d3; }
   @keyframes fpIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -771,14 +772,22 @@
   .dv-tm i svg { width: 13px; height: 13px; }
   .dv-tm.inf i { width: 30px; border-radius: 11px; }
   .dv-tm.inf i svg { width: 20px; }
-  .dv-b { margin: 10px 0 0; min-height: 168px; box-sizing: border-box; padding: 12px 15px 18px; border-radius: 14px; background: rgba(40, 8, 34, .45); box-shadow: inset 0 0 0 1px var(--panelEdge);
+  .dv-b { margin: 10px 0 0; min-height: 145px;   /* 짧은 글: 5줄 높이 */ box-sizing: border-box; padding: 12px 15px 18px; border-radius: 14px; background: rgba(40, 8, 34, .45); box-shadow: inset 0 0 0 1px var(--panelEdge);
     font: 500 13.5px/1.7 var(--font-body); color: #ffeaf5; word-break: keep-all; overflow-wrap: anywhere; }
   .dv-t { white-space: pre-wrap; }
   /* 내용이 길 때만: 접어서 보여 주고 아래가 흐려짐 + [펼쳐 보기] · 펼치면 [접기] */
   .dv-b.fold .dv-t { max-height: 230px; overflow: hidden; -webkit-mask: linear-gradient(#000 calc(100% - 70px), transparent); mask: linear-gradient(#000 calc(100% - 70px), transparent); }
   .dv-t.reveal { animation: dvReveal .4s ease-out; }   /* 펼칠 때: 가려졌던 아래쪽이 스르륵 또렷해짐 */
   @keyframes dvReveal { from { -webkit-mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); } }
-  .dv-b.fold, .dv-b.open { position: relative; padding-bottom: 44px; }   /* 전체 보기 · 접기 버튼 자리 */
+  .dv-b.fold, .dv-b.open { position: relative; padding-bottom: 48px; }   /* 펼치기 · 말기 버튼 자리 */
+  /* 두루마리: 접혀 있으면 글이 아래로 갈수록 말려 들어가고 그 끝에 둥근 종이 축 · 펼치면 축이 글 맨 끝으로 내려감 */
+  .dv-b.fold::before, .dv-b.open::before { content: ''; position: absolute; left: -5px; right: -5px; height: 18px; border-radius: 9px; pointer-events: none;
+    background: radial-gradient(circle at 9px 50%, #fff2f8 0 2.5px, #d9789f 3px 4px, transparent 4.5px), radial-gradient(circle at calc(100% - 9px) 50%, #fff2f8 0 2.5px, #d9789f 3px 4px, transparent 4.5px),
+      linear-gradient(180deg, #ffe3ef 0%, #f7b6d2 30%, #e17fae 62%, #a84a7f 88%, #7d3260 100%);
+    box-shadow: 0 4px 8px rgba(20, 2, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .dv-b.fold::before { top: calc(12px + 230px - 10px); }
+  .dv-b.open::before { bottom: 39px; animation: rollDown .5s cubic-bezier(.3, 1.3, .5, 1); }
+  @keyframes rollDown { from { transform: translateY(-26px) scaleY(1.2); opacity: .6; } }
   .dv-fold { display: none; position: absolute; right: 10px; bottom: 10px; align-items: center; justify-content: center; gap: 3px; margin: 0; height: 26px; padding: 0 7px 0 11px; border: 0; border-radius: 999px; cursor: pointer;
     background: rgba(255, 255, 255, .08); color: #ffd0e6; font: 700 11.5px/1 var(--font-body); box-shadow: inset 0 0 0 1px rgba(255, 159, 203, .38); -webkit-tap-highlight-color: transparent; }   /* 내용 상자 오른쪽 아래 작은 알약 */
   .dv-fold svg { width: 13px; height: 13px; transition: transform .3s; }
@@ -1317,9 +1326,9 @@
   }
 
   // ---------- 화면 ----------
-  var ICON_AI = '<svg id="acAiI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 7c0-1.6 1.3-2.8 2.8-2.8h9.6c1.6 0 2.8 1.3 2.8 2.8v6.2c0 1.6-1.3 2.8-2.8 2.8h-5.2l-4.1 3.5V16h-.3c-1.6 0-2.8-1.3-2.8-2.8z"/><path d="M8.7 10.1h.01M12 10.1h.01M15.3 10.1h.01" stroke-width="3.2"/></svg>';   // AI 댓글 버튼 (말풍선 + 점 세 개)
-  var AI_GEM = '<svg viewBox="0 0 24 24"><path d="M7.2 4.5h9.6l4 5L12 20.5 3.2 9.5z" fill="#fff" opacity=".95"/><path d="M3.2 9.5h17.6M9.4 4.5 8 9.5l4 11 4-11-1.4-5" fill="none" stroke="#6f7fe0" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.2 4.5h9.6l4 5L12 20.5 3.2 9.5z" fill="none" stroke="#4a56b8" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.6" cy="12.2" r=".9" fill="#4a56b8"/><circle cx="14.4" cy="12.2" r=".9" fill="#4a56b8"/></svg>';   // 젬 = 보석 친구 (로고 아님)
-  var AI_CLOUD = '<svg viewBox="0 0 24 24"><path d="M7.4 18.4h9.4a4 4 0 0 0 .6-8 5.4 5.4 0 0 0-10.4-.9 4.5 4.5 0 0 0 .4 8.9z" fill="#fff" stroke="#c5623b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="13.6" r=".95" fill="#c5623b"/><circle cx="14.4" cy="13.6" r=".95" fill="#c5623b"/><path d="M11.3 15.6c.5.4 1.3.4 1.8 0" fill="none" stroke="#c5623b" stroke-width="1.2" stroke-linecap="round"/></svg>';   // 클 = 구름 친구 (로고 아님)
+  var ICON_AI = '<svg id="acAiI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.4c0-1.3 1-2.3 2.3-2.3h7.6c1.3 0 2.3 1 2.3 2.3v4.4c0 1.3-1 2.3-2.3 2.3H9.4l-3 2.5v-2.5h-.5c-1.3 0-2.3-1-2.3-2.3z"/><path d="M18.4 8.6h.3c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2h-.4v2.2l-2.7-2.2h-3.5c-.9 0-1.6-.5-1.9-1.2"/><path d="M7.4 8.6h.01M10.1 8.6h.01" stroke-width="2.8"/></svg>';   // AI 댓글 버튼 (말풍선 두 개 · 주고받는 느낌)
+  var AI_GEM = '<svg viewBox="0 0 32 32"><path d="M9.5 6.5h13l5 6.2L16 27.5 4.5 12.7z" fill="#d9a6ff" stroke="#6a3f9a" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 12.7h23" stroke="#6a3f9a" stroke-width="1.4"/><path d="M9.5 6.5l1.8 6.2L16 27.5" fill="none" stroke="#9b6fd0" stroke-width="1.1"/><path d="M10.2 8.4l1.6 3.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".85"/><path d="M24.5 7.6l1.5 2-1.9.4" fill="#fff3c4" stroke="#6a3f9a" stroke-width="1" stroke-linejoin="round"/><circle cx="13.2" cy="17" r="1.6" fill="#3a1f5c"/><circle cx="18.8" cy="17" r="1.6" fill="#3a1f5c"/><circle cx="13.7" cy="16.5" r=".5" fill="#fff"/><circle cx="19.3" cy="16.5" r=".5" fill="#fff"/><path d="M15 20.2h2" stroke="#3a1f5c" stroke-width="1.3" stroke-linecap="round"/></svg>';   // 젬미니 = 귀퉁이 살짝 깨진 플라스틱 보석 (로고 아님)
+  var AI_CLOUD = '<svg viewBox="0 0 32 32"><path d="M9.4 24.5h13.4a5.4 5.4 0 0 0 .9-10.7 7.3 7.3 0 0 0-14-1.3 6 6 0 0 0-.3 12z" fill="#fff" stroke="#8a6a9e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12.6" cy="16.4" r="1.6" fill="#3b2a48"/><circle cx="19.6" cy="16.4" r="1.6" fill="#3b2a48"/><circle cx="13.1" cy="15.9" r=".5" fill="#fff"/><circle cx="20.1" cy="15.9" r=".5" fill="#fff"/><path d="M13.4 19.4c1.2-.9 4-.9 5.2 0 .3.9-.6 1.8-2.6 1.8s-2.9-.9-2.6-1.8z" fill="#ffb04a" stroke="#c2701e" stroke-width="1.1" stroke-linejoin="round"/><path d="M13.6 19.6c1.5.5 3.3.5 4.8 0" fill="none" stroke="#c2701e" stroke-width=".9"/><circle cx="10.4" cy="18.6" r="1.2" fill="#ffb7cf" opacity=".8"/><circle cx="21.8" cy="18.6" r="1.2" fill="#ffb7cf" opacity=".8"/></svg>';   // 클로둥 = 오리 부리 달린 구름 (로고 아님)
   var ICON_RCHK = '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6c1.7.8 3 2.1 4.3 4 2-4.2 5-7.6 9.7-10.1"/></svg>';   // 새로고침 끝 표시 (✓)
   var ICON_REFRESH = '<svg class="rr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
   var ICON_OK = '<svg class="ok" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1429,7 +1438,7 @@
   // 티켓 사진 칸 폭 = 사진 비율대로 (16:9 보다 좁은 사진은 그만큼 좁게 → 잘라서 확대하지 않음) · 비율은 사진 주소별로 기억
   var RATIO_KEY = "notice_ratio_v1", imgRatio = {};
   try { imgRatio = JSON.parse(localStorage.getItem(RATIO_KEY) || "{}") || {}; } catch (e) {}
-  function phW(p) { var r = imgRatio[p]; return r && r < 16 / 9 ? ' style="width:min(100%,' + Math.min(186, Math.round(114 * r)) + 'px)"' : ""; }
+  function phW(p) { var r = imgRatio[p]; return !r ? "" : r < 16 / 9 ? ' style="width:min(100%,' + Math.min(186, Math.round(114 * r)) + 'px)"' : ' style="--pn:' + Math.round(122 * r) + 'px"'; }   // 가로로 긴 사진: 원래 비율 폭(--pn)
   document.addEventListener("load", function (e) {
     var im = e.target; if (!im || im.tagName !== "IMG" || !im.getAttribute("data-p") || !im.naturalHeight) return;
     var p = im.getAttribute("data-p"), r = Math.round(im.naturalWidth / im.naturalHeight * 1000) / 1000;
@@ -1483,7 +1492,7 @@
   var MI_ICON = {                                                         // 단순한 흰 선 아이콘 (체크 · 공유 · 웃는 얼굴)
     r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12.6c1.9.9 3.5 2.4 4.9 4.6C11.4 12.4 14.8 8.6 20 5.8"/></svg>',   // 읽기 = 붓으로 휙 그은 듯 휘어진 체크
     l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.8 10.7l6.4-3.9M8.8 13.3l6.4 3.9"/></svg>',   // 공유
-    f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 3.6c.7 1.8.8 3.4.6 5-.2 1.8.4 3.6.6 5.8" stroke-width="2.8"/><path d="M17.4 3.2c.4 2.9.4 5.9.2 9.4.7 0 1.3 0 1.9.3" stroke-width="2.8"/><path d="M9.8 19.6c2.9-.1 5.6-.2 8.5-.1" stroke-width="2.8"/></svg>'
+    f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.6"/><path d="M9.2 9v3.3M14.8 9v3.3" stroke-width="2.6"/><path d="M9.4 16h5.2"/></svg>',   // 표정 = 둥근 네모 얼굴 (세로 눈 · 일자 입)
   };
   var MI_NAME = { r: "읽기", l: "공유", f: "표정" };
   function medalHtml(n) {
@@ -1547,7 +1556,7 @@
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(atOf(n)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '"><div class="dv-t">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
-      (txt ? '<button type="button" class="dv-fold"><span>전체 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>' : "") + "</div>";
+      (txt ? '<button type="button" class="dv-fold"><span>펼치기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>' : "") + "</div>";
   }
   function statusHtml() {
     if (state.err && !state.loading) return "실패";
@@ -1655,19 +1664,19 @@
     var b = document.querySelector("#acCard .dv-b"), t = b && b.querySelector(".dv-t"); if (!t || b.classList.contains("none")) return;
     var long = t.scrollHeight > 300;
     b.classList.toggle("fold", long && !foldMap[id]); b.classList.toggle("open", long && !!foldMap[id]);
-    var fs = b.querySelector(".dv-fold span"); if (fs) fs.textContent = foldMap[id] ? "접기" : "전체 보기";
+    var fs = b.querySelector(".dv-fold span"); if (fs) fs.textContent = foldMap[id] ? "말기" : "펼치기";
   }
   $("acCard").addEventListener("click", function (e) {
     var f = e.target.closest(".dv-fold"); if (!f) return;
     var b = f.closest(".dv-b"), t = b.querySelector(".dv-t"), dvIn = document.querySelector("#acSheet .dvIn");
     if (b.classList.contains("fold")) {                                   // 펼치기: 지금 높이에서 끝까지 스르륵
       foldMap[state.act] = 1; saveFold();
-      b.classList.remove("fold"); b.classList.add("open"); f.querySelector("span").textContent = "접기";
+      b.classList.remove("fold"); b.classList.add("open"); f.querySelector("span").textContent = "말기";
       dvIn.scrollTo({ top: Math.max(0, b.offsetTop - document.querySelector("#acSheet .dvTop").offsetHeight - 8), behavior: "smooth" });   // 내용 첫 줄이 맨 위로
       t.classList.add("reveal"); setTimeout(function () { t.classList.remove("reveal"); dvMoreSet(); }, 450);
     } else {                                                              // 접기: 내용 맨 위가 보이게 올려 줌
       delete foldMap[state.act]; saveFold(); t.style.maxHeight = "";
-      b.classList.remove("open"); b.classList.add("fold"); f.querySelector("span").textContent = "전체 보기";
+      b.classList.remove("open"); b.classList.add("fold"); f.querySelector("span").textContent = "펼치기";
       var top = b.offsetTop - document.querySelector("#acSheet .dvTop").offsetHeight - 10;
       if (dvIn.scrollTop > top) dvIn.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
       setTimeout(dvMoreSet, 50);
@@ -1827,8 +1836,8 @@
   // AI 댓글: 시트 F열 (젬: … / 클: …) → 말풍선에 두 친구가 한마디씩
   $("acAiBtn").querySelector(".bi").innerHTML = ICON_AI;
   function aiFill(n) {
-    var a = (n && n.ai) || {}, rows = [["g", "젬", AI_GEM, a.g], ["c", "클", AI_CLOUD, a.c]].filter(function (r) { return r[3]; }), k = 0;
-    $("acAi").innerHTML = '<div class="aih">AI 댓글<small>젬이랑 클이 이 공지를 보고 남긴 한마디</small></div><div class="ail">' +
+    var a = (n && n.ai) || {}, rows = [["g", "젬미니", AI_GEM, a.g], ["c", "클로둥", AI_CLOUD, a.c]].filter(function (r) { return r[3]; }), k = 0;
+    $("acAi").innerHTML = '<div class="aih">AI 댓글</div><div class="ail">' +
       (rows.length ? rows.map(function (r) { return '<div class="aic ' + r[0] + '" style="--i:' + (k++) + '"><span class="av">' + r[2] + '</span><div class="ab"><b>' + r[1] + "</b><p>" + marks(esc(r[3])) + "</p></div></div>"; }).join("")
         : '<div class="aie">아직 남긴 댓글이 없어요</div>') + "</div>";
   }
@@ -1844,7 +1853,8 @@
   };
   // 말풍선이 닫히면: 고르지 않았으면 얼굴이 '지금' 칸에서 버튼으로 다시 내려옴 · 골랐으면 버튼에 새 얼굴이 바로
   new MutationObserver(function () {
-    var pk = $("acPick"), src = $("acFace"); if (!pk.hidden || src.style.opacity !== "0") return;
+    var pk = $("acPick"), src = $("acFace"); if (!pk.hidden || !faceRise.open) return;   // 열려 있다가 닫힐 때 한 번만 (같은 '닫힘'이 또 와도 무시)
+    faceRise.open = false;
     var r1 = faceRise.r1, r0 = src.getBoundingClientRect();
     if (faceRise.picked || !r1 || !r0.width || !Element.prototype.animate) { src.style.opacity = ""; return; }
     var fl = document.createElement("img"); fl.src = src.getAttribute("src"); fl.className = "facefly";
@@ -1860,7 +1870,7 @@
     var r0 = src.getBoundingClientRect(); if (!r0.width || !r1.width) return;
     var fl = document.createElement("img"); fl.src = dst.getAttribute("src"); fl.className = "facefly";
     fl.style.cssText = "left:" + r0.left + "px;top:" + r0.top + "px;width:" + r0.width + "px;height:" + r0.height + "px";
-    document.body.appendChild(fl); dst.style.opacity = "0"; src.style.opacity = "0"; faceRise.r1 = r1; faceRise.picked = false;   // 버튼 얼굴을 옮김 (말풍선이 열려 있는 동안 버튼은 비어 있음)
+    document.body.appendChild(fl); dst.style.opacity = "0"; src.style.opacity = "0"; faceRise.r1 = r1; faceRise.picked = false; faceRise.open = true;   // 버튼 얼굴을 옮김 (말풍선이 열려 있는 동안 버튼은 비어 있음)
     var dx = r1.left + r1.width / 2 - (r0.left + r0.width / 2), dy = r1.top + r1.height / 2 - (r0.top + r0.height / 2), sc = r1.width / r0.width;
     fl.animate([{ transform: "none" }, { transform: "translate(" + dx * .35 + "px," + dy * .62 + "px) scale(" + (1 + (sc - 1) * .6) + ") rotate(-8deg)", offset: .55 }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + sc + ")" }],
       { duration: 420, easing: "cubic-bezier(.35, 0, .25, 1)", fill: "forwards" }).onfinish = function () { fl.remove(); dst.style.opacity = ""; };
@@ -2580,7 +2590,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "AI 댓글 · 즐겨찾기 위로 · 넓은 화면 티켓";
+  var UPD_NOTE = "젬미니 · 클로둥 · 두루마리 · 티켓 눌림 효과";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

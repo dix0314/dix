@@ -11,8 +11,8 @@
 //      → D 요약: 메인 화면 티켓에 보이는 짧은 글 (두 줄까지) · 비우면 티켓엔 제목만
 //      → E 내용: 티켓을 눌렀을 때 보이는 전체 글 · 비우면 요약을 대신 보여 줌
 //      → F AI 댓글: 소식 창의 [AI 댓글] 말풍선에 나옴 · 이렇게 적음 (줄바꿈 = Ctrl+Enter)
-//               젬: 젬이 남길 말
-//               클: 클이 남길 말
+//               젬: 젬미니(싸구려 보석)가 남길 말   (젬미니: 라고 써도 됨)
+//               클: 클로둥(오리 구름)이 남길 말   (클로둥: 이라고 써도 됨)
 //               (한 사람 말이 여러 줄이어도 됨 · 다음 '젬:' '클:' 이 나올 때까지 이어짐 · 비우면 '아직 남긴 댓글이 없어요')
 //      → G 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
@@ -267,8 +267,8 @@ function rowToNotice_(r, tz, seen) {
 function aiOf_(x) {
   const out = {}; let cur = "";
   String(x == null ? "" : x).replace(/\r/g, "").split("\n").forEach(function (line) {
-    const m = /^\s*(젬|클)\s*[:：]\s?(.*)$/.exec(line);
-    if (m) { cur = m[1] === "젬" ? "g" : "c"; out[cur] = (out[cur] ? out[cur] + "\n" : "") + m[2]; }
+    const m = /^\s*(젬미니|젬|클로둥|클)\s*[:：]\s?(.*)$/.exec(line);   // 젬: · 젬미니: / 클: · 클로둥: 다 됨
+    if (m) { cur = m[1].charAt(0) === "젬" ? "g" : "c"; out[cur] = (out[cur] ? out[cur] + "\n" : "") + m[2]; }
     else if (cur) out[cur] += "\n" + line;
   });
   Object.keys(out).forEach(function (k) { out[k] = out[k].trim(); if (!out[k]) delete out[k]; });
