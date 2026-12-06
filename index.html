@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.06d";</script>
+<script>var APP_VERSION = "2026.12.06e";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -333,11 +333,17 @@
   /* 아이폰 · 아이패드: 글자 테두리(text-stroke) 를 그리면 마지막 글자만 굵어 보임 → 딱딱한 그림자 8방향으로 테두리를 대신 그림 */
   html.ios .chunky { -webkit-text-stroke: 0; paint-order: normal;
     text-shadow: -.9px 0 0 #3a0f33, .9px 0 0 #3a0f33, 0 -.9px 0 #3a0f33, 0 .9px 0 #3a0f33, -.7px -.7px 0 #3a0f33, .7px -.7px 0 #3a0f33, -.7px .7px 0 #3a0f33, .7px .7px 0 #3a0f33, 0 3px 0 rgba(50, 10, 42, .75); }
-  html.ios .tk .tt { -webkit-text-stroke: 0; paint-order: normal; filter: none;
-    text-shadow: -1.4px 0 0 #2a0822, 1.4px 0 0 #2a0822, 0 -1.4px 0 #2a0822, 0 1.4px 0 #2a0822, -1px -1px 0 #2a0822, 1px -1px 0 #2a0822, -1px 1px 0 #2a0822, 1px 1px 0 #2a0822, 0 3px 0 #2a0822, -1px 3px 0 #2a0822, 1px 3px 0 #2a0822; }
-  .tk .tt { -webkit-text-stroke: 2.6px #2a0822; text-shadow: 0 3px 0 #2a0822; filter: drop-shadow(0 0 4px rgba(25, 4, 21, .55)); letter-spacing: .6px;   /* 제목: 두꺼운 테두리 + 아래 그림자 + 은은한 어둠 (아이폰에서 글자 뒤 네모가 생기던 번진 글자 그림자 대신 filter 로) */
-    position: absolute; z-index: 2; left: 15px; top: 11px; right: 16px; font-size: 21px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tk .ex { position: absolute; z-index: 2; left: 15px; right: 26%; top: 42px; font: 600 12.5px/1.5 var(--font-body);
+  /* 티켓 제목: 에스코어드림 굵게 + 픽셀 테두리 (번지지 않는 네모난 2px 테두리 + 오른쪽 아래로 계단처럼 2px 더) · 테두리 색 = 티켓 색을 아주 어둡게
+     · 그림자를 겹쳐 그리는 방식이라 아이폰에서도 똑같이 보임 */
+  .tk { --tto: #2a0822; }
+  @supports (color: color-mix(in srgb, red, blue)) { .tk { --tto: color-mix(in srgb, var(--c2, #2a0822) 40%, #12020e); } }
+  .tk .tt, html.ios .tk .tt { font-family: var(--font-body); font-weight: 800; -webkit-text-stroke: 0; paint-order: normal; filter: none; letter-spacing: .3px;
+    text-shadow: -2px -2px 0 var(--tto), 0 -2px 0 var(--tto), 2px -2px 0 var(--tto), -2px 0 0 var(--tto), 2px 0 0 var(--tto), -2px 2px 0 var(--tto), 0 2px 0 var(--tto), 2px 2px 0 var(--tto),
+      3px 3px 0 var(--tto), 4px 4px 0 var(--tto), 4px 3px 0 var(--tto), 3px 4px 0 var(--tto), 0 4px 0 var(--tto), 1px 4px 0 var(--tto); }
+  .tk .tt { position: absolute; z-index: 2; left: 15px; top: 10px; right: 12px; padding: 2px 4px 6px 2px; font-size: 20.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 제목 아래 점선 (글자 길이만큼) */
+  .tk .tt > span { padding-bottom: 5px; background: repeating-linear-gradient(90deg, rgba(255, 222, 238, .55) 0 5px, transparent 5px 8px) 0 100% / 100% 2px no-repeat; }
+  .tk .ex { position: absolute; z-index: 2; left: 15px; right: 26%; top: 47px; font: 600 12.5px/1.5 var(--font-body);
     white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tk.nophoto .ex { right: 14px; }
@@ -1382,7 +1388,7 @@
         (ps === null ? "" : ps ? '<div class="ph"' + phW(shownKey(n)) + '><img src="' + esc(ps) + '" alt="" data-p="' + esc(shownKey(n)) + '"></div>'
           : '<div class="ph ph0' + (ps === "" ? " wait" : "") + '"><span class="ldc"><img src="img/' + (ps === "" ? "symbol0.svg" : "symbol2.svg") + '" alt="">' +
             (ps === "" ? '<i class="spn">' + SPIN + "</i>" : "") + "</span></div>") +           // 받는 중: 스티커 딕스 + 머리 위 빙글 · 못 받음: 회색
-        '<div class="tt chunky">' + esc(n.title) + "</div>" +
+        '<div class="tt chunky"><span>' + esc(n.title) + "</span></div>" +
         (n.sum ? '<div class="ex">' + marks(esc(n.sum)) + "</div>" : "") +
         (ms >= 0 ? '<span class="chip' + (ms < 3600000 ? " soon" : "") + (ms < 3600000 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtShort(ms) + "</span></span>"
           : '<span class="chip inf"><i>' + ICON_INF + "</i></span>") +
@@ -2318,7 +2324,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "위 배너: 펴질 때 스르르 · 넓게 보기 쭉 늘어나게";
+  var UPD_NOTE = "티켓 제목: 픽셀 테두리 · 점선";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
