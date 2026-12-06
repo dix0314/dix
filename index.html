@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07j";</script>
+<script>var APP_VERSION = "2026.12.07k";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -427,7 +427,7 @@
   .tk .mi { position: absolute; z-index: 4; left: calc(50% - 3px + 5.5px); top: calc(50% + 24.9px);   /* 아이콘 가운데 = 도장 가운데 높이 */ width: 41px; height: 13px; display: flex; align-items: center; gap: 1px; pointer-events: none; }
   .mi i { flex: none; width: 13px; height: 13px; display: flex; color: #fff; opacity: .38; transition: opacity .3s; }   /* 단순한 흰 선 아이콘: 한 것 = 진한 흰색 · 남은 것 = 옅게 */
   .mi i svg { width: 100%; height: 100%; }
-  .mi i.l svg { transform: scale(1.16); }   /* 댓글 보기 아이콘: 조금 크게 */
+  .mi i.l svg { transform: translateY(.4px) scale(1.16); }   /* 댓글 보기 아이콘: 조금 크게 · 위 선을 네모 얼굴과 맞춤 */
   .mi i.on { opacity: 1; filter: drop-shadow(0 1px 0 rgba(40, 6, 34, .45)); }
   /* 쾅: 새로 붙은 조각이 크게 내려앉음 (조각마다 조금씩 늦게) */
   .md .p.s.pop { animation: mdPop .55s var(--d, 0s) cubic-bezier(.2, 1.6, .4, 1) both; transform-box: fill-box; transform-origin: 50% 50%; }
@@ -795,7 +795,7 @@
   .dv-t.reveal { animation: dvReveal .4s ease-out; }   /* 펼칠 때: 가려졌던 아래쪽이 스르륵 또렷해짐 */
   @keyframes dvReveal { from { -webkit-mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); } }
   .dv-b.fold, .dv-b.open { position: relative; margin-bottom: 12px; padding-bottom: 20px; }   /* 아래 가운데 알약 버튼이 테두리에 반쯤 걸침 → 그만큼만 띄움 */
-  /* 열기 / 접기: 상자 아래 가운데 작은 알약 [● 열기] · 동그라미는 그대로 두고 안의 화살표만 돎 */
+  /* 전체 / 접기: 상자 아래 가운데 작은 알약 [● 전체] · 동그라미는 그대로 두고 안의 화살표만 돎 */
   .dv-fold { display: none; position: absolute; z-index: 2; left: 50%; bottom: -11px; transform: translateX(-50%); align-items: center; gap: 6px; height: 30px; box-sizing: border-box; margin: 0; padding: 0 12px 0 4px;
     border: 0; border-radius: 999px; background: #4a1a43; box-shadow: inset 0 0 0 1.5px rgba(255, 158, 200, .42), 0 3px 6px rgba(20, 2, 18, .35); cursor: pointer;
     color: #ffb3d4; font: 800 12px/1 var(--font-body); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
@@ -1568,7 +1568,7 @@
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(atOf(n)) + " 업로드</span></div>" +
       '<div class="dv-b' + (txt ? "" : " none") + '"><div class="dv-t">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
-      (txt ? '<button type="button" class="dv-fold"><i class="dv-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></i><span>열기</span></button>' : "") + "</div>";
+      (txt ? '<button type="button" class="dv-fold"><i class="dv-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></i><span>전체</span></button>' : "") + "</div>";
   }
   function statusHtml() {
     if (state.err && !state.loading) return "실패";
@@ -1676,8 +1676,8 @@
     var b = document.querySelector("#acCard .dv-b"), t = b && b.querySelector(".dv-t"); if (!t || b.classList.contains("none")) return;
     var long = t.scrollHeight > 230;                                     // 접었을 때(168px)보다 60px 넘게 길면 접음
     b.classList.toggle("fold", long && !foldMap[id]); b.classList.toggle("open", long && !!foldMap[id]);
-    var fs = b.querySelector(".dv-fold span"); if (fs) fs.textContent = foldMap[id] ? "접기" : "열기";
-    t.scrollTop = 0; requestAnimationFrame(function () { dvTChk(t); });
+    var fs = b.querySelector(".dv-fold span"); if (fs) fs.textContent = foldMap[id] ? "접기" : "전체";
+    t.scrollTop = 0; requestAnimationFrame(function () { dvTChk(t); }); sbarWatch(t, function () { dvTChk(t); });
   }
   $("acCard").addEventListener("click", function (e) {
     var f = e.target.closest(".dv-fold"); if (!f) return;
@@ -1689,7 +1689,7 @@
       t.classList.add("reveal"); setTimeout(function () { t.classList.remove("reveal"); dvMoreSet(); }, 450);
     } else {                                                              // 접기: 내용 맨 위가 보이게 올려 줌
       delete foldMap[state.act]; saveFold(); t.style.maxHeight = "";
-      b.classList.remove("open"); b.classList.add("fold"); f.querySelector("span").textContent = "열기"; t.scrollTop = 0; dvTChk(t);
+      b.classList.remove("open"); b.classList.add("fold"); f.querySelector("span").textContent = "전체"; t.scrollTop = 0; dvTChk(t);
       var top = b.offsetTop - document.querySelector("#acSheet .dvTop").offsetHeight - 10;
       if (dvIn.scrollTop > top) dvIn.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
       setTimeout(dvMoreSet, 50);
@@ -1701,13 +1701,25 @@
   function sbarUpd(sc) {
     var host = sc && sc.parentNode; if (!host) return;
     var bar = host.querySelector(":scope > .sbar");
-    var over = sc.scrollHeight - sc.clientHeight > 4 && sc.clientHeight > 0;
+    var sh = scH(sc), over = sh - sc.clientHeight > 4 && sc.clientHeight > 0;
     if (!bar) { if (!over) return; bar = document.createElement("i"); bar.className = "sbar"; bar.innerHTML = "<b></b>"; host.appendChild(bar); }
     bar.classList.toggle("on", over); if (!over) return;
-    var h = sc.clientHeight, th = Math.max(22, h * h / sc.scrollHeight), mx = sc.scrollHeight - h;
+    var h = sc.clientHeight, th = Math.max(22, h * h / sh), mx = sh - h;
     bar.style.top = (sc.offsetTop + 4) + "px"; bar.style.height = (h - 8) + "px";
     var bh = bar.firstChild; bh.style.height = th + "px"; bh.style.transform = "translateY(" + ((h - 8 - th) * (mx > 0 ? sc.scrollTop / mx : 0)) + "px)";
+    if (bar._st === sc.scrollTop) return; bar._st = sc.scrollTop;          // 실제로 내렸을 때만 진하게
     bar.classList.add("go"); clearTimeout(bar._t); bar._t = setTimeout(function () { bar.classList.remove("go"); }, 700);
+  }
+  // 실제 내용 높이: 댓글 줄이 솟아오르는 움직임(transform) 중엔 scrollHeight 가 잠깐 커져서 막대가 잘못 뜨던 것 → 마지막 줄의 원래 자리로 잼
+  function scH(sc) {
+    var c = sc.classList.contains("ail") && sc.lastElementChild;
+    if (c && sc.offsetParent && c.offsetParent === sc.offsetParent) return Math.max(sc.clientHeight, Math.min(sc.scrollHeight, c.offsetTop - sc.offsetTop + c.offsetHeight + (parseFloat(getComputedStyle(sc).paddingBottom) || 0)));
+    return sc.scrollHeight;
+  }
+  function sbarWatch(sc, fn) {                                           // 칸이나 안의 내용 크기가 바뀌면 (열릴 때 · 글꼴 늦게 뜰 때) 다시 잼
+    if (!window.ResizeObserver || sc._ro) return;
+    var q = 0; sc._ro = new ResizeObserver(function () { if (!q) q = requestAnimationFrame(function () { q = 0; fn(); }); });
+    sc._ro.observe(sc); Array.prototype.forEach.call(sc.children, function (c) { sc._ro.observe(c); });
   }
   function dvTChk(t) { var b = t.parentNode; b.classList.toggle("more", b.classList.contains("fold") && t.scrollTop + t.clientHeight < t.scrollHeight - 6); b.classList.toggle("up", b.classList.contains("fold") && t.scrollTop > 4); sbarUpd(t); }
   $("acCard").addEventListener("scroll", function (e) { if (e.target.classList && e.target.classList.contains("dv-t")) dvTChk(e.target); }, true);
@@ -1869,8 +1881,8 @@
     $("acAi").innerHTML = '<div class="aih">AI 댓글</div><div class="ailw"><div class="ail">' +
       (rows.length ? rows.map(function (r) { return '<div class="aic ' + r[0] + '" style="--i:' + (k++) + '"><span class="av">' + r[2] + '</span><div class="ab"><b>' + r[1] + "</b><p>" + marks(esc(r[3])) + "</p></div></div>"; }).join("")
         : '<div class="aie">아직 남긴 댓글이 없어요</div>') + '</div></div>';
-    var l = $("acAi").querySelector(".ail"), w = l.parentNode, chk = function () { w.classList.toggle("more", l.scrollTop + l.clientHeight < l.scrollHeight - 6); sbarUpd(l); };
-    l.addEventListener("scroll", chk, { passive: true }); requestAnimationFrame(chk);   // 아래에 더 있으면 흐림 + 오른쪽 막대
+    var l = $("acAi").querySelector(".ail"), w = l.parentNode, chk = function () { w.classList.toggle("more", l.scrollTop + l.clientHeight < scH(l) - 6); sbarUpd(l); };
+    l.addEventListener("scroll", chk, { passive: true }); requestAnimationFrame(chk); sbarWatch(l, chk);   // 아래에 더 있으면 흐림 + 오른쪽 막대
   }
   $("acAiBtn").onclick = function (e) {
     e.stopPropagation(); var box = $("acAi");
@@ -2006,9 +2018,9 @@
     });
   }
   // ---------- T.T: 떨어진 공지 ----------
-  var pileNew = null, pileAt = 0;                                        // 방금 떨어진 공지 (무더기 위로 떨어지는 효과 · 다시 그려져도 이어서)
+  var pileFree = false;                                                  // 착지 순간 한 번: 기다리지 않고 모두 새 자리로
   var SIGH = '<svg viewBox="0 0 25 16" aria-hidden="true"><circle cx="2.2" cy="8.5" r="1.45"/><circle cx="6.9" cy="8.5" r="1.45"/><circle cx="11.6" cy="8.5" r="1.45"/><path transform="translate(19.95 5.27) rotate(-137) scale(.86)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/><path transform="translate(20.31 11.22) rotate(-36) scale(1.17)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/></svg>';
-  var pilePos = {}, pileBase = 0, pileSnapT = 0, PILE_LAND = 500;         // 무더기 카드 자리 기억 → 새 카드가 날아오는 동안엔 원래 자리 · 착지하는 순간(0.5초) 새 자리로 탁
+  var pilePos = {}, pileFly = {}, pileDue = 0, pileSnapT = 0, PILE_LAND = 500, PILE_FLY = 1050;   // 카드 자리 기억 (바닥 기준) · 날아가는 카드들 (번호 → 출발 시각) · 다음 '탁' 자리 바꿈 시각 (착지하는 순간)
   function renderTot() {
     var box = $("totBox"); if (!box) return;
     var items = state.all ? sorted().filter(function (n) { return dropped[n.id]; }) : [];   // 떨어지는 중인 것도 자리는 미리 잡음 (안 보이게) → 목록이 줄고 T.T 가 늦게 생기며 화면이 위아래로 튀지 않게
@@ -2019,19 +2031,21 @@
     while (left > 0) { var r = Math.min(size, left); rows.push(r); left -= r; size = Math.max(1, size - 1); }
     var STEP = 47, RISE = 40, W = 340, base = rows.length * RISE + 40, html = "", k = 0;
     var gw = Math.min(300, rows[0] * STEP + 70);
-    var flyAge = pileNew != null ? Date.now() - pileAt : 1e9, hold = flyAge < PILE_LAND || Object.keys(pileWait).length > 0, pend = [];
-    var dBase = base - (pileBase || base);                                // 줄이 늘면 바닥 기준으로 맞춤
+    var now = Date.now(), hold = !pileFree && (pileDue > now || Object.keys(pileWait).length > 0), hit = false;
+    Object.keys(pileFly).forEach(function (k) { if (now - pileFly[k] >= PILE_FLY || !dropped[k]) delete pileFly[k]; });
     rows.forEach(function (c, ri) {
       for (var j = 0; j < c; j++, k++) {
         var it = items[k], h = it.id * 37 + ri * 11 + j * 7, ps = photoSrc(it);
         var x = W / 2 + (j - (c - 1) / 2) * STEP - 26 + (h % 7) - 3, y = base - ri * RISE - 52 + (h % 5) - (ri ? 4 : 0);
         var tr = tiltOf(it.id);                                              // 떨어질 때 정한 기울기 (이 기기에 저장)
-        var isNew = it.id === pileNew && Date.now() - pileAt < 1000;
-        var nx = x, ny = y;
-        if (hold && !isNew && !pileWait[it.id] && pilePos[it.id]) { x = pilePos[it.id][0]; y = pilePos[it.id][1] + dBase; pend.push([it.id, nx, ny]); }   // 아직은 원래 자리
-        else pilePos[it.id] = [nx, ny];
+        var age = pileFly[it.id] != null ? now - pileFly[it.id] : 1e9, isNew = age < PILE_FLY;
+        if (age < 1000) hit = true;
+        if (pileWait[it.id]) { }                                           // 떨어지는 중: 자리만 (안 보임)
+        else if (isNew) { if (!pilePos[it.id]) pilePos[it.id] = [x, y - base]; x = pilePos[it.id][0]; y = pilePos[it.id][1] + base; }   // 날아가는 중: 출발할 때 정한 자리로 착지 (중간에 안 바뀜)
+        else if (hold && pilePos[it.id]) { x = pilePos[it.id][0]; y = pilePos[it.id][1] + base; }   // 아직은 원래 자리 (착지 순간에 탁)
+        else pilePos[it.id] = [x, y - base];
         html += '<button type="button" class="' + (isNew ? "new" : "") + (pileWait[it.id] ? " wait" : "") + '" data-tot="' + it.id + '" aria-label="' + esc(it.title) + ' 다시 붙이기" style="' + vars(it) +
-          ";left:" + x + "px;top:" + y + "px;z-index:" + (k + 1) + ";--tr:" + tr + "deg" + (isNew ? ";animation-delay:-" + (Date.now() - pileAt) + "ms" : "") + '"><span class="b">' +
+          ";left:" + x + "px;top:" + y + "px;z-index:" + (k + 1) + ";--tr:" + tr + "deg" + (isNew ? ";animation-delay:-" + age + "ms" : "") + '"><span class="b">' +
           (ps ? '<img class="p" src="' + esc(ps) + '" alt="">' : '<img class="f" src="' + faceOf(it) + '" alt="">') + "</span>" +
           (isNew ? '<span class="dz"><i style="--d:0s"></i><i style="--d:-.18s"></i><i style="--d:-.37s"></i></span>' : "") + "</button>";
       }
@@ -2039,21 +2053,18 @@
     var topY = base - (rows.length - 1) * RISE - 52;
     box.className = "tot";
     box.innerHTML = '<div class="sec"><span class="st chunky">T.T</span></div>' +
-      '<div class="pile' + (pileNew != null && Date.now() - pileAt < 1000 ? " hit" : "") + '" style="height:' + (base + 6) + "px;--gw:" + gw + 'px"><i class="gnd"></i>' +
+      '<div class="pile' + (hit ? " hit" : "") + '" style="height:' + (base + 6) + "px;--gw:" + gw + 'px"><i class="gnd"></i>' +
       '<button type="button" class="allback" aria-label="떨어진 공지 모두 복구"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4.5h4.5"/></svg><span>모두 복구</span></button>' +
       '<i class="dust" style="left:' + (W / 2 - gw / 2 - 6) + 'px;width:8px;height:8px"></i><i class="dust" style="left:' + (W / 2 - gw / 2 + 6) + 'px;bottom:24px;width:5px;height:5px"></i>' +
       '<i class="dust" style="left:' + (W / 2 + gw / 2 - 4) + 'px;width:9px;height:9px"></i><i class="dust" style="left:' + (W / 2 + gw / 2 - 14) + 'px;bottom:26px;width:5px;height:5px"></i>' +
       html +
       (n > 1 ? '<span class="wr" style="left:' + Math.min(W - 92, W / 2 + (rows[rows.length - 1] - 1) / 2 * STEP + 36) + "px;top:" + Math.max(0, topY - 8) + 'px">흐어엉<span class="sigh">' + SIGH + "</span></span>"   // 맨 윗줄 오른쪽 카드 바깥에 (겹치지 않게) · …; 는 와르르 바로 오른쪽
         : '<span class="sigh" style="left:' + (W / 2 + gw / 2 + 8) + "px;top:" + (base - 24) + 'px">' + SIGH + "</span>") + "</div>";
-    if (!hold || !pend.length) pileBase = base;
     clearTimeout(pileSnapT);
-    if (pend.length && flyAge < PILE_LAND) pileSnapT = setTimeout(function () {   // 착지하는 순간: 나머지 카드들이 새 자리로 탁
-      pend.forEach(function (p) { var b = box.querySelector('button[data-tot="' + p[0] + '"]'); if (b) { b.style.left = p[1] + "px"; b.style.top = p[2] + "px"; } pilePos[p[0]] = [p[1], p[2]]; });
-      pileBase = base;
-    }, PILE_LAND - flyAge);
-    var nb = box.querySelector("button.new");                              // 솟아오를 출발점 = 화면 맨 아래 밖 (카드 위쪽에서 화면 아래 끝까지 + 30px · PC 확대 배율만큼 나눔)
-    if (nb) { var pz = zoomOf(nb.parentNode) || 1, pt = nb.parentNode.getBoundingClientRect().top / pz + parseFloat(nb.style.top); nb.style.setProperty("--fy", Math.max(160, Math.round(window.innerHeight / pz - pt + 30)) + "px"); }
+    if (pileDue > now) pileSnapT = setTimeout(function () { pileDue = 0; pileFree = true; renderTot(); pileFree = false; }, pileDue - now);   // 착지하는 순간: 나머지 카드들이 새 자리로 탁
+    Array.prototype.forEach.call(box.querySelectorAll("button.new"), function (nb) {   // 솟아오를 출발점 = 화면 맨 아래 밖 (카드 위쪽에서 화면 아래 끝까지 + 30px · PC 확대 배율만큼 나눔)
+      var pz = zoomOf(nb.parentNode) || 1, pt = nb.parentNode.getBoundingClientRect().top / pz + parseFloat(nb.style.top); nb.style.setProperty("--fy", Math.max(160, Math.round(window.innerHeight / pz - pt + 30)) + "px");
+    });
   }
   $("totBox").addEventListener("click", function (e) {
     if (e.target.closest(".allback")) {                                    // 모두 복구: 떨어진 공지를 한꺼번에 원래 자리로
@@ -2083,7 +2094,9 @@
     id = +id;                                                             // 흔들기는 번호를 글자("3")로, 찢기는 숫자(3)로 넘겨서 흔들기만 T.T 효과가 안 나던 것 → 숫자로 맞춤
     dropped[id] = Date.now(); saveDrop(); pileWait[id] = 1;               // 목록에선 바로 빠지고, T.T 엔 조금 뒤에 떨어짐
     leaving = Math.max(0, leaving - 1);
-    setTimeout(function () { delete pileWait[id]; pileNew = id; pileAt = Date.now(); renderTot(); }, PILE_LAG);
+    setTimeout(function () {                                              // 무더기로 출발 · 아직 '탁' 예정이 없으면 이 카드 착지 순간으로
+      delete pileWait[id]; delete pilePos[id]; pileFly[id] = Date.now(); if (!(pileDue > Date.now())) pileDue = Date.now() + PILE_LAND; renderTot();
+    }, PILE_LAG);
     if (leaving) { renderTot(); return; }
     leavePend = false;
     slideList(function () { renderList(true); });
@@ -2633,7 +2646,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "긴 공지 접힌 채로 스크롤 · 오른쪽 스크롤 막대";
+  var UPD_NOTE = "연달아 찢어도 T.T 착지 자연스럽게 · 스크롤 막대 정리";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
