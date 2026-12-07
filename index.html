@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07u";</script>
+<script>var APP_VERSION = "2026.12.07w";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -858,16 +858,6 @@
     font: 500 14px var(--font-body); letter-spacing: .1px; opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.2); pointer-events: none;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  /* 사진 크게 보기: 소식 창의 사진을 누르면 화면 가득 · 두 손가락으로 키우기 · 두 번 톡 = 2.5배 · 끌어서 옮기기 · PC 는 휠로 키우기 */
-  .dv-ph img { cursor: zoom-in; }
-  .pv { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(10, 1, 8, .94);
-    touch-action: none; -webkit-user-select: none; user-select: none; opacity: 0; transition: opacity .18s; }
-  .pv.on { opacity: 1; }
-  .pv[hidden] { display: none; }
-  .pv img { max-width: 100vw; max-height: 100vh; max-height: 100dvh; object-fit: contain; transform-origin: 50% 50%; will-change: transform; -webkit-user-drag: none; pointer-events: none; }
-  .pv img.ease { transition: transform .22s cubic-bezier(.2, .8, .3, 1); }
-  .pv .pvx { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 42px; height: 42px; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; }
   /* 새 버전 알림 알약 · 업데이트 창 */
   .upd { position: fixed; z-index: 90; left: 50%; top: calc(10px + env(safe-area-inset-top)); max-width: calc(100% - 28px); display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border: 0; border-radius: 999px;
     background: var(--panel); color: #fff; text-align: left; font-family: var(--font-body); pointer-events: none; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6), inset 0 0 0 1.5px var(--panelEdge);
@@ -977,7 +967,6 @@
     </div>
   </div>
   <div class="toast" id="toast"></div>
-  <div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기"><img id="pvImg" alt=""><button class="pvx" id="pvX" aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
   <div class="sheetbg" id="updbg">
     <div class="sheet" role="alertdialog" aria-modal="true" aria-label="업데이트">
       <h3>업데이트</h3>
@@ -1048,7 +1037,7 @@
 // 공지 화면
 // =============================================================
 (function () {
-  var REFRESH_MS = 30000;   // 시트를 고치면 늦어도 30 ~ 45초 안에 보임 (다시 열 때는 바로)
+  var REFRESH_MS = 50000;   // 시트를 고치면 늦어도 50초 ~ 1분 5초 안에 보임 (다시 열 때는 바로)
   // 서버 시계 맞춤: 휴대폰 시계가 틀려 있어도 남은 시간 · 사라지는 때 · NEW 가 서버(시트) 기준으로 맞게
   //  · 불러올 때마다 '서버 시각 - 내 시각' 을 재서 기억 (2초 안쪽 차이는 통신 시간 오차라 무시)
   var SKEW_KEY = "notice_skew", skew = 0;
@@ -1403,7 +1392,7 @@
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
 
   // 화면 그리기: 위 띠는 한 번만 · 목록은 티켓마다 '내용 지문'을 비교해서 바뀐 것만 갈아 끼움
-  //  → 30초마다 새로 받아도, 사진이 도착해도, 다른 티켓의 사진이 다시 그려지며 깜빡이지 않음
+  //  → 50초마다 새로 받아도, 사진이 도착해도, 다른 티켓의 사진이 다시 그려지며 깜빡이지 않음
   var lastSig = {}, lastOrder = "";
   function render() { renderBand(); renderList(true); }
   function renderBand() { $("bandBox").innerHTML = bandHtml(); updateStatus(); bandFit(); }
@@ -1802,7 +1791,7 @@
   function closeBg(id) {
     $(id).classList.remove("open");
     if (id === "actbg") {
-      state.act = null; closePv();
+      state.act = null;
       if ($("acSheet").classList.contains("wait")) { $("acSheet").classList.remove("wait"); window.DIX_OPEN = 0; cleanOpenUrl(); }   // 기다리다 닫으면 나중에 열지 않음
       if (pendMedal) {                                                     // 열어 둔 동안 붙은 메달 조각: 닫을 때 쾅
         var pm = pendMedal, pn = find(pm.id), nf = pn ? medalFlags(pn) : pm.f; pendMedal = null;
@@ -1819,80 +1808,11 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if (!$("pv").hidden) closePv();                                         // 사진 크게 보기부터 닫음
-    else if ($("instbg").classList.contains("open")) closeBg("instbg");
+    if ($("instbg").classList.contains("open")) closeBg("instbg");
     else if (!$("acPick").hidden || !$("acAi").hidden) { $("acPick").hidden = true; $("acAi").hidden = true; }   // Esc 도 말풍선 먼저
     else if ($("actbg").classList.contains("open")) closeBg("actbg");
   });
   window.appBusy = function () { return !!document.querySelector("#actbg.open"); };
-
-  // ---------- 사진 크게 보기 ----------
-  //  · 소식 창 사진을 누르면 열림 · 톡(안 키웠을 때) · X · 뒤로 가기 · Esc 로 닫힘
-  //  · 두 손가락 = 키우기(최대 5배) · 두 번 톡 = 2.5배 ↔ 원래 · 키운 상태에서 끌면 옮겨짐 · PC 휠 = 마우스 자리에서 키우기
-  var pvS = 1, pvX = 0, pvY = 0, pvPts = {}, pvPinch = null, pvPan = null, pvTap = 0, pvMoved = false;
-  function pvApply(ease) { var im = $("pvImg"); im.classList.toggle("ease", !!ease); im.style.transform = "translate(" + pvX + "px," + pvY + "px) scale(" + pvS + ")"; }
-  function pvClamp() {                                                    // 사진이 화면 밖으로 빠져나가지 않게
-    var im = $("pvImg"), w = im.offsetWidth * pvS, h = im.offsetHeight * pvS, mx = Math.max(0, (w - innerWidth) / 2), my = Math.max(0, (h - innerHeight) / 2);
-    if (pvS <= 1.01) { pvS = 1; pvX = 0; pvY = 0; return; }
-    pvX = Math.max(-mx, Math.min(mx, pvX)); pvY = Math.max(-my, Math.min(my, pvY));
-  }
-  function pvZoomAt(s1, cx, cy) {                                         // (cx, cy) 자리를 그대로 둔 채 배율만 바꿈
-    s1 = Math.max(1, Math.min(5, s1));
-    var ox = cx - innerWidth / 2, oy = cy - innerHeight / 2;
-    pvX = ox - (ox - pvX) * s1 / pvS; pvY = oy - (oy - pvY) * s1 / pvS; pvS = s1;
-  }
-  function openPv(src) {
-    pvS = 1; pvX = 0; pvY = 0; pvPts = {}; pvPinch = pvPan = null; pvApply();
-    $("pvImg").src = src; $("pv").hidden = false;
-    requestAnimationFrame(function () { $("pv").classList.add("on"); });
-  }
-  function closePv() { if ($("pv").hidden) return; $("pv").classList.remove("on"); $("pv").hidden = true; $("pvImg").removeAttribute("src"); }
-  $("acCard").addEventListener("click", function (e) { var im = e.target.closest && e.target.closest(".dv-ph img"); if (im && im.src) openPv(im.src); });
-  $("pvX").addEventListener("click", function (e) { e.stopPropagation(); closePv(); });
-  (function () {
-    var pv = $("pv");
-    function two() { var k = Object.keys(pvPts); return k.length >= 2 ? [pvPts[k[0]], pvPts[k[1]]] : null; }
-    pv.addEventListener("pointerdown", function (e) {
-      if (e.target.closest(".pvx")) return;
-      try { pv.setPointerCapture(e.pointerId); } catch (x) {}
-      pvPts[e.pointerId] = { x: e.clientX, y: e.clientY };
-      var t = two();
-      if (t) { pvPinch = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, s: pvS, x: pvX, y: pvY, cx: (t[0].x + t[1].x) / 2, cy: (t[0].y + t[1].y) / 2 }; pvPan = null; pvMoved = true; }
-      else { pvPan = { x: e.clientX, y: e.clientY, px: pvX, py: pvY }; pvMoved = false; }
-    });
-    pv.addEventListener("pointermove", function (e) {
-      if (!pvPts[e.pointerId]) return;
-      pvPts[e.pointerId] = { x: e.clientX, y: e.clientY };
-      var t = two();
-      if (t && pvPinch) {
-        var d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), cx = (t[0].x + t[1].x) / 2, cy = (t[0].y + t[1].y) / 2;
-        pvS = pvPinch.s; pvX = pvPinch.x + (cx - pvPinch.cx); pvY = pvPinch.y + (cy - pvPinch.cy);
-        pvZoomAt(pvPinch.s * d / pvPinch.d, cx, cy); pvApply();
-      } else if (pvPan) {
-        var dx = e.clientX - pvPan.x, dy = e.clientY - pvPan.y;
-        if (Math.abs(dx) + Math.abs(dy) > 6) pvMoved = true;
-        if (pvS > 1) { pvX = pvPan.px + dx; pvY = pvPan.py + dy; pvApply(); }
-      }
-    });
-    function up(e) {
-      if (!pvPts[e.pointerId]) return;
-      delete pvPts[e.pointerId];
-      var left = Object.keys(pvPts);
-      if (left.length === 1) { var p = pvPts[left[0]]; pvPinch = null; pvPan = { x: p.x, y: p.y, px: pvX, py: pvY }; return; }   // 손가락 하나 남으면 이어서 옮기기
-      if (left.length) return;
-      pvPinch = null; pvPan = null;
-      if (e.type === "pointerup" && !pvMoved) {
-        var now = Date.now();
-        if (now - pvTap < 300) { pvTap = 0; if (pvS > 1) { pvS = 1; pvX = 0; pvY = 0; } else pvZoomAt(2.5, e.clientX, e.clientY); pvClamp(); pvApply(true); return; }   // 두 번 톡
-        pvTap = now;
-        var sc = pvS; setTimeout(function () { if (pvTap === now && sc <= 1 && pvS <= 1) closePv(); }, 300);   // 안 키웠을 때 한 번 톡 = 닫기
-        return;
-      }
-      pvClamp(); pvApply(true);
-    }
-    pv.addEventListener("pointerup", up); pv.addEventListener("pointercancel", up);
-    pv.addEventListener("wheel", function (e) { e.preventDefault(); pvZoomAt(pvS * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); pvClamp(); pvApply(); }, { passive: false });
-  })();
 
   // ---------- 공지 보기 ----------
   function openAct(id) {
@@ -2103,7 +2023,7 @@
 
   // ---------- 티켓 흔들기: 위 가운데 압정에 매달린 진자 ----------
   //  · 보이는 각도 = 계산한 각도 × (170 ÷ 카드 폭) → 넓은 티켓은 덜 기울어짐 (끝이 너무 많이 움직이지 않게)
-  //  · 각도 a, 속도 v, 쉬는 각도 r (공지 번호마다) · 화면을 다시 그려도(30초 새로고침) 그대로 이어짐
+  //  · 각도 a, 속도 v, 쉬는 각도 r (공지 번호마다) · 화면을 다시 그려도(50초 새로고침) 그대로 이어짐
   //  · 처음 열 때 모두 0° · 한 번 흔들리면 쉬는 각도가 -3° ~ 3° 아무 값으로 바뀜 (저장 안 함 → 다시 열면 0°)
   //  · 앱이 옆으로 옮겨 갈 때: 반대쪽으로 휙 (메모지마다 힘 · 시작 시각이 조금씩 달라 자연스럽게)
   //  · 메모지를 옆으로 밀면(손가락 · 마우스): 따라 기울었다가 놓으면 그 속도로 흔들흔들 (위아래로 밀면 그냥 스크롤)
@@ -2640,8 +2560,7 @@
     var installed = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
     function want() {
       var d = ($("actbg").classList.contains("open") || $("instbg").classList.contains("open")) ? 1 : 0;
-      if (d && (!$("acPick").hidden || !$("acAi").hidden)) d = 2;         // 꾸미기 · AI 댓글 말풍선이 열려 있으면 한 겹 더
-      return d + ($("pv").hidden ? 0 : 1);                                // 사진 크게 보기도 한 겹
+      return d && (!$("acPick").hidden || !$("acAi").hidden) ? 2 : d;     // 꾸미기 · AI 댓글 말풍선이 열려 있으면 한 겹 더
     }
     function sync() {
       syncQ = false;
@@ -2657,13 +2576,11 @@
     mo.observe($("instbg"), { attributes: true, attributeFilter: ["class"] });
     mo.observe($("acPick"), { attributes: true, attributeFilter: ["hidden"] });
     mo.observe($("acAi"), { attributes: true, attributeFilter: ["hidden"] });
-    mo.observe($("pv"), { attributes: true, attributeFilter: ["hidden"] });
     window.addEventListener("popstate", function () {
       if (skip) { skip = false; sync(); return; }
       if (depth > 0) {
         depth--;
         if ($("updbg").classList.contains("open")) { later(); return; }
-        if (!$("pv").hidden) { closePv(); later(); return; }                // 뒤로 = 사진 크게 보기만 닫힘
         if (!$("acPick").hidden || !$("acAi").hidden) { $("acPick").hidden = true; $("acAi").hidden = true; later(); return; }   // 뒤로 = 말풍선만 닫힘
         if ($("instbg").classList.contains("open")) closeBg("instbg");
         else closeBg("actbg");
@@ -2814,7 +2731,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "사진 크게 보기 · 남은 시간 서버 시계로 맞춤 · 태블릿 가로 화면";
+  var UPD_NOTE = "남은 시간 서버 시계로 맞춤 · 태블릿 가로 화면 · 설치 안내 문구";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -2875,8 +2792,8 @@
       }).catch(function () {});
       setTimeout(checkNew, 3000);
     });
-    //  · 자동 새로고침(30초)마다: 1분에 한 번 sw.js(작은 파일)만 새로 물어봄 → 바뀌었으면 위 updatefound 에서 새 버전 확인
-    //    (큰 index.html 을 30초마다 받으면 데이터가 많이 들어서)
+    //  · 자동 새로고침(50초) 때: 1분이 지났으면(= 보통 두 번에 한 번) sw.js(작은 파일)만 새로 물어봄 → 바뀌었으면 위 updatefound 에서 새 버전 확인
+    //    (큰 index.html 을 50초마다 받으면 데이터가 많이 들어서)
     var lastSw = Date.now();
     window.appAutoCheck = function () {
       if (!swReg || navigator.onLine === false || Date.now() - lastSw < 60000) return;
