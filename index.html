@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07o";</script>
+<script>var APP_VERSION = "2026.12.07p";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -391,16 +391,16 @@
   .tk .fc.sad { animation: faceSad .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
   @keyframes faceSad { 0% { transform: none; } 15% { transform: translateY(-10px) scale(1.25) rotate(-10deg); } 30% { transform: translateY(-6px) scale(1.18) rotate(12deg); } 45% { transform: translateY(-8px) scale(1.22) rotate(-12deg); } 60% { transform: translateY(-5px) scale(1.18) rotate(10deg); } 100% { transform: translateY(-4px) scale(1.15) rotate(-6deg); } }   /* 깜짝 커지며 도리도리 */
   .tk .fc { position: absolute; z-index: 2; left: calc(50% - 3px - 31px); top: calc(50% - 53px); width: 62px; height: 62px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); -webkit-user-drag: none; }   /* 떼는 칸 한가운데 (오른쪽 톱니 6px 빼고) */
-  .tk .nw { position: absolute; z-index: 4; top: 4px; right: 11px; display: inline-flex; padding: 2px 2px 4px; border-radius: 999px;   /* 바깥 테: 알약 + 아래 진한 그림자까지 고르게 2px */
+  .tk .nw { position: absolute; z-index: 4; top: 8px; right: 16px; display: inline-flex; padding: 2px 2px 4px; border-radius: 999px;   /* 바깥 테: 알약 + 아래 진한 그림자까지 고르게 2px */
     background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5);
-    animation: nwHop 1.6s ease-in-out infinite, nwAura 3.6s ease-in-out infinite; }
+    animation: nwHop 1.6s ease-in-out infinite, nwAura 3.2s linear infinite; }   /* 통 튈 때마다 색 바뀜 (튀는 박자 1.6초 × 2) */
   .tk .nw b { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
     background: linear-gradient(#ff5d6c, #e3193a); color: #fff; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; animation: nwTxt 3.6s ease-in-out infinite; }   /* 글씨도 테와 같이: 흰색 ↔ 노란색 */
-  @keyframes nwTxt { 0%, 42%, 100% { color: #fff; } 50%, 92% { color: #ffe14a; } }
-  @keyframes nwAura {   /* 흰색 ↔ 노란색 번갈아 (분홍은 빨간 알약과 섞여 흐려서 노랑) · 바뀔 때만 짧게 스르륵 (투명해지지 않음) */
-    0%, 42%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
-    50%, 92% { background-color: #ffd23c; box-shadow: 0 0 10px 3px rgba(255, 210, 60, .55); } }
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; animation: nwTxt 3.2s linear infinite; }   /* 글씨도 테와 같이: 흰색 ↔ 노란색 */
+  @keyframes nwTxt { 0%, 37%, 90%, 100% { color: #fff; } 40%, 87% { color: #ffe14a; } }
+  @keyframes nwAura {   /* 흰색 ↔ 노란색: 통 튀어 오르는 순간(40% · 90%)에 바뀜 */
+    0%, 37%, 90%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
+    40%, 87% { background-color: #ffd23c; box-shadow: 0 0 10px 3px rgba(255, 210, 60, .55); } }
   @keyframes nwHop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-4deg); } 90% { transform: translateY(0) rotate(3deg); } }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
   .tk .chip.inf { padding: 0 4px; }
@@ -423,7 +423,7 @@
     mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat; }
   .tk .gl i { position: absolute; left: 50%; top: 50%; width: 130cqw; aspect-ratio: 1; margin: -65cqw 0 0 -65cqw; border-radius: 50%;
     background: conic-gradient(#0000 0 10deg, rgba(255, 255, 255, .3) 30deg, #fff 75deg 165deg, #0000 169deg);
-    animation: glSpin 4.2s linear infinite; }   /* 긴 흰 줄기 하나가 테두리를 따라 돎 */
+    animation: glSpin 2.5s linear infinite; }   /* 긴 흰 줄기 하나가 테두리를 따라 돎 */
   @keyframes glSpin { to { transform: rotate(1turn); } }
   .tk.tearing .gl, .tk.torn .gl { visibility: hidden; }
   @keyframes tkGlow { 0%, 100% { opacity: 1; background-color: #fff; } 24% { opacity: .08; background-color: #fff; } 25% { background-color: #0b0109; } 50% { opacity: .95; background-color: #0b0109; } 74% { opacity: .08; background-color: #0b0109; } 75% { background-color: #fff; } }   /* 안 읽음 빛: 흰색 → 스르륵 꺼짐 → 검은색 → 꺼짐 → 흰색 */
@@ -2668,7 +2668,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "NEW 글씨도 흰색·노랑 · 긴 흰 줄기 하나";
+  var UPD_NOTE = "NEW 튈 때 색 바뀜 · 줄기 빠르게";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
