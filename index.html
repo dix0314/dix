@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07p";</script>
+<script>var APP_VERSION = "2026.12.07q";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -397,10 +397,10 @@
   .tk .nw b { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
     background: linear-gradient(#ff5d6c, #e3193a); color: #fff; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; animation: nwTxt 3.2s linear infinite; }   /* 글씨도 테와 같이: 흰색 ↔ 노란색 */
-  @keyframes nwTxt { 0%, 37%, 90%, 100% { color: #fff; } 40%, 87% { color: #ffe14a; } }
+  @keyframes nwTxt { 0%, 37%, 90%, 100% { color: #fff; } 40%, 87% { color: #fff200; } }
   @keyframes nwAura {   /* 흰색 ↔ 노란색: 통 튀어 오르는 순간(40% · 90%)에 바뀜 */
     0%, 37%, 90%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
-    40%, 87% { background-color: #ffd23c; box-shadow: 0 0 10px 3px rgba(255, 210, 60, .55); } }
+    40%, 87% { background-color: #ffea00; box-shadow: 0 0 10px 3px rgba(255, 234, 0, .6); } }
   @keyframes nwHop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-4deg); } 90% { transform: translateY(0) rotate(3deg); } }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
   .tk .chip.inf { padding: 0 4px; }
@@ -421,10 +421,18 @@
     -webkit-clip-path: var(--tglow); clip-path: var(--tglow);
     -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
     mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat; }
-  .tk .gl i { position: absolute; left: 50%; top: 50%; width: 130cqw; aspect-ratio: 1; margin: -65cqw 0 0 -65cqw; border-radius: 50%;
-    background: conic-gradient(#0000 0 10deg, rgba(255, 255, 255, .3) 30deg, #fff 75deg 165deg, #0000 169deg);
-    animation: glSpin 2.5s linear infinite; }   /* 긴 흰 줄기 하나가 테두리를 따라 돎 */
-  @keyframes glSpin { to { transform: rotate(1turn); } }
+  /* 흰 줄기: 테두리 둘레를 따라 '같은 속도'로 돎 (둘레 = 100 · 머리는 같고 길이 다른 줄 4개를 겹쳐 꼬리가 흐려짐)
+     · 예전 원뿔 회전은 가로 · 세로 변에서 빨라졌다 느려졌다 했음 */
+  .tk .gl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tk .gl rect { fill: none; stroke: #fff; stroke-width: 14; animation: 2.5s linear infinite; }
+  .tk .gl rect:nth-child(1) { stroke-opacity: .16; stroke-dasharray: 46 54; animation-name: glR1; }
+  .tk .gl rect:nth-child(2) { stroke-opacity: .35; stroke-dasharray: 34 66; animation-name: glR2; }
+  .tk .gl rect:nth-child(3) { stroke-opacity: .65; stroke-dasharray: 23 77; animation-name: glR3; }
+  .tk .gl rect:nth-child(4) { stroke-opacity: 1; stroke-dasharray: 13 87; animation-name: glR4; }
+  @keyframes glR1 { from { stroke-dashoffset: 46; } to { stroke-dashoffset: -54; } }
+  @keyframes glR2 { from { stroke-dashoffset: 34; } to { stroke-dashoffset: -66; } }
+  @keyframes glR3 { from { stroke-dashoffset: 23; } to { stroke-dashoffset: -77; } }
+  @keyframes glR4 { from { stroke-dashoffset: 13; } to { stroke-dashoffset: -87; } }
   .tk.tearing .gl, .tk.torn .gl { visibility: hidden; }
   @keyframes tkGlow { 0%, 100% { opacity: 1; background-color: #fff; } 24% { opacity: .08; background-color: #fff; } 25% { background-color: #0b0109; } 50% { opacity: .95; background-color: #0b0109; } 74% { opacity: .08; background-color: #0b0109; } 75% { background-color: #fff; } }   /* 안 읽음 빛: 흰색 → 스르륵 꺼짐 → 검은색 → 꺼짐 → 흰색 */
   /* ---------- 도장 (날짜 도장 대신): 흰 잉크 고무도장 · 바깥 두 줄 테두리 → 딕스 얼굴 → 양옆 작은 별 순서로 찍힘 ----------
@@ -882,7 +890,7 @@
      · PC(html.pc)는 윈도 '애니메이션 효과' 를 꺼 두어도 늘 움직임 (강제로 켬) → 아래 규칙은 휴대폰 · 태블릿에만 */
   @media (prefers-reduced-motion: reduce) {
     html:not(.pc) .mvh svg, html:not(.pc) .inst .go, html:not(.pc) .inst .go::after, html:not(.pc) .loading .chr, html:not(.pc) .tk .ph.wait .ldc, html:not(.pc) .tk .ph.wait::before, html:not(.pc) .chip i svg .hand, html:not(.pc) .dv-tm i svg .hand,
-    html:not(.pc) .chip.day .cd, html:not(.pc) .dv-tm.day .cd, html:not(.pc) .tk .nw, html:not(.pc) .tk .nw b, html:not(.pc) .tk .gl i, html:not(.pc) .tk .sh, html:not(.pc) .tk.unread::after, html:not(.pc) .sns .ant, html:not(.pc) .sheetbg.open .dvHands .ef, html:not(.pc) .dvIn.more .dvMore i,
+    html:not(.pc) .chip.day .cd, html:not(.pc) .dv-tm.day .cd, html:not(.pc) .tk .nw, html:not(.pc) .tk .nw b, html:not(.pc) .tk .gl rect, html:not(.pc) .tk .sh, html:not(.pc) .tk.unread::after, html:not(.pc) .sns .ant, html:not(.pc) .sheetbg.open .dvHands .ef, html:not(.pc) .dvIn.more .dvMore i,
     html:not(.pc) .tk.mk .main, html:not(.pc) .tk.mk .stub, html:not(.pc) .tk.mk .vh { animation: none !important; }
     html:not(.pc) .sheetbg.open .dvHead { animation: dvPeek .6s .1s cubic-bezier(.3, 1.5, .5, 1) both !important; }
     html:not(.pc) .tk .sh { opacity: 0; }
@@ -1574,7 +1582,7 @@
         (nw ? '<span class="nw"><b>NEW</b></span>' : "") +                            // NEW · 메달은 떼는 칸 안에 → 찢을 때 같이 움직임
         medalHtml(n) +
       "</div>" +
-      (nw ? '<span class="shw"><i class="sh"></i></span><span class="gl"><i></i></span>' : "") +
+      (nw ? '<span class="shw"><i class="sh"></i></span><span class="gl"><svg aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="16" pathLength="100"/><rect x="0" y="0" width="100%" height="100%" rx="16" pathLength="100"/><rect x="0" y="0" width="100%" height="100%" rx="16" pathLength="100"/><rect x="0" y="0" width="100%" height="100%" rx="16" pathLength="100"/></svg></span>' : "") +
       "</div>";
   }
   // 소식 보기 창 안: 사진 · 남은 시간(또는 ∞) · 전체 내용(링크는 눌러짐) · 링크 버튼(I · J열)
@@ -2668,7 +2676,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "NEW 튈 때 색 바뀜 · 줄기 빠르게";
+  var UPD_NOTE = "NEW 쨍한 노랑 · 줄기 일정한 속도";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
