@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07n";</script>
+<script>var APP_VERSION = "2026.12.07o";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -395,8 +395,9 @@
     background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5);
     animation: nwHop 1.6s ease-in-out infinite, nwAura 3.6s ease-in-out infinite; }
   .tk .nw b { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
-    background: linear-gradient(#ff5d6c, #e3193a); color: #ffe14a; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;   /* NEW 글씨 = 노랑 */
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; }
+    background: linear-gradient(#ff5d6c, #e3193a); color: #fff; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; animation: nwTxt 3.6s ease-in-out infinite; }   /* 글씨도 테와 같이: 흰색 ↔ 노란색 */
+  @keyframes nwTxt { 0%, 42%, 100% { color: #fff; } 50%, 92% { color: #ffe14a; } }
   @keyframes nwAura {   /* 흰색 ↔ 노란색 번갈아 (분홍은 빨간 알약과 섞여 흐려서 노랑) · 바뀔 때만 짧게 스르륵 (투명해지지 않음) */
     0%, 42%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
     50%, 92% { background-color: #ffd23c; box-shadow: 0 0 10px 3px rgba(255, 210, 60, .55); } }
@@ -421,8 +422,8 @@
     -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
     mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat; }
   .tk .gl i { position: absolute; left: 50%; top: 50%; width: 130cqw; aspect-ratio: 1; margin: -65cqw 0 0 -65cqw; border-radius: 50%;
-    background: conic-gradient(#0000 0 8deg, rgba(255, 255, 255, .3) 20deg, #fff 48deg 100deg, #0000 103deg 188deg, rgba(255, 255, 255, .3) 200deg, #fff 228deg 280deg, #0000 283deg);
-    animation: glSpin 3.2s linear infinite; }   /* 긴 노란 반짝이 두 줄기가 테두리를 따라 돎 */
+    background: conic-gradient(#0000 0 10deg, rgba(255, 255, 255, .3) 30deg, #fff 75deg 165deg, #0000 169deg);
+    animation: glSpin 4.2s linear infinite; }   /* 긴 흰 줄기 하나가 테두리를 따라 돎 */
   @keyframes glSpin { to { transform: rotate(1turn); } }
   .tk.tearing .gl, .tk.torn .gl { visibility: hidden; }
   @keyframes tkGlow { 0%, 100% { opacity: 1; background-color: #fff; } 24% { opacity: .08; background-color: #fff; } 25% { background-color: #0b0109; } 50% { opacity: .95; background-color: #0b0109; } 74% { opacity: .08; background-color: #0b0109; } 75% { background-color: #fff; } }   /* 안 읽음 빛: 흰색 → 스르륵 꺼짐 → 검은색 → 꺼짐 → 흰색 */
@@ -881,7 +882,7 @@
      · PC(html.pc)는 윈도 '애니메이션 효과' 를 꺼 두어도 늘 움직임 (강제로 켬) → 아래 규칙은 휴대폰 · 태블릿에만 */
   @media (prefers-reduced-motion: reduce) {
     html:not(.pc) .mvh svg, html:not(.pc) .inst .go, html:not(.pc) .inst .go::after, html:not(.pc) .loading .chr, html:not(.pc) .tk .ph.wait .ldc, html:not(.pc) .tk .ph.wait::before, html:not(.pc) .chip i svg .hand, html:not(.pc) .dv-tm i svg .hand,
-    html:not(.pc) .chip.day .cd, html:not(.pc) .dv-tm.day .cd, html:not(.pc) .tk .nw, html:not(.pc) .tk .gl i, html:not(.pc) .tk .sh, html:not(.pc) .tk.unread::after, html:not(.pc) .sns .ant, html:not(.pc) .sheetbg.open .dvHands .ef, html:not(.pc) .dvIn.more .dvMore i,
+    html:not(.pc) .chip.day .cd, html:not(.pc) .dv-tm.day .cd, html:not(.pc) .tk .nw, html:not(.pc) .tk .nw b, html:not(.pc) .tk .gl i, html:not(.pc) .tk .sh, html:not(.pc) .tk.unread::after, html:not(.pc) .sns .ant, html:not(.pc) .sheetbg.open .dvHands .ef, html:not(.pc) .dvIn.more .dvMore i,
     html:not(.pc) .tk.mk .main, html:not(.pc) .tk.mk .stub, html:not(.pc) .tk.mk .vh { animation: none !important; }
     html:not(.pc) .sheetbg.open .dvHead { animation: dvPeek .6s .1s cubic-bezier(.3, 1.5, .5, 1) both !important; }
     html:not(.pc) .tk .sh { opacity: 0; }
@@ -2667,7 +2668,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "NEW 노랑 · 테두리 흰 줄기 · ⌄ 누르기 쉽게";
+  var UPD_NOTE = "NEW 글씨도 흰색·노랑 · 긴 흰 줄기 하나";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
