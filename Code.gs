@@ -1,5 +1,5 @@
 // =============================================================
-// 딕스Dix — 서버(API) v15  (B 번호 · C 제목 · D 요약 · E 내용 · F AI 댓글 · G 사진 · H 상자 색 · I 시작 · J 사라지는 시간 · K 버튼 글자 · L 버튼 링크)
+// 딕스Dix — 서버(API) v17  (B 번호 · C 제목 · D 요약 · E 내용 · F AI 댓글 · G 사진 · H 상자 색 · I 시작 · J 사라지는 시간 · K 버튼 글자 · L 버튼 링크)
 //  · 화면은 GitHub 의 index.html. 여기는 '딕스의 소식' 목록만 보내 줌 (doPost)
 //  · 이 파일 하나만 Apps Script 에 붙여 넣으면 됨 (다른 파일 필요 없음)
 //  · 처음 배포할 때 '외부 서비스에 연결' 권한을 허용해 주세요 (사진을 서버가 받아 오는 데 필요)
@@ -17,6 +17,7 @@
 //               라: 라마형(키 큰 라마 형)이 남길 말   (라마형: 이라고 써도 됨)
 //               ('이름:' 이 나올 때마다 댓글 하나 · 같은 사람이 두 번 써도 따로 · 이름 없는 줄은 바로 위 댓글에 이어짐 · 비우면 '아직 남긴 댓글이 없어요')
 //      → G 사진: 셀을 고르고 [삽입 → 이미지 → 셀에 이미지 삽입] (가장 간단)
+//               ★ 사진은 1MB 이하 권장 (가로 1200px 정도면 충분) · 크면 처음 여는 사람이 오래 기다리고, 서버가 기억(900KB까지)을 못 해서 매번 새로 받아 옴
 //               또는 =IMAGE("사진 주소") · =IMAGE(A1) · 사진 주소 · 구글 드라이브 링크
 //      → H 상자 색: #ff6fa8 처럼 색 코드 (# 은 빼도 됨 · #f6a 처럼 3자리도 됨) · 비우면 지금처럼 사진 색을 따라감
 //               적으면 그 칸 글자가 그 색으로 바뀜 (시트를 고칠 때마다 자동)
@@ -32,16 +33,21 @@
 //      → 올라온 시각 = I 시작 · NEW 표시는 I 와 '서버가 이 소식을 처음 본 때' 중 늦은 쪽부터 14일
 //      → 내용 안의 링크(https://…)는 앱에서 눌러짐 · 줄바꿈(Ctrl+Enter)도 그대로 보임
 //      → 지우려면 그 줄을 통째로 삭제
-//  · 시트를 고치면 앱에 자동으로 반영: 앱이 20초마다 새로 불러옴 → 늦어도 30초 안에 보임
+//  · INSTALL 시트 (★ v16 · 4행 머리글, 5행부터): 앱 설치 안내 문구
+//      B 이름(고치지 말 것) | C 어디에 | D 언제 보이나 | E 지금 문구(참고용) | F 바꿀 문구 | G 상태 | H 메모  → 앱은 B 이름 · F 바꿀 문구만 씀
+//      → F 쓰는 법: 줄바꿈 = Ctrl+Enter · **글자** = 굵게 · {공유} {추가} {메뉴} = 아이콘 그림
+//      → F 를 비우면 앱에 들어 있는 기본 문구(= E 지금 문구) · 탭이 없어도 기본 문구로 잘 돌아감
+//  · 시트를 고치면 앱에 자동으로 반영: 앱이 30초마다 새로 불러옴 → 늦어도 45초 안에 보임
 //  · 배포: 실행 = 나 / 액세스 = 모든 사용자  (코드를 바꾸면 [배포 관리 → 수정 → 새 버전])
 //  · ★ v14: [프로젝트 설정 → 시간대] 를 (GMT+09:00) 서울 로 맞춰 두면 가장 안전 (코드는 시트 시간대 기준으로 계산함)
 //  · API: 요청 본문(text/plain JSON) { fn, args }
-//      getAll                 → { notices: [...] }
+//      getAll                 → { notices: [...], texts: { 이름: "문구" }, now: 서버 시각(밀리초) }   ★ v17: now = 앱이 휴대폰 시계 오차를 맞추는 데 씀
 //      getImages([번호])       → { data: { 번호: "data:image/…" }, err: { 번호: "까닭" } }
 // =============================================================
 const WEB_TITLE = "딕스Dix";
 
 const NOTICE_SHEET = "NOTICE";
+const INSTALL_SHEET = "INSTALL";   // 앱 설치 안내 문구 (B 이름 · F 바꿀 문구)
 const HEAD_ROW = 4;           // 머리글 줄 (5행부터 내용)
 const FIRST_COL = 2;          // 첫 칸 = B열
 const N_COLS = 11;            // B ~ L
@@ -61,7 +67,7 @@ function doPost(e) {
     let body = null;
     try { body = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) {}
     const API = {
-      getAll: function () { return { notices: notices_() }; },
+      getAll: function () { const o = { notices: notices_(), texts: texts_() }; o.now = Date.now(); return o; },   // now 는 기억(캐시)하지 않고 매번 지금 시각
       getImages: function (ids) { return images_(Array.isArray(ids) ? ids : []); }
     };
     const name = body && typeof body.fn === "string" ? body.fn : "";
@@ -169,8 +175,26 @@ function cellImgKey_(img) {
   return parts.join("|");
 }
 
+// INSTALL 시트: { 이름: 문구 } · 1분 동안 기억 (시트를 고치면 바로 지움) · 탭이 없거나 비면 {} → 앱이 기본 문구를 씀
+function texts_() {
+  const cache = CacheService.getScriptCache();
+  const c = cache.get("texts");
+  if (c) return JSON.parse(c);
+  const out = {};
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(INSTALL_SHEET);
+  if (sh && sh.getLastRow() > HEAD_ROW) {
+    sh.getRange(HEAD_ROW + 1, FIRST_COL, sh.getLastRow() - HEAD_ROW, 5).getDisplayValues().forEach(function (r) {
+      const k = String(r[0]).trim(), t = String(r[4]).replace(/\r\n?/g, "\n").trim();
+      if (/^[a-z][a-z0-9_]*$/.test(k) && t) out[k] = t.slice(0, 500);   // 이름 모양이 맞는 줄만 (▼ 구역 제목 줄은 건너뜀)
+    });
+  }
+  try { cache.put("texts", JSON.stringify(out), 60); } catch (e) {}
+  return out;
+}
+
 // 시트를 직접 고치면 기억해 둔 목록을 바로 지움 → 고친 소식이 바로 보임
 function onEdit(e) {
+  if (e && e.range && e.range.getSheet().getName() === INSTALL_SHEET) { CacheService.getScriptCache().remove("texts"); return; }
   if (!(e && e.range && e.range.getSheet().getName() === NOTICE_SHEET)) return;
   CacheService.getScriptCache().remove("notices");
   const gc = FIRST_COL + 6, c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1;
