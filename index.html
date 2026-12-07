@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07m";</script>
+<script>var APP_VERSION = "2026.12.07n";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -395,11 +395,11 @@
     background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5);
     animation: nwHop 1.6s ease-in-out infinite, nwAura 3.6s ease-in-out infinite; }
   .tk .nw b { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
-    background: linear-gradient(#ff5d6c, #e3193a); color: #fff; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;
+    background: linear-gradient(#ff5d6c, #e3193a); color: #ffe14a; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;   /* NEW 글씨 = 노랑 */
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; }
-  @keyframes nwAura {   /* 흰색 ↔ 짙은 회색 번갈아 · 바뀔 때만 짧게 스르륵 (투명해지지 않음) */
+  @keyframes nwAura {   /* 흰색 ↔ 노란색 번갈아 (분홍은 빨간 알약과 섞여 흐려서 노랑) · 바뀔 때만 짧게 스르륵 (투명해지지 않음) */
     0%, 42%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
-    50%, 92% { background-color: #3a3340; box-shadow: 0 0 10px 3px rgba(58, 51, 64, .45); } }
+    50%, 92% { background-color: #ffd23c; box-shadow: 0 0 10px 3px rgba(255, 210, 60, .55); } }
   @keyframes nwHop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-4deg); } 90% { transform: translateY(0) rotate(3deg); } }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
   .tk .chip.inf { padding: 0 4px; }
@@ -421,7 +421,7 @@
     -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
     mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat; }
   .tk .gl i { position: absolute; left: 50%; top: 50%; width: 130cqw; aspect-ratio: 1; margin: -65cqw 0 0 -65cqw; border-radius: 50%;
-    background: conic-gradient(#0000 0 8deg, rgba(255, 214, 60, .3) 20deg, #ffd23c 48deg 92deg, #fff7c4 97deg, #0000 100deg 188deg, rgba(255, 214, 60, .3) 200deg, #ffd23c 228deg 272deg, #fff7c4 277deg, #0000 280deg);
+    background: conic-gradient(#0000 0 8deg, rgba(255, 255, 255, .3) 20deg, #fff 48deg 100deg, #0000 103deg 188deg, rgba(255, 255, 255, .3) 200deg, #fff 228deg 280deg, #0000 283deg);
     animation: glSpin 3.2s linear infinite; }   /* 긴 노란 반짝이 두 줄기가 테두리를 따라 돎 */
   @keyframes glSpin { to { transform: rotate(1turn); } }
   .tk.tearing .gl, .tk.torn .gl { visibility: hidden; }
@@ -839,6 +839,7 @@
   .dvMore i svg { width: 16px; height: 16px; }
   .dvIn.more .dvMore::before, .dvIn.more .dvMore i { opacity: 1; }
   .dvIn.more .dvMore i { pointer-events: auto; cursor: pointer; }   /* 누르면 맨 아래로 */
+  .dvMore i::after { content: ''; position: absolute; inset: -16px -28px -14px; }   /* 누르는 범위: 보이는 것보다 넓게 (90 × 52) */
   .dvIn.more .dvMore i { animation: dvMoreBob 1.4s ease-in-out infinite; }
   @keyframes dvMoreBob { 0%, 100% { transform: none; } 50% { transform: translateY(3px); } }
   .acnote .up { display: inline-flex; color: var(--hot); }
@@ -2666,7 +2667,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "NEW 테 흰색·회색 · 긴 노란 반짝이 · ⌄ 누르면 맨 아래로";
+  var UPD_NOTE = "NEW 노랑 · 테두리 흰 줄기 · ⌄ 누르기 쉽게";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
