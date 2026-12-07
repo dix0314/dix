@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07k";</script>
+<script>var APP_VERSION = "2026.12.07l";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -391,10 +391,19 @@
   .tk .fc.sad { animation: faceSad .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
   @keyframes faceSad { 0% { transform: none; } 15% { transform: translateY(-10px) scale(1.25) rotate(-10deg); } 30% { transform: translateY(-6px) scale(1.18) rotate(12deg); } 45% { transform: translateY(-8px) scale(1.22) rotate(-12deg); } 60% { transform: translateY(-5px) scale(1.18) rotate(10deg); } 100% { transform: translateY(-4px) scale(1.15) rotate(-6deg); } }   /* 깜짝 커지며 도리도리 */
   .tk .fc { position: absolute; z-index: 2; left: calc(50% - 3px - 31px); top: calc(50% - 53px); width: 62px; height: 62px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); -webkit-user-drag: none; }   /* 떼는 칸 한가운데 (오른쪽 톱니 6px 빼고) */
-  .tk .nw { position: absolute; z-index: 4; top: 6px; right: 13px; display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
+  .tk .nw { position: absolute; z-index: 4; top: 4px; right: 11px; display: inline-flex; padding: 2px 2px 4px; border-radius: 999px;   /* 바깥 테: 알약 + 아래 진한 그림자까지 고르게 2px */
+    background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5);
+    animation: nwHop 1.6s ease-in-out infinite, nwAura 3.6s ease-in-out infinite; }
+  .tk .nw b { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
     background: linear-gradient(#ff5d6c, #e3193a); color: #fff; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24, 0 0 0 2px rgba(255, 255, 255, .55), 0 0 12px 4px rgba(255, 255, 255, .45), 0 0 4px 1px rgba(255, 70, 100, .6);   /* 뒤에 흰 오라 → 얼굴과 분리 */
-    animation: nwHop 1.6s ease-in-out infinite; }
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; }
+  @keyframes nwAura {   /* 티켓 빛과 같은 박자: 흰색 → 스르륵 → 검은색 → 스르륵 → 흰색 */
+    0%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
+    24% { background-color: rgba(255, 255, 255, .15); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0); }
+    25% { background-color: rgba(11, 1, 9, .15); box-shadow: 0 0 10px 3px rgba(11, 1, 9, 0); }
+    50% { background-color: #0b0109; box-shadow: 0 0 10px 3px rgba(11, 1, 9, .5); }
+    74% { background-color: rgba(11, 1, 9, .15); box-shadow: 0 0 10px 3px rgba(11, 1, 9, 0); }
+    75% { background-color: rgba(255, 255, 255, .15); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0); } }
   @keyframes nwHop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-4deg); } 90% { transform: translateY(0) rotate(3deg); } }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
   .tk .chip.inf { padding: 0 4px; }
@@ -407,10 +416,19 @@
     transform: translateX(-130%) skewX(-14deg); animation: shAll 3.6s ease-in-out infinite; }
   @keyframes shAll { 0% { transform: translateX(-130%) skewX(-14deg); } 34%, 100% { transform: translateX(400%) skewX(-14deg); } }
   /* 안 읽은 공지: 테두리 바깥으로 흰 빛이 숨 쉬듯 · 오른쪽 오목한 모서리 · 반원 홈 안쪽까지 같은 3px 두께로 따라감 */
-  .tk.unread::after { content: ''; position: absolute; z-index: -1; inset: -3px -6px -3px -3px; border-radius: 19px 0 0 19px; pointer-events: none; background: #fff;
+  .tk.unread::after { content: ''; position: absolute; z-index: -2; inset: -3px -6px -3px -3px; border-radius: 19px 0 0 19px; pointer-events: none; background: #fff;
     -webkit-clip-path: var(--tglow); clip-path: var(--tglow);
     -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
     mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;   /* 점선 구멍 자리엔 흰 빛 없음 · 위 · 아래 V 홈은 흰 테두리 그대로 */ animation: tkGlow 3.6s ease-in-out infinite; }   /* 흰 선도 오른쪽은 둥근 물결 */
+  .tk .gl { position: absolute; z-index: -1; inset: -3px -6px -3px -3px; border-radius: 19px 0 0 19px; overflow: hidden; pointer-events: none;   /* 흰 빛과 같은 자리 · 같은 모양 (그 위에) */
+    -webkit-clip-path: var(--tglow); clip-path: var(--tglow);
+    -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
+    mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat; }
+  .tk .gl i { position: absolute; left: 50%; top: 50%; width: 130cqw; aspect-ratio: 1; margin: -65cqw 0 0 -65cqw; border-radius: 50%;
+    background: conic-gradient(#0000 0 22deg, rgba(255, 214, 60, .25) 40deg, #ffd23c 60deg, #fff7c4 63deg, #0000 66deg 202deg, rgba(255, 214, 60, .25) 220deg, #ffd23c 240deg, #fff7c4 243deg, #0000 246deg);
+    animation: glSpin 2.8s linear infinite; }   /* 꼬리 달린 노란 반짝이 두 줄기가 테두리를 따라 돎 */
+  @keyframes glSpin { to { transform: rotate(1turn); } }
+  .tk.tearing .gl, .tk.torn .gl { visibility: hidden; }
   @keyframes tkGlow { 0%, 100% { opacity: 1; background-color: #fff; } 24% { opacity: .08; background-color: #fff; } 25% { background-color: #0b0109; } 50% { opacity: .95; background-color: #0b0109; } 74% { opacity: .08; background-color: #0b0109; } 75% { background-color: #fff; } }   /* 안 읽음 빛: 흰색 → 스르륵 꺼짐 → 검은색 → 꺼짐 → 흰색 */
   /* ---------- 도장 (날짜 도장 대신): 흰 잉크 고무도장 · 바깥 두 줄 테두리 → 딕스 얼굴 → 양옆 작은 별 순서로 찍힘 ----------
      · 무엇을 먼저 하든 한 만큼 차례로 찍힘 (읽기 · 공유 누르기 · 표정 바꾸기) · 옆 작은 아이콘 = 한 것 / 남은 것
@@ -865,7 +883,7 @@
      · PC(html.pc)는 윈도 '애니메이션 효과' 를 꺼 두어도 늘 움직임 (강제로 켬) → 아래 규칙은 휴대폰 · 태블릿에만 */
   @media (prefers-reduced-motion: reduce) {
     html:not(.pc) .mvh svg, html:not(.pc) .inst .go, html:not(.pc) .inst .go::after, html:not(.pc) .loading .chr, html:not(.pc) .tk .ph.wait .ldc, html:not(.pc) .tk .ph.wait::before, html:not(.pc) .chip i svg .hand, html:not(.pc) .dv-tm i svg .hand,
-    html:not(.pc) .chip.day .cd, html:not(.pc) .dv-tm.day .cd, html:not(.pc) .tk .nw, html:not(.pc) .tk .sh, html:not(.pc) .tk.unread::after, html:not(.pc) .sns .ant, html:not(.pc) .sheetbg.open .dvHands .ef, html:not(.pc) .dvIn.more .dvMore i,
+    html:not(.pc) .chip.day .cd, html:not(.pc) .dv-tm.day .cd, html:not(.pc) .tk .nw, html:not(.pc) .tk .gl i, html:not(.pc) .tk .sh, html:not(.pc) .tk.unread::after, html:not(.pc) .sns .ant, html:not(.pc) .sheetbg.open .dvHands .ef, html:not(.pc) .dvIn.more .dvMore i,
     html:not(.pc) .tk.mk .main, html:not(.pc) .tk.mk .stub, html:not(.pc) .tk.mk .vh { animation: none !important; }
     html:not(.pc) .sheetbg.open .dvHead { animation: dvPeek .6s .1s cubic-bezier(.3, 1.5, .5, 1) both !important; }
     html:not(.pc) .tk .sh { opacity: 0; }
@@ -1554,10 +1572,10 @@
           : '<span class="chip inf"><i>' + ICON_INF + "</i></span>") +
       "</div>" +
       '<div class="stub"><i class="sbg"></i><i class="vh"></i>' + '<img class="fc" src="' + faceOf(n) + '" alt="">' +
-        (nw ? '<span class="nw">NEW</span>' : "") +                            // NEW · 메달은 떼는 칸 안에 → 찢을 때 같이 움직임
+        (nw ? '<span class="nw"><b>NEW</b></span>' : "") +                            // NEW · 메달은 떼는 칸 안에 → 찢을 때 같이 움직임
         medalHtml(n) +
       "</div>" +
-      (nw ? '<span class="shw"><i class="sh"></i></span>' : "") +
+      (nw ? '<span class="shw"><i class="sh"></i></span><span class="gl"><i></i></span>' : "") +
       "</div>";
   }
   // 소식 보기 창 안: 사진 · 남은 시간(또는 ∞) · 전체 내용(링크는 눌러짐) · 링크 버튼(I · J열)
@@ -1743,11 +1761,13 @@
     if (!document.querySelector(".sheetbg.open")) lockScroll(false);
   }
   ["actbg", "instbg"].forEach(function (id) {
-    $(id).addEventListener("click", function (e) { if (e.target === this) closeBg(id); });
+    $(id).addEventListener("click", function (e) { if (e.target !== this) return; if (id === "actbg" && Date.now() - popEat < 1000) { popEat = 0; return; } closeBg(id); });   // 말풍선 먼저 닫고, 한 번 더 누르면 창
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if ($("instbg").classList.contains("open")) closeBg("instbg"); else if ($("actbg").classList.contains("open")) closeBg("actbg");
+    if ($("instbg").classList.contains("open")) closeBg("instbg");
+    else if (!$("acPick").hidden || !$("acAi").hidden) { $("acPick").hidden = true; $("acAi").hidden = true; }   // Esc 도 말풍선 먼저
+    else if ($("actbg").classList.contains("open")) closeBg("actbg");
   });
   window.appBusy = function () { return !!document.querySelector("#actbg.open"); };
 
@@ -1770,7 +1790,8 @@
   }
   function refillAct(n) { if (actSigOf(n) !== actSig) fillAct(n); }
   function fillAct(n) {
-    actSig = actSigOf(n); $("acAi").hidden = true;
+    var same = actSig.split("\u0001")[0] === String(n.id);               // 같은 공지를 다시 그리는 것 (사진이 다 받아짐 · 색 뽑힘 등)이면 말풍선은 열린 채로
+    actSig = actSigOf(n); if (!same) $("acAi").hidden = true;
     var d = atOf(n);
     $("acSheet").setAttribute("style", vars(n));
     $("acTitle").textContent = n.title; dvThSet();
@@ -1890,7 +1911,8 @@
     box.hidden = !box.hidden;
     if (!box.hidden) { var l = box.querySelector(".ail"); if (l) l.dispatchEvent(new Event("scroll")); }
   };
-  document.addEventListener("pointerdown", function (e) { var b = $("acAi"); if (!b.hidden && !e.target.closest(".aiw")) b.hidden = true; });
+  var popEat = 0;                                                         // 방금 바깥 눌러 말풍선을 닫음 → 이어지는 클릭으로 창까지 닫히지 않게
+  document.addEventListener("pointerdown", function (e) { var b = $("acAi"); if (!b.hidden && !e.target.closest(".aiw")) { b.hidden = true; popEat = Date.now(); } });
   $("acFaceBtn").onclick = function (e) {
     e.stopPropagation(); faceUi(); $("acAi").hidden = true; var pk = $("acPick"); pk.hidden = !pk.hidden;
     if (!pk.hidden) faceRise();
@@ -1919,7 +1941,7 @@
     fl.animate([{ transform: "none" }, { transform: "translate(" + dx * .35 + "px," + dy * .62 + "px) scale(" + (1 + (sc - 1) * .6) + ") rotate(-8deg)", offset: .55 }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + sc + ")" }],
       { duration: 420, easing: "cubic-bezier(.35, 0, .25, 1)", fill: "forwards" }).onfinish = function () { fl.remove(); dst.style.opacity = ""; };
   }
-  document.addEventListener("pointerdown", function (e) { var p = $("acPick"); if (!p.hidden && !e.target.closest(".fcw")) p.hidden = true; });
+  document.addEventListener("pointerdown", function (e) { var p = $("acPick"); if (!p.hidden && !e.target.closest(".fcw")) { p.hidden = true; popEat = Date.now(); } });
   $("acPick").onclick = function (e) {
     var b = e.target.closest("button[data-f]"); if (!b || state.act == null) return;
     var f = b.getAttribute("data-f"), id = state.act;
@@ -2646,7 +2668,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "연달아 찢어도 T.T 착지 자연스럽게 · 스크롤 막대 정리";
+  var UPD_NOTE = "NEW 반짝이 · 말풍선 먼저 닫힘 · AI 댓글 꺼짐 수정";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
