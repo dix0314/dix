@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07l";</script>
+<script>var APP_VERSION = "2026.12.07m";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -397,13 +397,9 @@
   .tk .nw b { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px;
     background: linear-gradient(#ff5d6c, #e3193a); color: #fff; font: italic 900 13px/1 var(--font-exo); letter-spacing: 1px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 #8c0c24; }
-  @keyframes nwAura {   /* 티켓 빛과 같은 박자: 흰색 → 스르륵 → 검은색 → 스르륵 → 흰색 */
-    0%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
-    24% { background-color: rgba(255, 255, 255, .15); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0); }
-    25% { background-color: rgba(11, 1, 9, .15); box-shadow: 0 0 10px 3px rgba(11, 1, 9, 0); }
-    50% { background-color: #0b0109; box-shadow: 0 0 10px 3px rgba(11, 1, 9, .5); }
-    74% { background-color: rgba(11, 1, 9, .15); box-shadow: 0 0 10px 3px rgba(11, 1, 9, 0); }
-    75% { background-color: rgba(255, 255, 255, .15); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0); } }
+  @keyframes nwAura {   /* 흰색 ↔ 짙은 회색 번갈아 · 바뀔 때만 짧게 스르륵 (투명해지지 않음) */
+    0%, 42%, 100% { background-color: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .5); }
+    50%, 92% { background-color: #3a3340; box-shadow: 0 0 10px 3px rgba(58, 51, 64, .45); } }
   @keyframes nwHop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-4deg); } 90% { transform: translateY(0) rotate(3deg); } }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
   .tk .chip.inf { padding: 0 4px; }
@@ -419,14 +415,14 @@
   .tk.unread::after { content: ''; position: absolute; z-index: -2; inset: -3px -6px -3px -3px; border-radius: 19px 0 0 19px; pointer-events: none; background: #fff;
     -webkit-clip-path: var(--tglow); clip-path: var(--tglow);
     -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
-    mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;   /* 점선 구멍 자리엔 흰 빛 없음 · 위 · 아래 V 홈은 흰 테두리 그대로 */ animation: tkGlow 3.6s ease-in-out infinite; }   /* 흰 선도 오른쪽은 둥근 물결 */
+    mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;   /* 점선 구멍 자리엔 흰 빛 없음 · 위 · 아래 V 홈은 흰 테두리 그대로 */ opacity: .5; }   /* 흰 선도 오른쪽은 둥근 물결 · 옅은 흰빛 그대로 (안 깜빡임) */
   .tk .gl { position: absolute; z-index: -1; inset: -3px -6px -3px -3px; border-radius: 19px 0 0 19px; overflow: hidden; pointer-events: none;   /* 흰 빛과 같은 자리 · 같은 모양 (그 위에) */
     -webkit-clip-path: var(--tglow); clip-path: var(--tglow);
     -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
     mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat; }
   .tk .gl i { position: absolute; left: 50%; top: 50%; width: 130cqw; aspect-ratio: 1; margin: -65cqw 0 0 -65cqw; border-radius: 50%;
-    background: conic-gradient(#0000 0 22deg, rgba(255, 214, 60, .25) 40deg, #ffd23c 60deg, #fff7c4 63deg, #0000 66deg 202deg, rgba(255, 214, 60, .25) 220deg, #ffd23c 240deg, #fff7c4 243deg, #0000 246deg);
-    animation: glSpin 2.8s linear infinite; }   /* 꼬리 달린 노란 반짝이 두 줄기가 테두리를 따라 돎 */
+    background: conic-gradient(#0000 0 8deg, rgba(255, 214, 60, .3) 20deg, #ffd23c 48deg 92deg, #fff7c4 97deg, #0000 100deg 188deg, rgba(255, 214, 60, .3) 200deg, #ffd23c 228deg 272deg, #fff7c4 277deg, #0000 280deg);
+    animation: glSpin 3.2s linear infinite; }   /* 긴 노란 반짝이 두 줄기가 테두리를 따라 돎 */
   @keyframes glSpin { to { transform: rotate(1turn); } }
   .tk.tearing .gl, .tk.torn .gl { visibility: hidden; }
   @keyframes tkGlow { 0%, 100% { opacity: 1; background-color: #fff; } 24% { opacity: .08; background-color: #fff; } 25% { background-color: #0b0109; } 50% { opacity: .95; background-color: #0b0109; } 74% { opacity: .08; background-color: #0b0109; } 75% { background-color: #fff; } }   /* 안 읽음 빛: 흰색 → 스르륵 꺼짐 → 검은색 → 꺼짐 → 흰색 */
@@ -445,7 +441,7 @@
   .tk .mi { position: absolute; z-index: 4; left: calc(50% - 3px + 5.5px); top: calc(50% + 24.9px);   /* 아이콘 가운데 = 도장 가운데 높이 */ width: 41px; height: 13px; display: flex; align-items: center; gap: 1px; pointer-events: none; }
   .mi i { flex: none; width: 13px; height: 13px; display: flex; color: #fff; opacity: .38; transition: opacity .3s; }   /* 단순한 흰 선 아이콘: 한 것 = 진한 흰색 · 남은 것 = 옅게 */
   .mi i svg { width: 100%; height: 100%; }
-  .mi i.l svg { transform: translateY(.4px) scale(1.16); }   /* 댓글 보기 아이콘: 조금 크게 · 위 선을 네모 얼굴과 맞춤 */
+  .mi i.l svg { transform: translateY(.1px) scale(1.1); }   /* 댓글 보기 아이콘: 조금 크게 · 위 선을 네모 얼굴과 맞춤 */
   .mi i.on { opacity: 1; filter: drop-shadow(0 1px 0 rgba(40, 6, 34, .45)); }
   /* 쾅: 새로 붙은 조각이 크게 내려앉음 (조각마다 조금씩 늦게) */
   .md .p.s.pop { animation: mdPop .55s var(--d, 0s) cubic-bezier(.2, 1.6, .4, 1) both; transform-box: fill-box; transform-origin: 50% 50%; }
@@ -842,6 +838,7 @@
     background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1.5px rgba(243, 185, 211, .45); color: #f3b9d3; opacity: 0; transition: opacity .25s; }
   .dvMore i svg { width: 16px; height: 16px; }
   .dvIn.more .dvMore::before, .dvIn.more .dvMore i { opacity: 1; }
+  .dvIn.more .dvMore i { pointer-events: auto; cursor: pointer; }   /* 누르면 맨 아래로 */
   .dvIn.more .dvMore i { animation: dvMoreBob 1.4s ease-in-out infinite; }
   @keyframes dvMoreBob { 0%, 100% { transform: none; } 50% { transform: translateY(3px); } }
   .acnote .up { display: inline-flex; color: var(--hot); }
@@ -1679,7 +1676,7 @@
     sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
     var md = false;                                                      // PC: 마우스로 창 위쪽 띠를 잡고 끌어도 됨
     sh.addEventListener("mousedown", function (e) {                    // PC: 창 아무 데나 잡고 끌어도 됨 (버튼 · 링크 · 글 내용 · 표정 고르기 빼고)
-      if (e.button !== 0 || e.target.closest("button, a, input, textarea, .dv-b, .fpick, .aibox")) return;
+      if (e.button !== 0 || e.target.closest("button, a, input, textarea, .dv-b, .fpick, .aibox, .dvMore")) return;
       e.preventDefault(); md = true; start(e.clientX, e.clientY);
     });
     document.addEventListener("mousemove", function (e) { if (md) move(e.clientX, e.clientY, e); });
@@ -1743,6 +1740,7 @@
   $("acCard").addEventListener("scroll", function (e) { if (e.target.classList && e.target.classList.contains("dv-t")) dvTChk(e.target); }, true);
   function dvMoreSet() { var d = document.querySelector("#acSheet .dvIn"); if (d) d.classList.toggle("more", d.scrollHeight - d.scrollTop - d.clientHeight > 10); }
   document.querySelector("#acSheet .dvIn").addEventListener("scroll", dvMoreSet, { passive: true });
+  document.querySelector("#acSheet .dvMore i").addEventListener("click", function () { var d = document.querySelector("#acSheet .dvIn"); d.scrollTo({ top: d.scrollHeight, behavior: "smooth" }); });
   window.addEventListener("resize", dvMoreSet);
   function openBg(id) { $(id).classList.add("open"); lockScroll(true); }
   function closeBg(id) {
@@ -2668,7 +2666,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "NEW 반짝이 · 말풍선 먼저 닫힘 · AI 댓글 꺼짐 수정";
+  var UPD_NOTE = "NEW 테 흰색·회색 · 긴 노란 반짝이 · ⌄ 누르면 맨 아래로";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
