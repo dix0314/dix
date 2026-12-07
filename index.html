@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07r";</script>
+<script>var APP_VERSION = "2026.12.07s";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -376,6 +376,7 @@
     overflow: hidden; transition: width .45s cubic-bezier(.3, 1.3, .5, 1), background-color .4s; }   /* 글자 길이가 바뀌면 오른쪽 끝이 부드럽게 늘고 줄어듦 */
   .tk .chip .cd, .dv-tm .cd { flex: none; position: relative; top: 1px; }
   .tk .chip.soon .cd, .dv-tm.soon .cd { top: -.5px; }   /* 1시간 안 남음(59:59 글꼴)은 그 글꼴이 아래로 앉아 보여서 다시 위로 */   /* 칩 안 시간 글자: 위로 살짝 떠 보이던 것 → 1px 아래로 */
+  html.pc .tk .chip:not(.soon) .cd { top: 0; }   /* PC만: '5일 7시간 · 1시간 13분'(한글 글자)이 아래로 살짝 처져 보여서 1px 위로 (모바일 · 27:04는 그대로) */
   .chip i svg .hand, .dv-tm i svg .hand { transform-box: view-box; transform-origin: 12px 12px; animation: clkHand 4s infinite; }   /* 시계 바늘 1개: 12 → 3 → 6 → 9시로 똑딱 */
   @keyframes clkHand { 0%, 20% { transform: rotate(0); } 25%, 45% { transform: rotate(90deg); } 50%, 70% { transform: rotate(180deg); } 75%, 95% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
   /* 1시간 안 남으면 (59:59 부터): 남은 시간 글자가 1.3초마다 살짝 부들부들 (아주 작게 → 눈 안 아프게) */
@@ -2696,7 +2697,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "NEW 쨍한 노랑 · 줄기 일정한 속도 (휴대폰 테두리 수정)";
+  var UPD_NOTE = "PC 남은 시간 글자 위치 맞춤";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
