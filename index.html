@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.07w";</script>
+<script>var APP_VERSION = "2026.12.08a";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -608,6 +608,17 @@
   .acx:active { background: rgba(255, 255, 255, .08); }
   .acnote { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: var(--sh-note); font: 600 13px/1.35 var(--font-body); color: var(--sub); text-align: center; word-break: keep-all; }
   .acnote b { color: #fff; }
+  /* 소식 창 도장 미션: [도장] (읽기) (꾸미기) (AI 댓글) 1/3 · 한 것 = 진한 흰색 · 남은 것 = 옅게 (누르면 그 기능이 열림) · 창 안에서 채우면 바로 톡 */
+  .stp { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; }
+  .stp .sl { margin-right: 1px; font: 700 12px/1 var(--font-body); color: var(--sub); }
+  .stp .si { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px 0 6px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .07);
+    color: rgba(255, 255, 255, .45); font: 700 12px/1 var(--font-body); letter-spacing: -.2px; cursor: pointer; transition: color .3s, background-color .3s; }
+  .stp .si svg { width: 14px; height: 14px; flex: none; }
+  .stp .si.on { color: #fff; background: rgba(255, 255, 255, .17); cursor: default; }
+  .stp .si.pop { animation: miPop .45s var(--d, 0s) cubic-bezier(.3, 1.8, .5, 1) both; }
+  .stp .sn { margin-left: 1px; font: 800 12px/1 var(--font-num); color: var(--sub); }
+  .stp.full .si.on { color: #ffe3f0; background: rgba(255, 79, 151, .3); }
+  .stp.full .sn { color: #ff8ab9; }
   .actions { display: flex; gap: 8px; margin-top: 16px; }
   .actions button { flex: 1; height: 48px; padding: 0 0 2px; border: 0; border-radius: 14px; font: 800 16px var(--font-body); }
   .b-save { background: linear-gradient(180deg, #ff86b8, #ec4f93); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 0 #a02462; }
@@ -1561,6 +1572,39 @@
   function medalFlags(n) { return { r: read[n.id] > 0, l: !!linkHit[n.id], f: !!myFaces[n.id] }; }
   function flagCount(f) { return (f.r ? 1 : 0) + (f.l ? 1 : 0) + (f.f ? 1 : 0); }
   function shownFlags(n) { return pendMedal && pendMedal.id === n.id ? pendMedal.f : medalFlags(n); }   // 창을 열어 둔 소식: 연 순간의 메달 그대로
+  // 소식 창 안 도장 미션 (티켓 메달은 그대로 닫을 때 쾅) · anim = 방금 채운 칸만 톡 · 셋 다 채우면 '완성!' + 알림 한 번
+  var STP_NAME = { r: "읽기", f: "꾸미기", l: "AI 댓글" }, stpShown = null;
+  function stampUi(anim, d0) {
+    var n = state.act != null && find(state.act), box = $("acNote");
+    if (!n) { box.innerHTML = ""; stpShown = null; return; }
+    var f = medalFlags(n), c = flagCount(f), prev = anim && stpShown && stpShown.id === n.id ? stpShown.f : null, k0 = 0;
+    box.innerHTML = '<div class="stp' + (c >= 3 ? " full" : "") + '" aria-label="도장 ' + c + '/3"><span class="sl">도장</span>' +
+      ["r", "f", "l"].map(function (k) {
+        var pop = prev && f[k] && !prev[k];
+        return '<button type="button" class="si ' + k + (f[k] ? " on" : "") + (pop ? " pop" : "") + '" data-s="' + k + '"' + (pop ? ' style="--d:' + ((d0 || 0) + k0++ * .06) + 's"' : "") +
+          ' aria-label="' + STP_NAME[k] + (f[k] ? " 완료" : "") + '">' + MI_ICON[k] + "<span>" + STP_NAME[k] + "</span></button>";
+      }).join("") + '<span class="sn">' + (c >= 3 ? "완성!" : c + "/3") + "</span></div>";
+    if (prev && c >= 3 && flagCount(prev) < 3) setTimeout(function () { if (state.act === n.id) toast("도장 완성! 창을 닫으면 쾅 찍혀요"); }, 700 + (d0 || 0) * 1000);
+    stpShown = { id: n.id, f: f };
+  }
+  $("acNote").addEventListener("click", function (e) {                    // 아직 안 한 칸을 누르면 그 기능을 바로 열어 줌
+    var b = e.target.closest(".si"); if (!b || b.classList.contains("on")) return;
+    var k = b.getAttribute("data-s");
+    if (k === "l") $("acAiBtn").click(); else if (k === "f") $("acFaceBtn").click();
+  });
+  // 흔들기 힌트: 처음 몇 번은 소식 창을 닫으면 그 티켓이 한 번 살랑 (직접 흔들어 본 사람은 다시 안 함 · 최대 3번 · 이 기기에 기억)
+  var SWH_KEY = "notice_swhint_v1", swh = 0;
+  try { swh = +localStorage.getItem(SWH_KEY) || 0; } catch (e) {}
+  function swayHint(id, wait) {
+    if (swh < 0 || swh >= 3 || swingCalm) return;                         // -1 = 이미 직접 흔들어 봄
+    setTimeout(function () {
+      var el = swingEl(id); if (!el || document.querySelector(".sheetbg.open") || (window.appEditing && window.appEditing())) return;
+      var r = el.getBoundingClientRect(); if (r.bottom < 40 || r.top > window.innerHeight - 40) return;   // 화면에 안 보이면 이번엔 건너뜀 (횟수도 안 셈)
+      swh++; try { localStorage.setItem(SWH_KEY, String(swh)); } catch (e) {}
+      var s = swingOf(id); s.v += (Math.random() < .5 ? -1 : 1) * 140; swingRun();
+    }, wait);
+  }
+  function swayLearned() { if (swh === -1) return; swh = -1; try { localStorage.setItem(SWH_KEY, "-1"); } catch (e) {} }
   var MI_ICON = {                                                         // 단순한 흰 선 아이콘 (체크 · 공유 · 웃는 얼굴)
     r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12.6c1.9.9 3.5 2.4 4.9 4.6C11.4 12.4 14.8 8.6 20 5.8"/></svg>',   // 읽기 = 붓으로 휙 그은 듯 휘어진 체크
     l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2c0-1.8 1.4-3.2 3.2-3.2h9.6c1.8 0 3.2 1.4 3.2 3.2v6.2c0 1.8-1.4 3.2-3.2 3.2h-5.1L7.4 20v-3.4h-.2C5.4 16.6 4 15.2 4 13.4z"/><path d="M8.6 10.3h.01M12 10.3h.01M15.4 10.3h.01" stroke-width="3"/></svg>',   // 댓글 보기 = 말풍선 (도장 미션)
@@ -1791,6 +1835,7 @@
   function closeBg(id) {
     $(id).classList.remove("open");
     if (id === "actbg") {
+      var shut = state.act;
       state.act = null;
       if ($("acSheet").classList.contains("wait")) { $("acSheet").classList.remove("wait"); window.DIX_OPEN = 0; cleanOpenUrl(); }   // 기다리다 닫으면 나중에 열지 않음
       if (pendMedal) {                                                     // 열어 둔 동안 붙은 메달 조각: 닫을 때 쾅
@@ -1800,6 +1845,7 @@
           setTimeout(function () { renderList(); }, 220);
         }
       }
+      if (shut != null) swayHint(shut, stampNow ? 1300 : 480);            // 도장이 쾅 찍히면 그다음에 살랑
     }
     if (!document.querySelector(".sheetbg.open")) lockScroll(false);
   }
@@ -1823,7 +1869,7 @@
     pendMedal = { id: n.id, f: medalFlags(n) };                           // 연 순간의 메달 (닫을 때 비교해서 쾅)
     fillAct(n);
     openBg("actbg");
-    if (wasNew) markRead(n);
+    if (wasNew) { markRead(n); stampUi(true, .32); }                      // 읽기 칸: 창이 올라온 뒤 톡
   }
   // 소식 창 지문: 이 값이 같으면 창 안 모양도 같음 → 새로 불러와도 다시 그리지 않음
   var actSig = "";
@@ -1842,7 +1888,7 @@
     bodyFold(n.id);
     Array.prototype.forEach.call($("acCard").querySelectorAll("img"), function (im) { im.addEventListener("load", dvMoreSet); });
     requestAnimationFrame(dvMoreSet); setTimeout(dvMoreSet, 400);
-    $("acNote").innerHTML = "";
+    stampUi(false);
     var lk = $("acLink");                                                 // 링크 버튼: 링크가 없으면 회색
     if (n.url) { lk.href = n.url; lk.classList.remove("off"); } else { lk.removeAttribute("href"); lk.classList.add("off"); }
     $("acLinkT").textContent = n.url ? (n.btn || "바로 가기") : "링크 없음";   // J열(버튼 글자): 링크 버튼 안 · 그림 오른쪽
@@ -1950,7 +1996,7 @@
   }
   $("acAiBtn").onclick = function (e) {
     e.stopPropagation(); var box = $("acAi");
-    if (box.hidden) { aiFill(find(state.act)); $("acPick").hidden = true; if (state.act != null) hitLink(state.act); }   // 도장 미션 '댓글 보기': 말풍선을 열면 인정
+    if (box.hidden) { aiFill(find(state.act)); $("acPick").hidden = true; if (state.act != null) { hitLink(state.act); stampUi(true); } }   // 도장 미션 '댓글 보기': 말풍선을 열면 인정
     box.hidden = !box.hidden;
     if (!box.hidden) { var l = box.querySelector(".ail"); if (l) l.dispatchEvent(new Event("scroll")); }
   };
@@ -1990,6 +2036,7 @@
     var f = b.getAttribute("data-f"), id = state.act;
     myFaces[id] = f;
     try { localStorage.setItem(MYFACE_KEY, JSON.stringify(myFaces)); } catch (x) {}
+    stampUi(true);
     faceRise.picked = true; $("acPick").hidden = true; faceUi();         // 고르면 바로 닫힘 (버튼엔 새 얼굴)
     renderList(); toast("해당 공지 표정을 바꿨습니다");
     $("acHead").src = "img/" + f + ".svg"; headFx("img/" + f + ".svg");
@@ -2248,6 +2295,7 @@
         var s = swingOf(cur.id), h = cur.hist, v = 0;
         if (h.length > 1) { var a0 = h[0], a1 = h[h.length - 1], dt = (a1.t - a0.t) / 1000; if (dt > 0) v = (a1.a - a0.a) / dt; }
         s.v = Math.max(-340, Math.min(340, v * .8)); s.drag = false; s.r = newRest();
+        if (Math.abs(s.v) > 40) swayLearned();                              // 직접 흔들어 봤으니 힌트는 그만
         cur.el.classList.remove("grab");
         swingNoClick = Date.now() + 350;
         if (swingCalm) { s.a = s.r; s.v = 0; swingSet(cur.el, s.a); } else swingRun();
@@ -2731,7 +2779,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "남은 시간 서버 시계로 맞춤 · 태블릿 가로 화면 · 설치 안내 문구";
+  var UPD_NOTE = "소식 창에 도장 미션 표시 · 처음엔 창을 닫으면 티켓이 살랑";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
