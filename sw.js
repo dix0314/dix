@@ -1,76 +1,63 @@
-// 딕스Dix — 서비스 워커 (예약 앱 sw.js 와 같은 방식)
-//  · 앱 파일(index.html · 아이콘 · manifest · 세방고딕 2.0): 저장본을 바로 보여 주고, 뒤에서 새 버전을 받아 둠 (다음 실행부터 반영)
-//  · 글꼴(구글 글꼴 · jsdelivr): 한 번 받으면 저장해 두고 씀
-//  · 서버(script.google.com) 요청은 저장하지 않음
-//  · ★ 앱을 고칠 때마다 아래 CACHE 숫자를 하나 올려 주세요 (v1 → v2 …)
-//      → 쓰는 사람 폰이 새 버전을 통째로 다시 받고, 업데이트 창이 뜸 (공지를 적는 중이면 다 끝난 뒤에)
-//  · v66: 잘 안 바뀌는 그림 · 글꼴 · 아이콘은 따로 보관(STATIC) → 앱을 고칠 때마다 23개를 전부 다시 받지 않음
-//          (이미 있는 건 그대로 두고, 화면에서 쓸 때 뒤에서 새 파일인지 확인해 바꿔 둠 · 하나가 실패해도 업데이트는 됨)
-//  · 첫 화면 주소("./")는 따로 받지 않음: 페이지를 열 때는 늘 index.html 저장본을 씀 (같은 파일을 두 번 받지 않게)
-var CACHE = "notice-app-v119", STATIC = "notice-static-v1", FONTS = "notice-fonts-v2";
-var APP_FILES = ["./index.html", "./manifest.json"];                    // 앱 코드: 버전마다 꼭 새로 받음
-var STATIC_FILES = ["./icon-192.png", "./icon-512.png",                 // 그림 · 글꼴: 없을 때만 받음 (같은 이름으로 바꾼 그림은 쓸 때 뒤에서 새로 받아 둠)
-  "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.png",
-  "./SebangGothic2-Regular.woff2", "./SebangGothic2-Bold.woff2",
-  "./img/hello.webp", "./img/logo.svg", "./img/symbol.svg", "./img/symbol0.svg", "./img/symbol4.svg", "./img/symbol5.svg", "./img/symbol6.svg", "./img/symbol7.svg", "./img/symbol8.svg", "./img/symbol2.svg", "./img/symbol3.svg", "./img/symbol1.svg", "./img/symbol9.svg", "./img/fall.svg", "./img/wink.webp", "./img/meh.webp", "./img/face.webp"];
-var FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net"];
+// TIMELINE 앱 서비스 워커 — 아이콘을 누르면 바로 열리게
+//  · 앱 화면 파일(index.html · style.css · app.js · 아이콘): 기기에 저장해 둔 걸 바로 보여 주고, 뒤에서 새 버전을 받아 둠
+//    → GitHub 에서 파일을 고치면 "그다음 번" 실행부터 반영됨
+//    → style.css / app.js 를 고칠 때는 index.html 의 ?v= 숫자를 올리면 화면 · 동작이 항상 같은 버전끼리 맞춰짐
+//  · 글꼴(구글 폰트 · 에스코어드림 · 세방고딕): 한 번 받으면 계속 기기에 저장된 걸 씀
+//    → SHELL 버전을 올려도 글꼴은 다시 받지 않음
+//  · 일정 데이터(script.google.com)는 저장하지 않고 항상 서버에서 받음
+//  · (v83) 버전 숫자는 index.html 의 ?v= 한 곳에서만 올리면 됨 — app.js 가 같은 숫자를 sw.js?v= 로 넘겨 줌
+const V = new URL(self.location.href).searchParams.get("v") || "0";
+const SHELL = "timeline-shell-v" + V;
+const FONTS = "timeline-fonts-v1";
+const FILES = ["./", "index.html", "style.css?v=" + V, "theme.css?v=" + V, "theme-airport.css?v=" + V, "theme-subway.css?v=" + V, "app.js?v=" + V, "manifest.json",
+  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon.png"];
+// 저장소에 올린 세방고딕: 설치할 때 글꼴 저장소에 미리 넣어 둠 (처음부터 인터넷 없이도 글꼴이 보이게) — 이미 있으면 다시 받지 않음
+const LOCAL_FONTS = ["SebangGothic2-Regular.woff2", "SebangGothic2-Bold.woff2"];
+const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net"];
+const LOCAL_FONT_RE = /\.(woff2?|ttf|otf)$/i;
 
-function fresh(f) {                                                     // ?sw=버전 · cache: "reload" → 브라우저 · GitHub 중간 저장소의 옛 파일 말고 새 파일
-  return fetch(new Request(f + "?sw=" + CACHE, { cache: "reload" })).then(function (res) {
-    if (!res.ok) throw new Error(f + " " + res.status);
-    return res;
-  });
-}
-self.addEventListener("install", function (e) {
+self.addEventListener("install", (e) => {
   e.waitUntil(Promise.all([
-    caches.open(CACHE).then(function (c) {                              // 앱 코드: 하나라도 실패하면 이번 업데이트는 다음에 다시
-      return Promise.all(APP_FILES.map(function (f) { return fresh(f).then(function (res) { return c.put(f, res); }); }));
-    }),
-    caches.open(STATIC).then(function (c) {                             // 그림 · 글꼴: 이미 있으면 그대로 · 예전 보관함에 있으면 옮겨 옴 · 실패해도 괜찮음
-      return Promise.all(STATIC_FILES.map(function (f) {
-        return c.match(f).then(function (hit) {
-          if (hit) return;
-          return caches.match(f, { ignoreSearch: true }).then(function (old) {
-            return old ? c.put(f, old) : fresh(f).then(function (res) { return c.put(f, res); });
-          });
-        }).catch(function () {});
-      }));
-    })
-  ]).then(function () { return self.skipWaiting(); }));
-});
-self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== STATIC && k !== FONTS; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+    caches.open(SHELL).then((c) => c.addAll(FILES)),
+    caches.open(FONTS).then((c) => Promise.all(LOCAL_FONTS.map((f) => c.match(f).then((hit) => hit || c.add(f).catch(() => {})))))
+  ]).then(() => self.skipWaiting()));
 });
 
-self.addEventListener("fetch", function (e) {
-  var req = e.request, url = new URL(req.url);
-  if (req.method !== "GET") return;                                     // 서버 부르기(POST)는 그대로
-  if (FONT_HOSTS.indexOf(url.hostname) >= 0) {                          // 글꼴: 저장본 먼저
-    e.respondWith(caches.open(FONTS).then(function (c) {
-      return c.match(req).then(function (hit) {
-        // 정상 응답(res.ok)만 저장: 속이 안 보이는 응답(opaque)은 브라우저가 한 개에 수 MB씩 자리를 잡아서 저장 안 함
-        return hit || fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; })
-          .catch(function () { return Response.error(); });               // 오프라인 + 저장본 없음: 조용히 실패 (에러가 쌓이지 않게)
-      });
-    }));
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== FONTS).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;                       // 서버 요청(POST)은 그대로 통과
+  const url = new URL(req.url);
+
+  // 글꼴: 저장본 먼저, 없으면 받아서 저장 (외부 글꼴 + 저장소에 올린 세방고딕)
+  if (FONT_HOSTS.includes(url.hostname) || (url.origin === location.origin && LOCAL_FONT_RE.test(url.pathname))) {
+    e.respondWith(
+      caches.open(FONTS).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res.ok || res.type === "opaque") c.put(req, res.clone());
+        return res;
+      })))
+    );
     return;
   }
-  if (url.origin !== self.location.origin) return;                      // 구글 서버 등은 건드리지 않음
-  if (url.searchParams.has("vc")) return;                               // 앱의 새 버전 확인: 저장본 말고 서버로 바로
-  var nav = req.mode === "navigate";
-  var isStatic = STATIC_FILES.some(function (f) { return url.pathname.slice(-f.length + 1) === f.slice(1); });
-  var key = nav ? "./index.html" : req;
-  var box = isStatic && !nav ? STATIC : CACHE;
-  e.respondWith(caches.open(box).then(function (c) {
-    return c.match(key, { ignoreSearch: true }).then(function (hit) {
-      // cache: "no-cache" → 브라우저에 남은 예전 파일(최대 10분)이 아니라 GitHub 에 새로 물어봄
-      //  · 페이지 열기(navigate)는 원래 요청을 고쳐 만들면 일부 브라우저에서 오류 → 주소 글자로 새로 요청
-      var net = (nav ? fetch("./index.html", { cache: "no-cache" }) : fetch(new Request(req, { cache: "no-cache" })))
-        .then(function (res) { if (res.ok) c.put(key, res.clone()); return res; });
-      if (hit) { e.waitUntil(net.catch(function () {})); return hit; }   // 저장본 바로 + 뒤에서 새로 받기
-      return net.catch(function () { return Response.error(); });        // 오프라인 + 저장본 없음
-    });
-  }));
+
+  // 앱 파일: 저장본을 바로 주고, 뒤에서 새로 받아 저장 (인터넷이 없어도 열림)
+  //  · 페이지 주소(./?...)는 뒤의 ?... 를 무시하고 찾음
+  //  · style.css?v= · app.js?v= 는 숫자까지 맞아야 함 → 새 index.html 이 옛 app.js 와 섞이지 않음
+  if (url.origin === location.origin) {
+    const nav = req.mode === "navigate";
+    e.respondWith(
+      caches.open(SHELL).then((c) => c.match(req, { ignoreSearch: nav }).then((hit) => {
+        const fresh = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+        if (hit) { e.waitUntil(fresh); return hit; }
+        return fresh;
+      }))
+    );
+  }
 });
