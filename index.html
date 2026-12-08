@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.08m";</script>
+<script>var APP_VERSION = "2026.12.08n";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -78,7 +78,7 @@
   /* 두꺼운 게임 글씨: 흰 글자 + 짙은 테두리 + 아래 그림자 */
   .chunky { font-family: var(--font-title); font-weight: 700; color: #fff; -webkit-text-stroke: 1.4px #3a0f33; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(50, 10, 42, .75); letter-spacing: .5px; }
   main { max-width: var(--maxw); margin: 0 auto; padding: 0 12px 40px; overflow-y: clip;
-    min-height: calc(100vh - var(--instH, 0px) - 40px); min-height: calc(100dvh - var(--instH, 0px) - 40px); }   /* 공지가 적어 페이지가 짧아도 화면 맨 아래까지 채움 → 떨어지는 티켓이 화면 밖까지 가서 사라짐 */   /* 떨어지는 티켓이 문서 아래로 삐져나가도 스크롤 길이가 늘지 않게 (옆은 html 에서 이미 자름) */
+    min-height: calc(100vh - var(--instH, 0px)); min-height: calc(100dvh - var(--instH, 0px)); }   /* 화면 맨 아래까지 꽉 (예전 -40px 만큼 떨어지는 티켓이 화면 아래 40px 위에서 잘려 보였음) */   /* 공지가 적어 페이지가 짧아도 화면 맨 아래까지 채움 → 떨어지는 티켓이 화면 밖까지 가서 사라짐 */   /* 떨어지는 티켓이 문서 아래로 삐져나가도 스크롤 길이가 늘지 않게 (옆은 html 에서 이미 자름) */
 
   /* ---------- 넓은 화면(태블릿 · 펼친 폴더블): 앱 전체를 왼쪽 · 가운데 · 오른쪽으로 옮김 ---------- */
   main, .sheet, .toasts, .upd { translate: var(--shift, 0px) 0; }
@@ -123,7 +123,7 @@
   /* ---------- 웹으로 열었을 때: 맨 위 앱 설치 띠 (휴대폰 · 태블릿만 · X 로 닫아도 다음에 열면 다시 보임) ---------- */
   .inst { position: sticky; top: 0; z-index: 40; background: linear-gradient(90deg, #5a2454, #6d2c66); box-shadow: inset 0 -1px 0 #8a3d80, 0 6px 14px -8px rgba(0, 0, 0, .5); }
   .inst[hidden] { display: none; }
-  html.pc main { min-height: calc(100vh / var(--pcz, 1.15) - 40px); min-height: calc(100dvh / var(--pcz, 1.15) - 40px); zoom: var(--pcz, 1.15); max-width: min(var(--maxw), calc(100vw / var(--pcz, 1.15) - 2px)); }   /* PC: 화면 크기에 맞춰 크게 (보통 1.15배 · 큰 모니터일수록 더 크게 · 창이 좁으면 넘치지 않게) */
+  html.pc main { min-height: calc(100vh / var(--pcz, 1.15)); min-height: calc(100dvh / var(--pcz, 1.15)); zoom: var(--pcz, 1.15); max-width: min(var(--maxw), calc(100vw / var(--pcz, 1.15) - 2px)); }   /* PC: 화면 크기에 맞춰 크게 (보통 1.15배 · 큰 모니터일수록 더 크게 · 창이 좁으면 넘치지 않게) */
   #bandBox { position: sticky; top: var(--instH, 0px); z-index: 35; }   /* 스크롤해도 위 띠는 고정 (설치 띠가 있으면 그 아래) */
   /* PC · 넓은 화면: 띠 끝 = 그림을 통째로 사선으로 '숭덩숭덩' 썬 모양
      · 테두리 선 없이 그림 그대로 · 끝에서 조각 3개가 틈을 두고 떨어져 나감 (바깥으로 갈수록 얇게)
@@ -382,7 +382,9 @@
     overflow: hidden; transition: width .45s cubic-bezier(.3, 1.3, .5, 1), background-color .4s; }   /* 글자 길이가 바뀌면 오른쪽 끝이 부드럽게 늘고 줄어듦 */
   .tk .chip .cd, .dv-tm .cd { flex: none; position: relative; top: 1px; }
   .tk .chip.soon .cd, .dv-tm.soon .cd { top: -.5px; }   /* 1시간 안 남음(59:59 글꼴)은 그 글꼴이 아래로 앉아 보여서 다시 위로 */   /* 칩 안 시간 글자: 위로 살짝 떠 보이던 것 → 1px 아래로 */
-  html.pc .tk .chip:not(.soon) .cd { top: 0; }   /* PC만: '5일 7시간 · 1시간 13분'(한글 글자)이 아래로 살짝 처져 보여서 1px 위로 (모바일 · 27:04는 그대로) */
+  html.pc .tk .chip:not(.soon) .cd, html.pc .dv-tm:not(.soon) .cd { top: 0; }
+  html.pc .dv-tm .cd small { position: relative; top: -.5px; }   /* PC 소식 창 시계 칸: '3일 23시간 36:59'가 아래로 처져 보이던 것 → 위로 (작은 분:초는 조금 더) */
+  /* PC만: '5일 7시간 · 1시간 13분'(한글 글자)이 아래로 살짝 처져 보여서 1px 위로 (모바일 · 27:04는 그대로) */
   .chip i svg .hand, .dv-tm i svg .hand { transform-box: view-box; transform-origin: 12px 12px; animation: clkHand 4s infinite; }   /* 시계 바늘 1개: 12 → 3 → 6 → 9시로 똑딱 */
   @keyframes clkHand { 0%, 20% { transform: rotate(0); } 25%, 45% { transform: rotate(90deg); } 50%, 70% { transform: rotate(180deg); } 75%, 95% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
   /* 1시간 안 남으면 (59:59 부터): 남은 시간 글자가 1.3초마다 살짝 부들부들 (아주 작게 → 눈 안 아프게) */
@@ -879,7 +881,7 @@
   @keyframes ledSoft { 0%, 100% { opacity: 1; } 14% { opacity: .78; } 16% { opacity: 1; } 47% { opacity: .88; } 49% { opacity: 1; } 51% { opacity: .8; } 53% { opacity: 1; } 82% { opacity: .9; } 84% { opacity: 1; } }
   /* 상자(사진) 위를 위에서 아래로 훑고 지나가는 빛 */
   .dv-ph .ledscan { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
-    background: linear-gradient(180deg, transparent 49.3%, rgba(255, 255, 255, .32) 50%, transparent 50.7%) 0 0 / 100% 300% no-repeat;   /* 흰 선만 (앞뒤로 번지던 뿌연 띠는 뺌) */
+    background: linear-gradient(180deg, transparent 48.4%, rgba(255, 255, 255, .34) 50%, transparent 51.6%) 0 0 / 100% 300% no-repeat;   /* 흰 선만 (앞뒤로 번지던 뿌연 띠는 뺌) */
     animation: ledScan 4.5s linear infinite; }
   @keyframes ledScan { 0% { background-position: 0 100%; } 45%, 100% { background-position: 0 0%; } }
   @media (prefers-reduced-motion: reduce) { html:not(.pc) .dv-ph .led .tx { animation: none; } html:not(.pc) .dv-ph .ledscan { animation: none; } }
@@ -950,11 +952,11 @@
     background: linear-gradient(180deg, rgba(58, 58, 72, .94), rgba(36, 36, 46, .94)); color: #fff; border-radius: 999px; padding: 12px 26px;
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 24px -10px rgba(20, 20, 40, .55);
-    font: 500 14px var(--font-body); letter-spacing: .1px; opacity: 0; transform: translateY(-12px) scale(.97); transform-origin: 50% 0;
+    font: 500 14px var(--font-body); letter-spacing: .1px; opacity: 0; transform: translateY(-12px) scale(calc(var(--s, 1) * .97)); transform-origin: 50% 0;
     transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.2); }
-  .tst.show { opacity: 1; transform: none; }
-  .tst.show.old1 { opacity: .8; transform: scale(.93); }                                    /* 바로 전 알림 */
-  .tst.show.old2 { opacity: .45; transform: scale(.78); }                                    /* 그 전 알림 */
+  .tst.show { opacity: 1; transform: scale(var(--s, 1)); }   /* 사라질 땐 몇 번째든 같은 효과 (제 크기 그대로 살짝 위로 + 흐려짐) · 예전 알림은 새 알림 뒤 층 */
+  .tst.old1 { --s: .93; } .tst.show.old1 { opacity: .8; }                                    /* 바로 전 알림 */
+  .tst.old2 { --s: .78; } .tst.show.old2 { opacity: .45; }                                    /* 그 전 알림 */
   .tst { position: relative; }
   .tst.cnt { padding-left: 50px; padding-right: 50px; }                                    /* ×숫자가 붙으면 양쪽을 똑같이 띄움 → 글자는 그대로 가운데 */
   .tst .tn { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 999px;
@@ -1155,7 +1157,7 @@
   }
   function toastStack() {
     var live = Array.prototype.filter.call(document.getElementById("toast").children, function (x) { return !x._gone; });
-    live.forEach(function (x, i) { x.classList.toggle("old1", i === 1); x.classList.toggle("old2", i === 2); if (i >= 3) { x._gone = true; clearTimeout(x._t); x.remove(); } });   // 4번째부터는 효과 없이 바로 없앰
+    live.forEach(function (x, i) { x.style.zIndex = 10 - i; x.classList.toggle("old1", i === 1); x.classList.toggle("old2", i === 2); if (i >= 3) { x._gone = true; clearTimeout(x._t); x.remove(); } });   // 4번째부터는 효과 없이 바로 없앰
   }
   function toastOut(t) {
     if (t._gone) return; t._gone = true; clearTimeout(t._t); t.classList.remove("show");
@@ -1751,7 +1753,7 @@
     stpShown = { id: n.id, f: f };
   }
   // 도장 아이콘을 누르면: 기능을 열지 않고, 도장 받는 법을 말풍선으로 (받은 건 분홍) · 다른 곳을 누르거나 4초 뒤 닫힘
-  var MI_HOW = { r: "공지 읽기", l: "AI 댓글 보기", f: "표정 바꾸기" };
+  var MI_HOW = { r: "공지 읽기", l: "AI 댓글 읽기", f: "표정 바꾸기" };
   function stpTipClose() { var t = document.querySelector(".stpTip"); if (t) t.remove(); clearTimeout(stpTipClose._t); }
   $("acNote").addEventListener("click", function (e) {
     if (!e.target.closest(".mi i")) return;
@@ -1805,10 +1807,12 @@
   function medalAnim(el, st) {
     var md = el && el.querySelector(".md"); if (!md) return;
     var d = 0;
-    for (var k = st.from; k < st.to; k++) { var p = md.querySelector(".p.s.p" + k); if (p) { p.classList.add("pop"); p.style.setProperty("--d", d + "s"); d += .18; } }
+    var tid = el.getAttribute("data-id");
+    function kick(t, v) { setTimeout(function () { if (swingCalm || !swingEl(tid)) return; var s = swingOf(tid); if (s.drag) return; s.v += (Math.random() < .5 ? -1 : 1) * v; swingRun(); }, t * 1000); }   // 쾅 하는 순간 티켓이 흔들 (PC · 폰 똑같이)
+    for (var k = st.from; k < st.to; k++) { var p = md.querySelector(".p.s.p" + k); if (p) { p.classList.add("pop"); p.style.setProperty("--d", d + "s"); kick(d + .25, 75); d += .18; } }
     ["r", "l", "f"].forEach(function (k, i) { var ic = el.querySelector(".mi ." + k); if (ic && st.nf[k] && !st.of[k]) { ic.classList.add("pop"); ic.style.setProperty("--d", (.1 + i * .06) + "s"); } });
     if (st.to >= 3 && st.from < 3) {
-      var fd = d + .25; md.classList.add("fin", "pend"); md.style.setProperty("--fd", fd + "s");
+      var fd = d + .25; md.classList.add("fin", "pend"); kick(fd + .26, 130); md.style.setProperty("--fd", fd + "s");
       setTimeout(function () { md.classList.remove("pend"); }, fd * 1000 + 240);   // 쾅(크게 눌리는 순간)에 분홍 + 흰 오라   // 별 · 통 튀기 = 조각이 다 붙은 뒤
       for (var i = 0; i < 9; i++) { var sp = document.createElement("i"); sp.className = "spk"; sp.style.cssText = "--r:" + (i * 40 + Math.random() * 18) + "deg;--d:" + (fd + .12) + "s;width:" + (2.5 + Math.random() * 2.5).toFixed(1) + "px;height:" + (2.5 + Math.random() * 2.5).toFixed(1) + "px"; md.appendChild(sp); }
       setTimeout(function () { if (navigator.vibrate) try { navigator.vibrate([12, 40, 24]); } catch (e) {} }, fd * 1000);
@@ -2022,7 +2026,7 @@
           setTimeout(function () { renderList(); }, 220);
         }
       }
-      if (shut != null) swayHint(shut, stampNow ? 1300 : 480);            // 도장이 쾅 찍히면 그다음에 살랑
+      if (shut != null && !stampNow) swayHint(shut, 480);                 // 도장이 찍히면 쾅 할 때 흔들리니 힌트 살랑은 건너뜀
     }
     if (!document.querySelector(".sheetbg.open")) lockScroll(false);
   }
@@ -3227,7 +3231,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "AI 댓글 도장도 끝까지 봐야 받아요 · 전광판은 사진 왼쪽 위 · 알림 정리";
+  var UPD_NOTE = "도장이 찍히면 폰에서도 티켓이 흔들려요 · 떨어지는 티켓이 중간에 잘리던 것 고침";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
