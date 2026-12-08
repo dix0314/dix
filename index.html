@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.08f";</script>
+<script>var APP_VERSION = "2026.12.08g";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -104,6 +104,7 @@
      · 모바일 · 태블릿: 화면이 앱보다 넓으면 위 띠 오른쪽에 [↔] 버튼 → 누르면 화면 가득 (티켓 2줄) */
   html.wideview { --maxw: 980px; }
   html.wideview .sheet { max-width: 620px; }
+  html.wideview .dvBody, html.pc .dvBody { padding-left: 25px; padding-right: 19px; }   /* 넓은 화면: 소식 창 안쪽(본문 · 버튼)을 조금 좁게 · 살짝 오른쪽으로 (창 크기는 그대로) */
   /* PC: 소식 창도 화면처럼 크게 (1.2배) · 높이는 화면 안에 들어오게 나눠 줌 */
   html.pc .sheet { zoom: var(--pcs, 1.2); max-width: 620px; max-height: calc(92vh / var(--pcs, 1.2)); max-height: calc(92dvh / var(--pcs, 1.2)); }
   html.pc .fpick { width: 520px; gap: 9px; padding: 12px; }
@@ -160,7 +161,7 @@
   .empty .chr { width: 62px; margin-bottom: 0; }
   .empty .emc { position: relative; display: block; width: 46px; margin: 0 auto 8px; }   /* 캐릭터는 가운데 그대로 · … 는 오른쪽 위 (살짝 띄워서) */
   .empty .emc .chr { width: 46px; margin: 0; }
-  .empty .emc .dt { position: absolute; left: calc(100% + 7px); top: -3px; display: flex; gap: 3px; }
+  .empty .emc .dt { position: absolute; left: calc(100% + 7px); top: 10px; display: flex; gap: 3px; }   /* 모자 오른쪽 높이 */
   .empty .emc .dt i { width: 5px; height: 5px; border-radius: 50%; background: var(--sub); opacity: .35; animation: emDot 1.5s ease-in-out infinite; }
   .empty .emc .dt i:nth-child(2) { animation-delay: .2s; } .empty .emc .dt i:nth-child(3) { animation-delay: .4s; }
   @keyframes emDot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
@@ -540,6 +541,7 @@
     animation: wr2 1.7s cubic-bezier(.3, 1.6, .5, 1) both; }
   .pile .wr2 .sigh { position: static; color: inherit; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .6)); }
   .pile .wr2 .sigh svg { width: 19px; height: 12.2px; }
+  .pile .wr2.l .sigh { order: -1; transform: scaleX(-1); }                             /* 왼쪽: ;… 흐어엉 (물방울 뒤집기) */
   .pile .wr2.l { transform-origin: 100% 50%; translate: -100% 0; --rt: -10deg; }
   .pile .wr2.r { transform-origin: 0 50%; --rt: 10deg; }
   @keyframes wr2 { 0% { transform: rotate(var(--rt)) scale(.3); opacity: 0; } 18% { transform: rotate(var(--rt)) scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: rotate(var(--rt)) translateY(-6px) scale(1); opacity: 0; } }
@@ -825,6 +827,13 @@
   .dv-ph::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;      /* 안으로 파인 듯한 그림자 */
     box-shadow: inset 0 4px 10px rgba(20, 2, 18, .65), inset 0 -2px 6px rgba(20, 2, 18, .35), inset 0 0 0 2px rgba(30, 4, 26, .55); }
   .dv-ph img { display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
+  /* 사진 받는 중: 16:9 자리 + 흰 선이 위에서 아래로 스르륵 + 안내 글 */
+  .dv-ph.ld { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(40, 8, 34, .55), rgba(40, 8, 34, .35)); }
+  .dv-ph.ld span { position: relative; z-index: 1; font: 600 13px/1.4 var(--font-body); color: var(--sub); letter-spacing: -.2px; }
+  .dv-ph.ld .sweep { position: absolute; left: 0; right: 0; top: 0; height: 46%; pointer-events: none; transform: translateY(-100%);
+    background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, .05) 60%, rgba(255, 255, 255, .16) 92%, rgba(255, 255, 255, .7) 99%, transparent 100%);
+    animation: dvSweep 1.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+  @keyframes dvSweep { to { transform: translateY(218%); } }
   .dv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
   .dv-up { display: inline-block; font: 700 12.5px/1.3 var(--font-body); color: var(--sub); white-space: nowrap; }
   .dv-up svg { display: inline-block; width: 1.05em; height: 1.05em; margin-right: .28em; vertical-align: -.17em; color: var(--hot); }   /* ↑ 화살표: 글자 줄(기준선)에 붙여서 기기 · 글꼴이 달라도 같은 높이 */
@@ -892,24 +901,26 @@
     font: 500 14px var(--font-body); letter-spacing: .1px; opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.2); pointer-events: none;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  /* 딕스 말풍선: 위 가운데 딕스 얼굴 바로 아래 · 분홍 테두리 + 빛 번짐 + 살랑 떠 있음 (어두운 화면에서도 눈에 잘 띄게) */
-  .dxb { position: fixed; z-index: 45; left: 50%; top: 80px; width: max-content; max-width: min(300px, calc(100vw - 28px)); padding: 12px 17px; border-radius: 18px; background: #fff; color: #3a1236;
-    border: 2.5px solid #ff5c9e; font: 700 14px/1.45 var(--font-body); text-align: center; word-break: keep-all;
-    box-shadow: 0 0 0 5px rgba(255, 92, 158, .22), 0 10px 26px rgba(10, 0, 8, .55), 0 0 26px rgba(255, 92, 158, .45); transform: translateX(-50%);
-    animation: dxbIn .4s cubic-bezier(.3, 1.6, .5, 1) both, dxbBob 2.4s .4s ease-in-out infinite; }
+  /* 딕스 말풍선: 위 가운데 딕스 얼굴 바로 아래 · 흰 바탕 + 옅은 분홍 테두리 (단정하게) */
+  .dxb { position: fixed; z-index: 45; left: 50%; top: 80px; width: max-content; max-width: min(330px, calc(100vw - 24px)); padding: 10px 14px; border-radius: 16px; background: #fff; color: #3a1236;
+    border: 1.5px solid #f6a9c9; font: 700 13px/1.45 var(--font-body); text-align: center; word-break: keep-all;
+    box-shadow: 0 8px 20px rgba(10, 0, 8, .45); transform: translateX(-50%); animation: dxbIn .3s cubic-bezier(.3, 1.4, .5, 1) both; }
   .dxb[hidden], body.locked .dxb { display: none; }   /* 창이 열려 있을 땐 숨김 */
   .dxb::before, .dxb::after { content: ''; position: absolute; left: 50%; border: solid transparent; border-top: 0; }
-  .dxb::before { top: -11px; margin-left: -10px; border-width: 0 10px 10px; border-bottom-color: #ff5c9e; }   /* 꼬리: 분홍 테두리 */
-  .dxb::after { top: -7px; margin-left: -7px; border-width: 0 7px 7.5px; border-bottom-color: #fff; }       /* 꼬리: 흰 속 */
+  .dxb::before { top: -8.5px; margin-left: -8px; border-width: 0 8px 8px; border-bottom-color: #f6a9c9; }   /* 꼬리: 테두리 */
+  .dxb::after { top: -6px; margin-left: -6.5px; border-width: 0 6.5px 6.5px; border-bottom-color: #fff; }   /* 꼬리: 흰 속 */
   .dxb .tx { margin: 0; }
-  .dxb .bt { display: flex; justify-content: center; gap: 6px; margin-top: 9px; }
+  .dxb .bt { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
   .dxb .bt:empty { display: none; }
-  .dxb button { height: 30px; padding: 0 15px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #ff86b8, #ec4f93); color: #fff; font: 800 12.5px/1 var(--font-body);
-    box-shadow: 0 3px 0 #a02462; cursor: pointer; }
-  .dxb button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a02462; }
-  .dxb button + button { background: #f3e4ee; color: #7a3a68; box-shadow: 0 3px 0 #d6bccb; }
-  @keyframes dxbIn { from { opacity: 0; transform: translate(-50%, -8px) scale(.85); } }
-  @keyframes dxbBob { 50% { transform: translate(-50%, -3px); } }
+  .dxb button { height: 28px; padding: 0 14px; border: 0; border-radius: 999px; background: #ff5c9e; color: #fff; font: 800 12px/1 var(--font-body); cursor: pointer; }
+  .dxb button + button { background: #f3e4ee; color: #7a3a68; }
+  @keyframes dxbIn { from { opacity: 0; transform: translate(-50%, -6px) scale(.9); } }
+  /* ON / OFF 스위치: 글자 앞 작은 토글 · 반대쪽에서 톡 넘어감 */
+  .dxb .sw { position: relative; display: inline-block; width: 38px; height: 20px; margin: 0 7px 0 0; vertical-align: -5px; border-radius: 10px; background: #cfc2ca; transition: background-color .28s; }
+  .dxb .sw i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(60, 10, 50, .35); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  .dxb .sw b { position: absolute; top: 0; font: 800 8px/20px var(--font-body); color: #fff; letter-spacing: .2px; transition: opacity .2s; }
+  .dxb .sw b.on { left: 5px; opacity: 0; } .dxb .sw b.off { right: 4px; }
+  .dxb .sw.on { background: #ff5c9e; } .dxb .sw.on i { transform: translateX(18px); } .dxb .sw.on b.on { opacity: 1; } .dxb .sw.on b.off { opacity: 0; }
   /* 새 버전 알림 알약 · 업데이트 창 */
   .upd { position: fixed; z-index: 90; left: 50%; top: calc(10px + env(safe-area-inset-top)); max-width: calc(100% - 28px); display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border: 0; border-radius: 999px;
     background: var(--panel); color: #fff; text-align: left; font-family: var(--font-body); pointer-events: none; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6), inset 0 0 0 1.5px var(--panelEdge);
@@ -1158,12 +1169,15 @@
   function markUnread(id) { read[id] = -1; try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }
   function markRead(n) { if (read[n.id] > 0) return; read[n.id] = Date.now(); try { localStorage.setItem(READ_KEY, JSON.stringify(read)); } catch (e) {} }   // 읽은 시각 (도장 날짜)
 
-  // ---------- 사진 (TIMELINE 앱과 같은 방식) ----------
-  //  · 시트 J열 사진은 서버가 받아서 data URL 로 보내 줌 (구글 사진 주소는 다른 사람 폰에서 바로 안 열릴 때가 많아서)
-  //  · 공지 번호로 부탁 → 받은 사진은 사진 주소별로 이 기기에 저장 (다음엔 바로 보임) · 시트에서 사진을 바꾸면 주소가 바뀌어 새로 받음
+  // ---------- 사진: GitHub news 폴더 (news/dixnews_번호.webp) ----------
+  //  · 서버를 거치지 않고 사이트에서 바로 받음 (빠르고 안정적) · 파일이 없으면(404) = 사진 없는 소식 (이것도 기억 → 다음엔 바로)
+  //  · 받은 사진은 이 기기에 저장 (다음엔 바로 보임) · 앱을 열 때마다 한 번씩 조용히 다시 확인 → 같은 이름으로 바꿔 올린 사진 · 새로 올린 사진도 반영
   //  · 사진은 큰 저장소(IndexedDB)에 저장 → 작은 저장소(localStorage)가 꽉 차서 읽음 · 순서 · 버전 기록이 안 되던 것 방지
   //    (예전에 작은 저장소에 넣어 둔 사진은 처음 한 번 옮기고 지움 · 사진을 JPG 로 줄이지 않아서 투명한 배경도 그대로)
-  var IMG_KEY = "notice_img_v1", imgCache = {}, imgFailed = {}, imgAsked = {}, imgQueue = [], imgReady = false;
+  var IMG_KEY = "notice_img_v1", imgCache = {}, imgFailed = {}, imgAsked = {}, imgChecked = {}, imgReady = false;
+  var NEWS_DIR = "news/dixnews_", NONE_KEY = "notice_imgnone_v1", imgNone = {};       // imgNone = 파일이 없던 사진 (사진 없는 소식)
+  try { imgNone = JSON.parse(localStorage.getItem(NONE_KEY) || "{}") || {}; } catch (e) {}
+  function withPhotos(d) { if (d && d.notices) d.notices.forEach(function (n) { n.photo = NEWS_DIR + n.id + ".webp"; }); return d; }   // 번호 → 사진 파일
   var IMG_OK = /^data:image\/(jpeg|png|webp|gif|avif);base64,[A-Za-z0-9+\/=]+$/;      // 서버가 준 사진 글자가 정상인지 (이상한 글자가 섞이면 버림)
   var imgDb = (function () {
     var p = null;
@@ -1217,43 +1231,56 @@
   try { lastImg = JSON.parse(localStorage.getItem(LAST_KEY) || "{}") || {}; } catch (e) {}
   function photoSrc(n) {                                               // 보여 줄 사진: data URL / "" (기다리는 중) / false (못 받음) / null (사진 없는 공지)
     if (!n.photo) return null;
+    if (imgReady && !imgChecked[n.photo]) { imgChecked[n.photo] = 1; imgLoad(n.photo, !!(imgCache[n.photo] || imgNone[n.photo])); }   // 열 때마다 한 번 확인
     if (imgCache[n.photo]) {
       if (lastImg[n.id] !== n.photo) { lastImg[n.id] = n.photo; try { localStorage.setItem(LAST_KEY, JSON.stringify(lastImg)); } catch (e) {} }
       return imgCache[n.photo];
     }
-    if (!imgFailed[n.photo] && imgReady) wantImg(n);                    // 저장해 둔 사진을 다 읽은 뒤에만 서버에 부탁
-    var old = lastImg[n.id] && imgCache[lastImg[n.id]];
-    if (old) return old;                                               // 예전 사진 (새 사진은 받는 중 · 또는 못 받음)
+    if (imgNone[n.photo]) return null;                                  // 파일 없음 = 사진 없는 소식
     return imgFailed[n.photo] ? false : "";
   }
-  function wantImg(n) {
-    if (imgAsked[n.photo]) return;
-    imgAsked[n.photo] = true; imgQueue.push(n);
-    clearTimeout(wantImg._t); wantImg._t = setTimeout(flushImgs, 0);
+  function saveNone() { try { localStorage.setItem(NONE_KEY, JSON.stringify(imgNone)); } catch (e) {} }
+  var imgDirtyT = 0;
+  function imgChanged() {                                              // 여러 장이 한꺼번에 와도 다시 그리기는 한 번
+    clearTimeout(imgDirtyT);
+    imgDirtyT = setTimeout(function () { saveImgs(); renderList(); if (state.act != null) { var a = find(state.act); if (a) refillAct(a); } }, 30);
   }
-  function flushImgs() {
-    var list = imgQueue.splice(0); if (!list.length) return;
-    callApi("getImages", [list.map(function (n) { return n.id; })]).then(function (map) {
-      var data = (map && map.data) || {}, er = (map && map.err) || {}, again = false;
-      list.forEach(function (n) {
-        var d = data[n.id];
-        if (typeof d === "string" && IMG_OK.test(d)) {
-          var o = lastImg[n.id];                                          // 받은 사진이 보던 사진과 똑같으면: 색 · 비율을 그대로 이어 받음 (다시 뽑지 않음)
-          if (o && o !== n.photo && imgCache[o] === d) { if (o in photoCol) photoCol[n.photo] = photoCol[o]; if (imgRatio[o]) imgRatio[n.photo] = imgRatio[o]; }
-          imgCache[n.photo] = d;
-        }
-        else if (er[n.id] === "잠시 후") { delete imgAsked[n.photo]; again = true; }   // 서버가 한 번에 받을 양을 넘김: 조금 뒤 다시 부탁
-        else imgFailed[n.photo] = 1;
+  // quiet = 이미 저장해 둔 사진(또는 '없음')을 확인만: 인터넷이 안 되면 그대로 둠
+  function imgLoad(p, quiet) {
+    if (imgAsked[p]) return; imgAsked[p] = 1;
+    fetch(p, { cache: "no-cache" }).then(function (res) {                 // no-cache: 바뀌었는지 GitHub 에 물어봄 (안 바뀌었으면 짧은 답만 오고 저장본을 씀)
+      if (res.status === 404) return "none";
+      if (!res.ok) throw new Error(res.status);
+      if (!/^image\//.test(res.headers.get("content-type") || "image/")) return "none";
+      return res.blob().then(function (b) {
+        return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = no; fr.readAsDataURL(b); });
       });
-      if (again) setTimeout(renderList, 2500);
-      saveImgs(); renderList();
-      if (state.act != null) { var a = find(state.act); if (a) refillAct(a); }
-    }, function () {
-      list.forEach(function (n) { delete imgAsked[n.photo]; });           // 서버 오류: 다음에 다시 부탁
+    }).then(function (d) {
+      delete imgAsked[p];
+      if (d === "none") {
+        if (!imgNone[p] || imgCache[p]) { imgNone[p] = 1; saveNone(); delete imgCache[p]; imgChanged(); }
+        return;
+      }
+      if (typeof d !== "string" || !IMG_OK.test(d)) throw new Error("bad");
+      if (imgNone[p]) { delete imgNone[p]; saveNone(); }
+      delete imgFailed[p];
+      if (imgCache[p] !== d) {                                           // 새 사진 · 같은 이름으로 바꿔 올린 사진 → 색 · 비율도 새로
+        if (imgCache[p]) { delete photoCol[p]; delete imgRatio[p]; }
+        imgCache[p] = d; imgChanged();
+      }
+    }).catch(function () {
+      delete imgAsked[p];
+      if (!quiet && !imgCache[p]) { imgFailed[p] = 1; imgChanged(); }      // 처음 받다가 실패: '못 받음' (다음에 열 때 다시)
     });
   }
   function saveImgs() {
-    var keep = {};
+    var keep = {}, liveP = {}, liveId = {}, ch = false;
+    (state.all ? state.all.notices : []).forEach(function (n) { liveP[n.photo] = 1; liveId[n.id] = 1; });
+    if (state.all && state.all.notices.length) {                          // 끝난 소식의 '사진 없음' · '마지막 사진' 기록도 정리 (계속 쌓이지 않게)
+      Object.keys(imgNone).forEach(function (k) { if (!liveP[k]) { delete imgNone[k]; ch = true; } }); if (ch) saveNone();
+      ch = false; Object.keys(lastImg).forEach(function (k) { if (!liveId[k]) { delete lastImg[k]; ch = true; } });
+      if (ch) try { localStorage.setItem(LAST_KEY, JSON.stringify(lastImg)); } catch (e) {}
+    }
     (state.all ? state.all.notices : []).forEach(function (n) {
       if (imgCache[n.photo]) keep[n.photo] = imgCache[n.photo];
       else { var o = lastImg[n.id]; if (o && imgCache[o]) keep[o] = imgCache[o]; }      // 새 사진을 아직 못 받았으면 예전 것도 둠
@@ -1363,7 +1390,7 @@
   function find(id) { return sorted().filter(function (n) { return n.id === id; })[0]; }
 
   // ---------- 불러오기 ----------
-  try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c && c.notices) state.all = c; } catch (e) {}
+  try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c && c.notices) state.all = withPhotos(c); } catch (e) {}
   function load() {
     if (state.loading || !API_URL) return;
     state.loading = true; updateStatus();
@@ -1385,10 +1412,7 @@
     list.forEach(function (n) {
       alive[n.id] = 1;
       if (!n.born) return;
-      if (ident[n.id] && ident[n.id] !== n.born) {
-        delete read[n.id]; delete fav[n.id]; delete dropped[n.id]; delete myFaces[n.id]; delete linkHit[n.id]; delete tilt[n.id]; delete foldMap[n.id];
-        myOrder = myOrder.filter(function (x) { return x !== n.id; }); ch = true;
-      }
+      // ★ 같은 번호 = 같은 소식: 제목 · 내용을 고쳐도 읽음 · 즐겨찾기 · 표정 · 도장 · T.T 기록을 지우지 않음 (번호를 다시 쓸 일 없음)
       if (ident[n.id] !== n.born) { ident[n.id] = n.born; ch = true; }
     });
     [read, fav, dropped, myFaces, ident, linkHit, tilt, foldMap].forEach(function (o) { Object.keys(o).forEach(function (k) { if (!alive[k]) { delete o[k]; ch = true; } }); });
@@ -1401,7 +1425,7 @@
   }
   function onAll(d) {
     reconcile(d && d.notices);
-    state.all = d; state.err = null; state.lastLoad = new Date();
+    state.all = withPhotos(d); state.err = null; state.lastLoad = new Date();
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
     if (window.dixInstText) window.dixInstText();                          // 설치 안내 문구(INSTALL 시트)를 새로 받았으면 맨 위 띠에도 바로
     if (!state.all.notices.length && !Object.keys(read).length) {}   // 처음 쓰는 사람: 아무것도 안 함
@@ -1525,7 +1549,7 @@
   function secHtml(t, k) { return '<div class="sec"><span class="st chunky">' + t + (k ? "<b>" + k + "</b>" : "") + "</span></div>"; }
   function sigOf(n) {                                                   // 이 값이 같으면 티켓 모양도 같음 (남은 시간 글자는 따로 1초마다 바꿈)
     var sk = shownKey(n), dat = sk && imgCache[sk];                       // 주소 대신 '보이는 사진 내용'으로 비교 → 같은 사진이면 티켓을 안 갈아 끼움
-    var ps = n.photo ? (dat ? "y" : imgFailed[n.photo] ? "x" : "w") : "-";
+    var ps = n.photo ? (dat ? "y" : imgNone[n.photo] ? "n" : imgFailed[n.photo] ? "x" : "w") : "-";   // n = 사진 파일 없음
     return [n.title, n.sum, n.at, n.end, dat ? dat.length + ":" + dat.slice(-40) : n.photo, ps, read[n.id] > 0 ? 1 : read[n.id] === -1 ? 2 : 0, JSON.stringify(shownFlags(n)), (sk in photoCol ? JSON.stringify(photoCol[sk]) : "?"), myFaces[n.id] || "", n.color || ""].join("\u0001");   // 상자 색(G열)이 바뀌어도 다시 그림
   }
   // 위 제목 띠: [딕스 심볼] 딕스Dix ··· [↔](모바일 넓은 화면) [✓ 07:21 ↻]
@@ -1648,9 +1672,9 @@
     }, wait);
   }
   function swayLearned() { if (swh === -1) return; swh = -1; try { localStorage.setItem(SWH_KEY, "-1"); } catch (e) {} }
-  var MI_ICON = {                                                         // 단순한 흰 선 아이콘 (체크 · 공유 · 웃는 얼굴)
-    r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 12.6c1.9.9 3.5 2.4 4.9 4.6C11.4 12.4 14.8 8.6 20 5.8"/></svg>',   // 읽기 = 붓으로 휙 그은 듯 휘어진 체크
-    l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2c0-1.8 1.4-3.2 3.2-3.2h9.6c1.8 0 3.2 1.4 3.2 3.2v6.2c0 1.8-1.4 3.2-3.2 3.2h-5.1L7.4 20v-3.4h-.2C5.4 16.6 4 15.2 4 13.4z"/><path d="M8.6 10.3h.01M12 10.3h.01M15.4 10.3h.01" stroke-width="3"/></svg>',   // 댓글 보기 = 말풍선 (도장 미션)
+  var MI_ICON = {                                                         // 한 가족 아이콘: 같은 둥근 네모(모서리 6) · 같은 선 굵기 + 안쪽 기호 (쪽지 · 말풍선 · 얼굴)
+    r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="6"/><path d="M7.8 9.2h8.4M7.8 12.6h8.4M7.8 16h5" stroke-width="2.1"/></svg>',   // 읽기 = 둥근 네모 쪽지 (글 세 줄)
+    l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 2.7h6.6a6 6 0 0 1 6 6v3.6a6 6 0 0 1-6 6h-4.1l-4.5 3.1v-3.3a6 6 0 0 1-4-5.8V8.7a6 6 0 0 1 6-6z"/><path d="M8.4 10.5h.01M12 10.5h.01M15.6 10.5h.01" stroke-width="2.9"/></svg>',   // 댓글 보기 = 둥근 네모 말풍선 (점 세 개)
     f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="6"/><path d="M9.3 9.6v2.2M14.7 9.6v2.2" stroke-width="2.3"/><path d="M9.7 15.9h4.6"/></svg>',   // 표정 = 둥근 네모 얼굴 (세로 눈 · 일자 입)
   };
   var MI_NAME = { r: "읽기", l: "댓글 보기", f: "표정" };
@@ -1710,7 +1734,8 @@
   // 소식 보기 창 안: 사진 · 남은 시간(또는 ∞) · 전체 내용(링크는 눌러짐) · 링크 버튼(I · J열)
   function detailHtml(n) {
     var ps = photoSrc(n), ms = left(n), txt = n.body || n.sum;
-    return (ps ? '<div class="dv-ph"><img src="' + esc(ps) + '" alt=""></div>' : "") +
+    return (ps ? '<div class="dv-ph"><img src="' + esc(ps) + '" alt=""></div>'
+        : ps === "" ? '<div class="dv-ph ld" aria-label="섬네일을 불러오고 있습니다"><i class="sweep"></i><span>섬네일을 불러오고 있습니다…</span></div>' : "") +   // 받는 중: 자리를 미리 잡고 흰 선이 위에서 아래로
       '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + (ms < 3600000 ? " day" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
         : '<span class="dv-tm inf"><i>' + ICON_INF + "</i></span>") +
         '<span class="dv-up">' + ICON_UP + ago(atOf(n)) + " 업로드</span></div>" +
@@ -1917,7 +1942,7 @@
   // 소식 창 지문: 이 값이 같으면 창 안 모양도 같음 → 새로 불러와도 다시 그리지 않음
   var actSig = "";
   function actSigOf(n) {
-    var ps = n.photo ? (imgCache[n.photo] ? "y" : imgFailed[n.photo] ? "x" : "w") : "-";
+    var ps = n.photo ? (imgCache[n.photo] ? "y" + imgCache[n.photo].length : imgNone[n.photo] ? "n" : imgFailed[n.photo] ? "x" : "w") : "-";   // 사진 없음 · 바꿔 올린 사진도 알아봄
     return [n.id, n.title, n.sum, n.body, n.at, n.end, n.photo, ps, n.url, n.btn, n.color || "", (n.photo in photoCol ? JSON.stringify(photoCol[n.photo]) : "?")].join("\u0001");
   }
   function refillAct(n) { if (actSigOf(n) !== actSig) fillAct(n); }
@@ -2196,6 +2221,12 @@
   function onMotion(e) {
     var g = e.accelerationIncludingGravity; if (!g || g.x == null) return;
     mGot = true;
+    if (!mOn) {                                                            // 꺼져 있음: 흔들기만 보고 '켤까요?'
+      var a0 = e.acceleration, mg = a0 && a0.x != null ? Math.hypot(a0.x, a0.y || 0, a0.z || 0) : 0;
+      if (!mg) { if (!mGrav) mGrav = { x: g.x, y: g.y || 0, z: g.z || 0 }; mGrav.x += (g.x - mGrav.x) * .1; mGrav.y += ((g.y || 0) - mGrav.y) * .1; mGrav.z += ((g.z || 0) - mGrav.z) * .1; mg = Math.hypot(g.x - mGrav.x, (g.y || 0) - mGrav.y, (g.z || 0) - mGrav.z); }
+      if (document.visibilityState === "visible" && !editing) askOnShake(mg);
+      return;
+    }
     if (document.visibilityState !== "visible" || editing || tearOn || document.querySelector(".sheetbg.open")) return;
     var yz = (g.y || 0) + (g.z || 0);
     if (Math.abs(yz) > 4) mSign = mSign * .9 + (yz > 0 ? .1 : -.1);       // 들고 있을 때 안드로이드 = + · 아이폰 = - → 부호 맞춤
@@ -2226,16 +2257,28 @@
       if (mPeaks.length >= 6) { mPeaks = []; dropAll(); } else looseAll(mPeaks.length);
     }
   }
-  function startMotion() { if (mOn) return; mOn = true; window.addEventListener("devicemotion", onMotion); }
-  function stopMotion() { if (!mOn) return; mOn = false; window.removeEventListener("devicemotion", onMotion); mPeaks = []; looseAll(0); tiltTo(0); }
+  var mListen = false, mAskT = 0, mAskPk = [];
+  function listen() { if (mListen) return; mListen = true; window.addEventListener("devicemotion", onMotion); }
+  function startMotion() { listen(); mOn = true; }
+  function stopMotion() { if (!mOn) return; mOn = false; mPeaks = []; looseAll(0); tiltTo(0); }   // 끄더라도 듣기는 계속 (세게 흔들면 '켤까요?' 물어보려고)
+  // 꺼져 있을 때 폰을 막 흔들면: '기울이기를 켜시겠어요?' (1.2초 안에 세게 3번 · 한 번 물으면 30초 동안은 안 물음)
+  function askOnShake(mag) {
+    var now = performance.now();
+    if (mag < 20 || now < mAskT || document.querySelector(".sheetbg.open") || !$("dxb").hidden) return;
+    if (mAskPk.length && now - mAskPk[mAskPk.length - 1] < 110) return;
+    mAskPk.push(now); mAskPk = mAskPk.filter(function (t) { return now - t < 1200; });
+    if (mAskPk.length < 3) return;
+    mAskPk = []; mAskT = now + 30000;
+    dxSay("기울이기를 켜시겠어요?", [["켜기", motionOnUser], ["괜찮아요", function () {}]], 6000);
+  }
   function askPerm(cb) { try { DeviceMotionEvent.requestPermission().then(function (r) { cb(r === "granted"); }, function () { cb(false); }); } catch (e) { cb(false); } }
   function motionUsed() { if (mUsed) return; mUsed = true; dxSay("불편하면 기울이기를 끌까요?", [["끄기", motionOffUser]], 6000); }
   function motionOnUser() {
-    function on() { setMotion("on"); startMotion(); dxSay("기울이기를 켰어요. 저를 누르면 다시 꺼져요!", null, 3500); }
+    function on() { setMotion("on"); startMotion(); dxSay("기울이기를 켰어요. 다시 누르면 꺼져요!", null, 3500, "on"); }
     if (!mNeedPerm) return on();
     askPerm(function (ok) { if (ok) on(); else { setMotion("off"); dxSay("허락이 안 돼서 못 켰어요. 저를 누르면 다시 물어볼게요", null, 4500); } });
   }
-  function motionOffUser() { setMotion("off"); stopMotion(); dxSay("기울이기를 막았어요. 저를 누르면 다시 켜져요!", null, 3500); }
+  function motionOffUser() { setMotion("off"); stopMotion(); dxSay("기울이기를 막았어요. 다시 누르면 켜져요!", null, 3500, "off"); }
   // 딕스 말풍선: 위 가운데 딕스 얼굴(큰 띠 · 작은 알약 중 보이는 쪽) 바로 아래 · 버튼 = [글자, 할 일] · ms 뒤 저절로 닫힘 (0 = 안 닫힘)
   var dxT = 0;
   function dxFace() {
@@ -2243,9 +2286,14 @@
   }
   function dxPlace() { var b = $("dxb"); if (b.hidden) return; var f = dxFace(); if (!f) return; var r = f.getBoundingClientRect(); b.style.left = (r.left + r.width / 2) + "px"; b.style.top = (r.bottom + 10) + "px"; }
   function dxHide() { clearTimeout(dxT); $("dxb").hidden = true; }
-  function dxSay(text, btns, ms) {
+  function dxSay(text, btns, ms, sw) {                                    // sw = "on" | "off" → 글자 앞에 스위치가 그쪽으로 톡 넘어감
     var b = $("dxb"); clearTimeout(dxT);
-    b.querySelector(".tx").textContent = text;
+    var tx = b.querySelector(".tx"); tx.textContent = text;
+    if (sw) {
+      var t = document.createElement("span"); t.className = "sw" + (sw === "on" ? "" : " on"); t.innerHTML = '<b class="on">ON</b><b class="off">OFF</b><i></i>';
+      tx.insertBefore(t, tx.firstChild);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.toggle("on", sw === "on"); }); });
+    }
     var bt = b.querySelector(".bt"); bt.innerHTML = "";
     (btns || []).forEach(function (x) { var k = document.createElement("button"); k.type = "button"; k.textContent = x[0]; k.addEventListener("click", function (e) { e.stopPropagation(); dxHide(); x[1](); }); bt.appendChild(k); });
     b.hidden = false; b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
@@ -2265,7 +2313,7 @@
     dxHide();
   }, true);
   if (mTouch) {
-    if (!mNeedPerm) { if (motion !== "off") startMotion(); }                // 안드로이드: 바로
+    if (!mNeedPerm) { if (motion !== "off") startMotion(); else listen(); }   // 안드로이드: 바로 (꺼 두었으면 '켤까요?'용으로 듣기만)
     else if (motion === "on") {                                            // 아이폰 + 예전에 켰음: 첫 터치 때 다시 확인 (허락돼 있으면 창 없이 바로)
       startMotion();
       document.addEventListener("click", function () { if (!mGot) askPerm(function (ok) { if (!ok) { setMotion("off"); stopMotion(); } }); }, { once: true, capture: true });
@@ -2373,7 +2421,7 @@
       var pz = zoomOf(nb.parentNode) || 1, pt = nb.parentNode.getBoundingClientRect().top / pz + parseFloat(nb.style.top); nb.style.setProperty("--fy", Math.max(160, Math.round(window.innerHeight / pz - pt + 30)) + "px");
     });
   }
-  // T.T 무더기: 바깥쪽 카드 옆에 '흐어엉'이 랜덤으로 톡 나왔다 사라짐 (2 ~ 4.5초마다 하나 · 화면에 보일 때만)
+  // T.T 무더기: 바깥쪽 카드 옆에 '흐어엉 · 너무해 · 아야야 · 흑흑흙' 중 하나가 랜덤으로 톡 나왔다 사라짐 (2 ~ 4.5초마다 하나 · 화면에 보일 때만)
   (function wail() {
     setTimeout(wail, 2000 + Math.random() * 2500);
     var pile = document.querySelector("#totBox .pile"); if (!pile || document.visibilityState !== "visible") return;
@@ -2387,7 +2435,8 @@
     if (!cands.length) return;
     var b = cands[Math.floor(Math.random() * cands.length)], ed = b.getAttribute("data-edge"), side = ed === "b" ? (Math.random() < .5 ? "l" : "r") : ed;
     var w = document.createElement("span"), x = parseFloat(b.style.left), y = parseFloat(b.style.top);
-    w.className = "wr2 " + side; w.innerHTML = '흐어엉<span class="sigh">' + SIGH + "</span>";
+    var WAIL = ["흐어엉", "너무해", "아야야", "흑흑흙"];
+    w.className = "wr2 " + side; w.innerHTML = esc(WAIL[Math.floor(Math.random() * WAIL.length)]) + '<span class="sigh">' + SIGH + "</span>";   // 왼쪽이면 ;… 가 글자 앞으로 (뒤집어서)
     w.style.left = (side === "l" ? x - 6 : x + 58) + "px"; w.style.top = (y + 8 + Math.random() * 16) + "px"; w.style.zIndex = 70;
     pile.appendChild(w);
     setTimeout(function () { w.remove(); }, 1700);
@@ -3046,7 +3095,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "딕스 말풍선 개선 · 순서 바꿀 때 기울기 유지 · 흔들기 6번";
+  var UPD_NOTE = "사진을 더 빠르고 안정적으로 · 사진 불러오는 칸 · 아이콘 새 디자인";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
