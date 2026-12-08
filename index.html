@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.08n";</script>
+<script>var APP_VERSION = "2026.12.08o";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -64,6 +64,7 @@
   html { background: var(--bg); overflow-x: clip; color-scheme: dark; }
   /* PC 스크롤 바: 얇은 분홍 알약 (테두리 띄움 · 누르면 진하게) */
   html.pc::-webkit-scrollbar { width: 12px; }
+  html.pc { scrollbar-gutter: stable; }   /* 스크롤 막대 자리를 늘 비워 둠 → 공지 창을 열어 막대가 사라져도 화면이 옆으로 움찔하지 않음 */
   html.pc::-webkit-scrollbar-track { background: transparent; }
   html.pc::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: linear-gradient(180deg, #ff9cc8, #c9579b) padding-box; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
   html.pc::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffb3d4, #db6aab) padding-box; }
@@ -108,7 +109,7 @@
   html.wideview .sheet.dv, html.pc .sheet.dv { max-width: 400px; transform-origin: 100% 100%; will-change: transform; backface-visibility: hidden;
     margin: 0 max(12px, (100vw - var(--maxw)) / 2) 0 auto;                                   /* 사이트(티켓 목록) 오른쪽 끝에 붙음 */
     transition: transform .42s cubic-bezier(.2, .9, .25, 1.06) .06s; }                       /* .06s 뒤 출발: 여는 순간의 무거운 한 프레임을 피해서 끊김 없이 */
-  html.pc .sheet.dv { max-width: 436px; margin-right: max(12px / var(--pcs, 1.2), (100vw - var(--maxw) * var(--pcz, 1.15)) / 2 / var(--pcs, 1.2)); }   /* PC: 화면 배율(사이트 1.15 · 창 1.2)만큼 맞춤 */
+  html.pc .sheet.dv { max-width: 436px; margin-right: max(12px / var(--pcs, 1.2), (100vw - var(--sbw, 0px) - var(--maxw) * var(--pcz, 1.15)) / 2 / var(--pcs, 1.2)); }   /* PC: 화면 배율(사이트 1.15 · 창 1.2)만큼 맞춤 */
   html.wideview .sheetbg:not(.open) .sheet.dv, html.pc .sheetbg:not(.open) .sheet.dv { transform: translate(60px, calc(100% + 80px)) rotate(7deg); transition-duration: .3s; transition-delay: 0s; transition-timing-function: cubic-bezier(.5, 0, .75, .4); }
   .sheetbg:not(.calm) .sheet.dv .dvTeeth { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* 움직이는 동안엔 흐림 끄기 (매 프레임 다시 계산해서 끊김) · 자리 잡으면 다시 켬 */
   /* PC: 소식 창도 화면처럼 크게 (1.2배) · 높이는 화면 안에 들어오게 나눠 줌 */
@@ -1420,8 +1421,15 @@
     var S = Math.max(.12, Math.min(.9, mx ? d / mx : 0));
     return (colorCache[hex] = [hsv2hex(H, S, .9), hsv2hex((H + 8) % 360, Math.min(.95, S + .1), .55), hsv2hex(H, S * .45, 1), hsv2hex(H, S * .9, .95), hsv2hex(H, S, .68)]);
   }
+  // 색을 뽑은 뒤: 여러 장이 한꺼번에 끝나도 저장 · 목록 다시 그리기는 한 번만
+  var colAsk = {}, colDirtyT = 0;
+  function colDone() {
+    clearTimeout(colDirtyT);
+    colDirtyT = setTimeout(function () { try { localStorage.setItem(COL_KEY, JSON.stringify(photoCol)); } catch (e) {} renderList(); }, 40);
+  }
   function pickColor(n, src) {
-    if (n.color || !n.photo || photoCol[n.photo]) return;
+    if (n.color || !n.photo || n.photo in photoCol || colAsk[n.photo] === src) return;   // 같은 사진을 뽑는 중이면 또 안 함 (목록을 다시 그릴 때마다 겹쳐 뽑던 것)
+    colAsk[n.photo] = src;
     var im = new Image();
     im.onload = function () {
       try {
@@ -1438,15 +1446,14 @@
           bin.w += w; bin.h += hue * w; bin.s += sat * w;
         }
         var best = bins.reduce(function (a, x) { return x.w > a.w ? x : a; }, { w: 0 });
-        if (best.w < 2) { photoCol[n.photo] = null; return; }                // 거의 흑백 사진: 기본 색
+        if (best.w < 2) { photoCol[n.photo] = null; delete colAsk[n.photo]; colDone(); return; }   // 거의 흑백 사진: 기본 색
         // 기기(브라우저)마다 사진을 줄이는 방식 · 색 공간이 조금씩 달라 미세하게 다른 색이 나오던 것 → 30° 간격 12색 중 가장 가까운 색으로 맞춤
         var H = (Math.round(best.h / best.w / 30) * 30) % 360, S = .72;
         photoCol[n.photo] = [hsv2hex(H, S, .9), hsv2hex((H + 8) % 360, Math.min(.95, S + .1), .55), hsv2hex(H, S * .45, 1), hsv2hex(H, S * .9, .95), hsv2hex(H, S, .68)];
-        try { localStorage.setItem(COL_KEY, JSON.stringify(photoCol)); } catch (e) {}
-        renderList();
-      } catch (e) { photoCol[n.photo] = null; renderList(); }             // 색을 못 뽑으면 기본색 (회색에 머물지 않게)
+        delete colAsk[n.photo]; colDone();
+      } catch (e) { photoCol[n.photo] = null; delete colAsk[n.photo]; colDone(); }   // 색을 못 뽑으면 기본색 (회색에 머물지 않게)
     };
-    im.onerror = function () { photoCol[n.photo] = null; renderList(); };
+    im.onerror = function () { photoCol[n.photo] = null; delete colAsk[n.photo]; colDone(); };
     im.src = src;
   }
   // 글자 효과 (끝은 > 하나로 닫음): <마커>글자> 금빛 마커 · <부제>글자> 굵고 크게 · <흐림>글자> 작고 흐리게 · <넘버1> 둥근 네모 숫자
@@ -3007,6 +3014,8 @@
     var wide = root.clientWidth >= WIDE_MIN && !pc && !wideView;         // 옆으로 옮기기: 태블릿 · 폴더블에서 좁게 볼 때만
     root.classList.toggle("pc", pc);
     root.classList.toggle("wideview", wideView);
+    var sbw = (pc ? Math.max(0, Math.round(window.innerWidth - root.getBoundingClientRect().width)) : 0) + "px";   // PC: 비워 둔 스크롤 막대 자리 폭 → 소식 창을 사이트 오른쪽 끝에 정확히 맞춤
+    if (root.style.getPropertyValue("--sbw") !== sbw) root.style.setProperty("--sbw", sbw);
     var k = pc + "|" + canWiden() + "|" + wideView;
     if (k !== layoutKey) { if (layoutKey) setTimeout(render, 0); layoutKey = k; }   // 화면 크기가 바뀌어 [↔] 버튼이 생기거나 없어지면 다시 그림
     root.classList.toggle("wide", wide);
@@ -3231,7 +3240,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "도장이 찍히면 폰에서도 티켓이 흔들려요 · 떨어지는 티켓이 중간에 잘리던 것 고침";
+  var UPD_NOTE = "PC에서 공지를 열 때 화면이 옆으로 움찔하던 것 고침 · 사진이 여러 장 올 때 더 가볍게";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
