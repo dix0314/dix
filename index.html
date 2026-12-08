@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.08h";</script>
+<script>var APP_VERSION = "2026.12.08i";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,9 +105,12 @@
   html.wideview { --maxw: 980px; }
   html.wideview .sheet { max-width: 620px; }
   /* 넓은 화면(PC · 태블릿 넓게 보기): 소식 창은 폰처럼 작게 · 오른쪽 끝 가까이 · 오른쪽 아래에서 살짝 기울어진 채 쏙 올라옴 (GTA 폰처럼) */
-  html.wideview .sheet.dv, html.pc .sheet.dv { max-width: 400px; margin: 0 max(18px, 4.5vw) 0 auto; transform-origin: 100% 100%;
-    transition: transform .42s cubic-bezier(.2, .9, .25, 1.06); }
-  html.wideview .sheetbg:not(.open) .sheet.dv, html.pc .sheetbg:not(.open) .sheet.dv { transform: translate(70px, calc(100% + 120px)) rotate(9deg); transition-duration: .3s; transition-timing-function: cubic-bezier(.5, 0, .75, .4); }
+  html.wideview .sheet.dv, html.pc .sheet.dv { max-width: 400px; transform-origin: 100% 100%; will-change: transform; backface-visibility: hidden;
+    margin: 0 max(12px, (100vw - var(--maxw)) / 2) 0 auto;                                   /* 사이트(티켓 목록) 오른쪽 끝에 붙음 */
+    transition: transform .42s cubic-bezier(.2, .9, .25, 1.06) .06s; }                       /* .06s 뒤 출발: 여는 순간의 무거운 한 프레임을 피해서 끊김 없이 */
+  html.pc .sheet.dv { margin-right: max(12px / var(--pcs, 1.2), (100vw - var(--maxw) * var(--pcz, 1.15)) / 2 / var(--pcs, 1.2)); }   /* PC: 화면 배율(사이트 1.15 · 창 1.2)만큼 맞춤 */
+  html.wideview .sheetbg:not(.open) .sheet.dv, html.pc .sheetbg:not(.open) .sheet.dv { transform: translate(60px, calc(100% + 80px)) rotate(7deg); transition-duration: .3s; transition-delay: 0s; transition-timing-function: cubic-bezier(.5, 0, .75, .4); }
+  .sheetbg:not(.calm) .sheet.dv .dvTeeth { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* 움직이는 동안엔 흐림 끄기 (매 프레임 다시 계산해서 끊김) · 자리 잡으면 다시 켬 */
   /* PC: 소식 창도 화면처럼 크게 (1.2배) · 높이는 화면 안에 들어오게 나눠 줌 */
   html.pc .sheet { zoom: var(--pcs, 1.2); max-width: 620px; max-height: calc(92vh / var(--pcs, 1.2)); max-height: calc(92dvh / var(--pcs, 1.2)); }
   html.pc .fpick { width: 520px; gap: 9px; padding: 12px; }
@@ -164,7 +167,7 @@
   .empty .chr { width: 62px; margin-bottom: 0; }
   .empty .emc { position: relative; display: block; width: 46px; margin: 0 auto 8px; }   /* 캐릭터는 가운데 그대로 · … 는 오른쪽 위 (살짝 띄워서) */
   .empty .emc .chr { width: 46px; margin: 0; }
-  .empty .emc .dt { position: absolute; left: calc(100% + 7px); top: 16px; display: flex; gap: 3px; }   /* 모자 오른쪽 (조금 아래) */
+  .empty .emc .dt { position: absolute; left: calc(100% + 7px); top: 22px; display: flex; gap: 3px; }   /* 모자 오른쪽 (조금 아래) */
   .empty .emc .dt i { width: 5px; height: 5px; border-radius: 50%; background: var(--sub); opacity: .35; animation: emDot 1.5s ease-in-out infinite; }
   .empty .emc .dt i:nth-child(2) { animation-delay: .2s; } .empty .emc .dt i:nth-child(3) { animation-delay: .4s; }
   @keyframes emDot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
@@ -841,20 +844,17 @@
   .dv-ph.none { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: rgba(40, 8, 34, .45); }
   .dv-ph.none > span { display: flex; flex-direction: column; align-items: center; gap: 7px; font: 600 13px/1.4 var(--font-body); color: var(--sub); opacity: .85; }
   .dv-ph.none > span svg { width: 30px; height: 30px; opacity: .7; }
-  .dv-ph.none.hasled > span { margin-bottom: 30px; }
-  /* 전광판 (C 3줄 이미지 설명): 사진 아래쪽 까만 판 + 분홍 LED 글자 (점 무늬) · 두 번 껌뻑 · 길면 오른쪽에서 왼쪽으로 흐름 */
-  .dv-ph .led { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 8px; height: 28px; display: flex; align-items: center; overflow: hidden; border-radius: 7px;
-    background: linear-gradient(180deg, #1c0716, #0d0309); box-shadow: inset 0 0 0 1px rgba(255, 110, 180, .28), inset 0 0 12px rgba(255, 60, 150, .18), 0 3px 10px rgba(0, 0, 0, .55); }
-  .dv-ph .led::after { content: ''; position: absolute; inset: 0; pointer-events: none;      /* LED 점 무늬 (글자를 작은 점들로) */
-    background: radial-gradient(circle at 50% 50%, transparent 0 .9px, rgba(13, 3, 9, .42) 1.2px) 0 0 / 3px 3px; }
-  .dv-ph .led span { position: relative; flex: none; padding: 0 12px; white-space: nowrap; font: 800 14.5px/1 var(--font-body); letter-spacing: 1px; color: #ffb0d8;
-    text-shadow: 0 0 2px #ff4fa3, 0 0 7px rgba(255, 60, 150, .9), 0 0 14px rgba(255, 60, 150, .5); animation: ledBlink 3.6s steps(1, end) infinite; }
-  .dv-ph .led:not(.run) { justify-content: center; }
+  .dv-ph.none.hasled > span { margin-bottom: 18px; }
+  /* 전광판 (C 3줄 이미지 설명): 판 없이 글자만 · 사진 왼쪽 아래 · 분홍 LED 빛 + 어두운 테두리(어떤 사진 위에서도 잘 보이게) · 두 번 껌뻑 · 길면 흐름 */
+  .dv-ph .led { position: absolute; z-index: 2; left: 13px; right: 13px; bottom: 10px; overflow: hidden; text-align: left; pointer-events: none; }
+  .dv-ph .led span { display: inline-block; white-space: nowrap; font: 800 14.5px/1.3 var(--font-body); letter-spacing: .8px; color: #ffc4e2;
+    text-shadow: 0 0 1px #2a0620, 0 1px 1px #2a0620, 0 0 3px rgba(20, 0, 14, .95), 0 0 7px rgba(255, 60, 150, .95), 0 0 15px rgba(255, 60, 150, .6);
+    animation: ledBlink 3.6s steps(1, end) infinite; }
   .dv-ph .led.run span { animation: ledRun var(--dur, 10s) linear infinite, ledBlink 3.6s steps(1, end) infinite; }
   @keyframes ledBlink { 0%, 78% { opacity: 1; } 80% { opacity: .12; } 84% { opacity: 1; } 88% { opacity: .12; } 92%, 100% { opacity: 1; } }   /* 껌뻑 껌뻑 */
   @keyframes ledRun { from { transform: translateX(var(--from, 100%)); } to { transform: translateX(var(--to, -100%)); } }
-  .dv-ph.hasled::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;   /* 사진에 아주 옅은 전광판 줄무늬 (사진은 그대로 잘 보이게) */
-    background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+  .dv-ph.hasled::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;   /* 사진에 아주 옅은 전광판 줄무늬 + 아래쪽만 살짝 어둡게 (글자가 잘 보이게 · 사진은 그대로) */
+    background: linear-gradient(180deg, transparent 62%, rgba(10, 0, 8, .42)), repeating-linear-gradient(180deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 3px); }
   .dv-ph.hasled img { filter: saturate(1.06) contrast(1.03); }
   .dv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
   .dv-up { display: inline-block; font: 700 12.5px/1.3 var(--font-body); color: var(--sub); white-space: nowrap; }
@@ -1669,7 +1669,7 @@
     var n = state.act != null && find(state.act), box = $("acNote");
     if (!n) { box.innerHTML = ""; stpShown = null; return; }
     var f = medalFlags(n), c = flagCount(f), prev = anim && stpShown && stpShown.id === n.id ? stpShown.f : null, pc = prev ? flagCount(prev) : c;
-    box.innerHTML = '<div class="stp' + (c >= 3 ? " full" : "") + '" role="group" aria-label="도장 ' + c + '/3"><span class="sl">도장</span><span class="mi">' +
+    box.innerHTML = '<div class="stp' + (c >= 3 ? " full" : "") + '" role="group" aria-label="도장 ' + c + '/3"><span class="mi">' +
       ["r", "l", "f"].map(function (k) { return '<i class="' + k + (f[k] ? " on" : "") + '" title="' + MI_NAME[k] + (f[k] ? " 완료" : "") + '">' + MI_ICON[k] + "</i>"; }).join("") + "</span></div>";
     if (prev) {
       ["r", "l", "f"].forEach(function (key, i) { var ic = box.querySelector(".mi ." + key); if (ic && f[key] && !prev[key]) { ic.classList.add("pop"); ic.style.setProperty("--d", ((d0 || 0) + i * .06) + "s"); } });
@@ -1924,9 +1924,10 @@
   document.querySelector("#acSheet .dvIn").addEventListener("scroll", dvMoreSet, { passive: true });
   document.querySelector("#acSheet .dvMore i").addEventListener("click", function () { var d = document.querySelector("#acSheet .dvIn"); d.scrollTo({ top: d.scrollHeight, behavior: "smooth" }); });
   window.addEventListener("resize", dvMoreSet);
-  function openBg(id) { $(id).classList.add("open"); lockScroll(true); }
+  function openBg(id) { $(id).classList.remove("calm"); $(id).classList.add("open"); lockScroll(true); }
+  $("acSheet").addEventListener("transitionend", function (e) { if (e.target === this && e.propertyName === "transform" && $("actbg").classList.contains("open")) $("actbg").classList.add("calm"); });   // 다 올라왔으면 흐림 다시 켬
   function closeBg(id) {
-    $(id).classList.remove("open");
+    $(id).classList.remove("open", "calm");
     if (id === "actbg") {
       var shut = state.act;
       state.act = null;
@@ -2187,7 +2188,8 @@
   function swingEl(id) { return document.querySelector('.tks .tk[data-id="' + id + '"]'); }
   function swingSet(el, a) {
     var f = el._f || (el._f = Math.max(.28, Math.min(1, 170 / (el.offsetWidth || 170))));
-    el.style.transform = "rotate(" + (a * f).toFixed(2) + "deg)";
+    if (editing) { if (edKeep) el.style.setProperty("--tl", (a * f).toFixed(2) + "deg"); }   // 순서 바꾸는 중: 각도는 rotate 로 (transform 은 끌어 옮기는 데 씀) · PC 는 그대로 0
+    else el.style.transform = "rotate(" + (a * f).toFixed(2) + "deg)";
     var tk = el.querySelector(".tack"); if (tk) tk.style.transform = "rotate(" + (-a * f).toFixed(2) + "deg)";   // 젤리 압정은 움직이지 않게
   }
   function swingApply() {                                                 // 다시 그린 뒤: 지금 각도 그대로
@@ -2264,7 +2266,7 @@
       if (document.visibilityState === "visible" && !editing) askOnShake(mg);
       return;
     }
-    if (document.visibilityState !== "visible" || editing || tearOn || document.querySelector(".sheetbg.open")) return;
+    if (document.visibilityState !== "visible" || (editing && !edKeep) || tearOn || document.querySelector(".sheetbg.open")) return;   // 폰에서 순서 바꾸는 중에도 기울이기는 계속
     var yz = (g.y || 0) + (g.z || 0);
     if (Math.abs(yz) > 4) mSign = mSign * .9 + (yz > 0 ? .1 : -.1);       // 들고 있을 때 안드로이드 = + · 아이폰 = - → 부호 맞춤
     var sg = mSign >= 0 ? 1 : -1;
@@ -2273,6 +2275,7 @@
     var lean = Math.asin(Math.max(-1, Math.min(1, mGx / 9.81))) * 180 / Math.PI;
     var tg = Math.abs(lean) < 3 ? 0 : Math.max(-28, Math.min(28, lean * .9));
     if (Math.abs(tg - tiltG) > .25) { tiltTo(tg); if (Math.abs(tg) > 9) motionUsed(); }
+    if (editing) return;                                                   // 순서 바꾸는 중: 흔들기(출렁 · 와르르)는 쉬고 기울이기만
     // 흔들기: 중력을 뺀 순간 힘
     var a = e.acceleration, ax, mag;
     if (a && a.x != null) { ax = a.x * sg; mag = Math.hypot(a.x, a.y || 0, a.z || 0); }
@@ -2638,7 +2641,7 @@
   function editStart(keep) {
     if (editing) return;
     editing = true; editPend = false; edKeep = !!keep;
-    for (var id in SW) { SW[id].v = 0; SW[id].drag = false; if (edKeep) SW[id].frz = true; else SW[id].a = SW[id].r = 0; }
+    for (var id in SW) { SW[id].v = 0; SW[id].drag = false; if (!edKeep) SW[id].a = SW[id].r = 0; }   // 폰: 멈추지 않고 계속 (기울이기 그대로)
     Array.prototype.forEach.call(document.querySelectorAll(".tks .tk"), function (el) {
       if (edKeep) { var m = /rotate\(([-\d.]+)deg\)/.exec(el.style.transform); el.style.setProperty("--tl", (m ? +m[1] : 0) + "deg"); }   // 기운 각도는 rotate 로 옮겨 둠 (끌 때 transform 은 위치 이동에 씀)
       el.style.transform = "";
@@ -2707,7 +2710,7 @@
     // PC(마우스): 점선 위쪽을 누르고 아래로 그으면 → 그은 만큼 하얀 칼금 + 조금씩 벌어짐 → 끝까지 그으면 찢어짐
     //  · 중간에 떼거나 옆으로 벗어나면 제자리 · 점선 위쪽에서 누를 때는 꾹 누르기(순서 바꾸기) · 흔들기 안 함
     var cut = null;
-    function cutZone(t, x, y) { var st = t.querySelector(".stub"); if (!st) return false; var r = st.getBoundingClientRect(), tr = t.getBoundingClientRect(); return Math.abs(x - r.left) < 14 && y - tr.top < tr.height * .38; }
+    function cutZone(t, x, y) { var st = t.querySelector(".stub"); if (!st) return false; var r = st.getBoundingClientRect(), tr = t.getBoundingClientRect(); return Math.abs(x - r.left) < 9 && y - tr.top < tr.height * .2; }   // 점선 위쪽 좁은 자리만 (가로 18px · 위 20%)
     window.dxCutZone = cutZone;                                             // 마우스 모양(가위 자리 = 십자) 표시용
     function cutStop() { if (!cut) return; var c = cut; cut = null; if (!done) { reset(); if (c.moved) swingNoClick = Date.now() + 300; } }
     $("main").addEventListener("pointerdown", function (e) {
@@ -3133,7 +3136,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "사진 전광판 설명 · PC 소식 창이 폰처럼 · 여러 장 찢기 고침";
+  var UPD_NOTE = "전광판 글자 왼쪽 아래 · PC 소식 창 부드럽게 · 순서 바꿀 때도 기울이기";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
