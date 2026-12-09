@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.08o";</script>
+<script>var APP_VERSION = "2026.12.09a";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -536,7 +536,7 @@
   .tot.ghost .sec { opacity: .28; }   /* 비어 있는 T.T: 아주 옅게 · 숫자 없이 */
   .tot.ghost .ttip { margin: 14px 0 0; text-align: center; font: 600 12.5px/1.4 var(--font-body); color: rgba(226, 185, 211, .58); word-break: keep-all; }
   .tot.ghost .ttip span { display: inline-block; transition: opacity .35s, translate .35s; }
-  .tot.ghost .ttip.out span { opacity: 0; translate: 0 4px; }
+  .tot.ghost .ttip.out span { opacity: 0; translate: 0 2px; }   /* 팁이 바뀔 때 오르내리는 폭: 4px → 2px (절반) */
   .tot.ghost .gnd0 { display: block; width: 170px; height: 12px; margin: 10px auto 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 2, 18, .4), transparent); opacity: .6; }
   /* 와르르 무더기: 떨어진 공지가 아래에서부터 피라미드처럼 쌓임 (새로 떨어진 게 맨 위 · 통 튕기며 내려앉음) */
   .pile { position: relative; margin: 0 auto; max-width: 340px; isolation: isolate; }   /* 무더기 안의 순서(모두 복구 60 등)는 무더기 안에서만 → 떨어지는 티켓(40)보다 위로 안 올라옴 */
@@ -1816,9 +1816,10 @@
     var d = 0;
     var tid = el.getAttribute("data-id");
     function kick(t, v) { setTimeout(function () { if (swingCalm || !swingEl(tid)) return; var s = swingOf(tid); if (s.drag) return; s.v += (Math.random() < .5 ? -1 : 1) * v; swingRun(); }, t * 1000); }   // 쾅 하는 순간 티켓이 흔들 (PC · 폰 똑같이)
-    for (var k = st.from; k < st.to; k++) { var p = md.querySelector(".p.s.p" + k); if (p) { p.classList.add("pop"); p.style.setProperty("--d", d + "s"); kick(d + .25, 75); d += .18; } }
+    var fin = st.to >= 3 && st.from < 3;                                  // 셋 다 모이는 순간: 작은 조각마다 흔들기는 빼고 마지막 큰 쾅 한 번만 흔듦 (작은 흔들림과 큰 흔들림이 엇갈려 첫 흔들림이 어색하던 것)
+    for (var k = st.from; k < st.to; k++) { var p = md.querySelector(".p.s.p" + k); if (p) { p.classList.add("pop"); p.style.setProperty("--d", d + "s"); if (!fin) kick(d + .25, 75); d += .18; } }
     ["r", "l", "f"].forEach(function (k, i) { var ic = el.querySelector(".mi ." + k); if (ic && st.nf[k] && !st.of[k]) { ic.classList.add("pop"); ic.style.setProperty("--d", (.1 + i * .06) + "s"); } });
-    if (st.to >= 3 && st.from < 3) {
+    if (fin) {
       var fd = d + .25; md.classList.add("fin", "pend"); kick(fd + .26, 130); md.style.setProperty("--fd", fd + "s");
       setTimeout(function () { md.classList.remove("pend"); }, fd * 1000 + 240);   // 쾅(크게 눌리는 순간)에 분홍 + 흰 오라   // 별 · 통 튀기 = 조각이 다 붙은 뒤
       for (var i = 0; i < 9; i++) { var sp = document.createElement("i"); sp.className = "spk"; sp.style.cssText = "--r:" + (i * 40 + Math.random() * 18) + "deg;--d:" + (fd + .12) + "s;width:" + (2.5 + Math.random() * 2.5).toFixed(1) + "px;height:" + (2.5 + Math.random() * 2.5).toFixed(1) + "px"; md.appendChild(sp); }
@@ -2273,7 +2274,7 @@
   $("acUnread").onclick = function () {                                   // 다시 NEW · 빛나는 상태로 (도장도 빠짐)
     if (state.act == null) return;
     var id = state.act; markUnread(id); pendMedal = null;
-    closeBg("actbg"); renderList(); toast("어라.. 까먹게 되었나요?");
+    closeBg("actbg"); renderList(); toast("공지 내용을 까먹었ㅅ.. (어라?)");
   };
 
   // ---------- 티켓 흔들기: 위 가운데 압정에 매달린 진자 ----------
