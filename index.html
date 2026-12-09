@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.09b";</script>
+<script>var APP_VERSION = "2026.12.09c";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -553,7 +553,7 @@
   .pile .wr2.l .sigh { order: -1; transform: scaleX(-1); }                             /* 왼쪽: ;… 흐어엉 (물방울 뒤집기) */
   .pile .wr2.l { transform-origin: 100% 50%; translate: -100% 0; --rt: -10deg; }
   .pile .wr2.r { transform-origin: 0 50%; --rt: 10deg; }
-  @keyframes wr2 { 0% { transform: rotate(var(--rt)) scale(.3); opacity: 0; } 18% { transform: rotate(var(--rt)) scale(1); opacity: 1; animation-timing-function: ease-out; } 48% { transform: rotate(var(--rt)) translateY(-3px) scale(1); animation-timing-function: ease-in-out; } 75% { opacity: 1; } 100% { transform: rotate(var(--rt)) translateY(0) scale(1); opacity: 0; } }   /* 톡 나와서 → 살짝(3px · 예전의 절반) 올라갔다가 → 제자리로 내려오며 스르륵 (튀어 오르는 곡선은 처음 톡 나올 때만) */
+  @keyframes wr2 { 0% { transform: rotate(var(--rt)) scale(.3); opacity: 0; } 12% { transform: rotate(var(--rt)) scale(1); opacity: 1; animation-timing-function: ease-out; } 24% { transform: rotate(var(--rt)) translateY(-3px) scale(1); animation-timing-function: ease-in; } 36% { transform: rotate(var(--rt)) translateY(0) scale(1); } 72% { transform: rotate(var(--rt)) translateY(0) scale(1); opacity: 1; } 100% { transform: rotate(var(--rt)) translateY(0) scale(1); opacity: 0; } }   /* 톡 나와서(0.2초) → 3px 빠르게 올라갔다(0.2초) → 내려옴(0.2초) → 제자리에서 잠깐 보였다가 스르륵 */
   .pile .sigh { position: absolute; color: #8a6582; display: flex; pointer-events: none; }
   .pile .sigh svg { width: 24px; height: 15.4px; fill: currentColor; }
   /* 모두 복구 (무더기 왼쪽 위 · 작은 알약) */
@@ -2566,7 +2566,7 @@
       var pz = zoomOf(nb.parentNode) || 1, pt = nb.parentNode.getBoundingClientRect().top / pz + parseFloat(nb.style.top); nb.style.setProperty("--fy", Math.max(160, Math.round(window.innerHeight / pz - pt + 30)) + "px");
     });
   }
-  // T.T 무더기: 바깥쪽 카드 옆에 '흐어엉 · 너무행 · 아야야 · 흑흑흑 · 어두웡 · 넘무해 · 실화냐 · 진짜감동' 중 하나가 랜덤으로 톡 나왔다 사라짐 (2 ~ 4.5초마다 하나 · 화면에 보일 때만)
+  // T.T 무더기: 바깥쪽 카드 옆에 '흐어엉 · 너무하다 · 아야야 · 흑흑흑 · 배고프다 · 진짜감동' 중 하나가 랜덤으로 톡 나왔다 사라짐 (2 ~ 4.5초마다 하나 · 화면에 보일 때만)
   (function wail() {
     setTimeout(wail, 2000 + Math.random() * 2500);
     var pile = document.querySelector("#totBox .pile"); if (!pile || document.visibilityState !== "visible") return;
@@ -2580,7 +2580,7 @@
     if (!cands.length) return;
     var b = cands[Math.floor(Math.random() * cands.length)], ed = b.getAttribute("data-edge"), side = ed === "b" ? (Math.random() < .5 ? "l" : "r") : ed;
     var w = document.createElement("span"), x = parseFloat(b.style.left), y = parseFloat(b.style.top);
-    var WAIL = ["흐어엉", "너무행", "아야야", "흑흑흑", "어두웡", "넘무해", "실화냐", "진짜감동"];
+    var WAIL = ["흐어엉", "너무하다", "아야야", "흑흑흑", "배고프다", "진짜감동"];
     w.className = "wr2 " + side; w.innerHTML = esc(WAIL[Math.floor(Math.random() * WAIL.length)]) + '<span class="sigh">' + SIGH + "</span>";   // 왼쪽이면 ;… 가 글자 앞으로 (뒤집어서)
     w.style.left = (side === "l" ? x - 6 : x + 58) + "px"; w.style.top = (y + 8 + Math.random() * 16) + "px"; w.style.zIndex = 70;
     pile.appendChild(w);
