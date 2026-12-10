@@ -7,12 +7,14 @@
 //  · v66: 잘 안 바뀌는 그림 · 글꼴 · 아이콘은 따로 보관(STATIC) → 앱을 고칠 때마다 23개를 전부 다시 받지 않음
 //          (이미 있는 건 그대로 두고, 화면에서 쓸 때 뒤에서 새 파일인지 확인해 바꿔 둠 · 하나가 실패해도 업데이트는 됨)
 //  · 첫 화면 주소("./")는 따로 받지 않음: 페이지를 열 때는 늘 index.html 저장본을 씀 (같은 파일을 두 번 받지 않게)
-var CACHE = "notice-app-v143", STATIC = "notice-static-v1", FONTS = "notice-fonts-v2";
+//  · v144: 그림 · 글꼴(STATIC)은 쓸 때마다 확인하지 않고 하루에 한 번만 뒤에서 확인 (같은 이름으로 바꾼 그림은 늦어도 하루 뒤 반영)
+var CACHE = "notice-app-v144", STATIC = "notice-static-v1", FONTS = "notice-fonts-v2";
+var STATIC_RECHECK = 24 * 60 * 60 * 1000;                                // 그림 · 글꼴: 이만큼 지났을 때만 새 파일인지 물어봄
 var APP_FILES = ["./index.html", "./manifest.json"];                    // 앱 코드: 버전마다 꼭 새로 받음
 var STATIC_FILES = ["./icon-192.png", "./icon-512.png",                 // 그림 · 글꼴: 없을 때만 받음 (같은 이름으로 바꾼 그림은 쓸 때 뒤에서 새로 받아 둠)
   "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.png",
   "./SebangGothic2-Regular.woff2", "./SebangGothic2-Bold.woff2",
-  "./img/hello.webp", "./img/logo.svg", "./img/symbol.svg", "./img/symbol0.svg", "./img/symbol4.svg", "./img/symbol5.svg", "./img/symbol6.svg", "./img/symbol7.svg", "./img/symbol8.svg", "./img/symbol2.svg", "./img/symbol3.svg", "./img/symbol1.svg", "./img/symbol9.svg", "./img/fall.svg", "./img/wink.webp", "./img/meh.webp", "./img/face.webp"];
+  "./img/logo.svg", "./img/symbol.svg", "./img/symbol0.svg", "./img/symbol1.svg", "./img/symbol2.svg", "./img/symbol3.svg", "./img/symbol4.svg", "./img/symbol5.svg", "./img/symbol6.svg", "./img/symbol7.svg", "./img/symbol8.svg", "./img/symbol9.svg", "./img/fall.svg", "./img/meh.webp", "./img/face.webp"];
 var FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net"];
 
 function fresh(f) {                                                     // ?sw=버전 · cache: "reload" → 브라우저 · GitHub 중간 저장소의 옛 파일 말고 새 파일
@@ -20,6 +22,10 @@ function fresh(f) {                                                     // ?sw=�
     if (!res.ok) throw new Error(f + " " + res.status);
     return res;
   });
+}
+function stamp(res) {                                                   // 그림 · 글꼴 저장본에 '받은 때'를 적어 둠 (하루에 한 번만 다시 확인하려고)
+  var h = new Headers(res.headers); h.set("x-sw-at", String(Date.now()));
+  return res.blob().then(function (b) { return new Response(b, { status: res.status, statusText: res.statusText, headers: h }); });
 }
 self.addEventListener("install", function (e) {
   e.waitUntil(Promise.all([
@@ -31,7 +37,7 @@ self.addEventListener("install", function (e) {
         return c.match(f).then(function (hit) {
           if (hit) return;
           return caches.match(f, { ignoreSearch: true }).then(function (old) {
-            return old ? c.put(f, old) : fresh(f).then(function (res) { return c.put(f, res); });
+            return old ? c.put(f, old) : fresh(f).then(stamp).then(function (res) { return c.put(f, res); });
           });
         }).catch(function () {});
       }));
@@ -62,16 +68,24 @@ self.addEventListener("fetch", function (e) {
   if (url.pathname.indexOf("/news/") >= 0) return;                      // 소식 사진(news 폴더): 앱이 직접 확인 · 저장 (여기 쌓이지 않게)
   var nav = req.mode === "navigate";
   var isStatic = STATIC_FILES.some(function (f) { return url.pathname.slice(-f.length + 1) === f.slice(1); });
-  var key = nav ? "./index.html" : req;
-  var box = isStatic && !nav ? STATIC : CACHE;
-  e.respondWith(caches.open(box).then(function (c) {
+  var key = nav ? "./index.html" : req, stat = isStatic && !nav;
+  e.respondWith(caches.open(stat ? STATIC : CACHE).then(function (c) {
     return c.match(key, { ignoreSearch: true }).then(function (hit) {
       // cache: "no-cache" → 브라우저에 남은 예전 파일(최대 10분)이 아니라 GitHub 에 새로 물어봄
       //  · 페이지 열기(navigate)는 원래 요청을 고쳐 만들면 일부 브라우저에서 오류 → 주소 글자로 새로 요청
-      var net = (nav ? fetch("./index.html", { cache: "no-cache" }) : fetch(new Request(req, { cache: "no-cache" })))
-        .then(function (res) { if (res.ok) c.put(key, res.clone()); return res; });
-      if (hit) { e.waitUntil(net.catch(function () {})); return hit; }   // 저장본 바로 + 뒤에서 새로 받기
-      return net.catch(function () { return Response.error(); });        // 오프라인 + 저장본 없음
+      function net() {
+        return (nav ? fetch("./index.html", { cache: "no-cache" }) : fetch(new Request(req, { cache: "no-cache" })))
+          .then(function (res) {
+            if (!res.ok) return res;
+            if (!stat) { c.put(key, res.clone()); return res; }
+            return stamp(res).then(function (r) { c.put(key, r.clone()); return r; });
+          });
+      }
+      if (hit) {                                                          // 저장본 바로 + (앱 코드는 늘 · 그림 · 글꼴은 하루 지났을 때만) 뒤에서 새로 받기
+        if (!stat || !(Date.now() - (+hit.headers.get("x-sw-at") || 0) < STATIC_RECHECK)) e.waitUntil(net().catch(function () {}));
+        return hit;
+      }
+      return net().catch(function () { return Response.error(); });      // 오프라인 + 저장본 없음
     });
   }));
 });
