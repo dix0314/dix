@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.10a";</script>
+<script>var APP_VERSION = "2026.12.10b";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -227,6 +227,7 @@
   .band .bc { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 0 2px #f07aab, 0 0 0 5px #fff, 0 0 0 6.5px rgba(240, 122, 171, .45), 0 4px 10px rgba(150, 40, 100, .25); }
   .band .sym { width: 40px; height: 40px; -webkit-user-drag: none; }
+  @media (hover: hover) and (pointer: fine) { #bandBox .bc { cursor: pointer; } }   /* PC: 딕스 얼굴을 누르면 마우스 스침 효과 켜고 끔 */
   .band .br { flex: 1 1 0; min-width: max-content; position: relative; z-index: 1; filter: drop-shadow(-2.5px 0 0 #fff) drop-shadow(-3px 0 4px rgba(110, 30, 90, .35)); }
   .band .br > div { height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 12px 4px 24px; clip-path: polygon(100% 0, 100% 100%, 0 100.00%, 9px 90.00%, 0 80.00%, 9px 70.00%, 0 60.00%, 9px 50.00%, 0 40.00%, 9px 30.00%, 0 20.00%, 9px 10.00%, 0 0.00%);
     /* 오른쪽 판: 공연장 (좌석이 주인공 · 빛 번짐은 없음) — 앞에서 뒤로 작아지는 진한 핑크 좌석 네 줄 (더 듬성듬성 · 기대는 등받이를 밝게) · 가운데 무대 · 나무 벽 결 · 천장 조명 점 (모양은 모두 아래 70px 기준) */
@@ -2425,6 +2426,13 @@
     askPerm(function (ok) { if (ok) on(); else { setMotion("off"); dxSay("허락이 안 돼서 못 켰어요. 저를 누르면 다시 물어볼게요", null, 4500); } });
   }
   function motionOffUser() { setMotion("off"); stopMotion(); dxSay("기울이기를 막았어요. 다시 누르면 켜져요!", null, 3500, "off"); }
+  // PC: 마우스 스침 효과 켜고 끄기 (딕스 얼굴 · 말풍선 스위치) · 폰의 기울이기 켜고 끄기와 같은 말풍선
+  var BRUSH_KEY = "notice_brush_v1", brushOn = true;
+  try { brushOn = localStorage.getItem(BRUSH_KEY) !== "off"; } catch (e) {}
+  function brushSet(on) {
+    brushOn = on; try { localStorage.setItem(BRUSH_KEY, on ? "on" : "off"); } catch (e) {}
+    dxSay(on ? "마우스 스침 효과를 켰어요. 다시 누르면 꺼져요!" : "마우스 스침 효과를 껐어요. 다시 누르면 켜져요!", null, 3500, on ? "on" : "off");
+  }
   // 딕스 말풍선: 위 가운데 딕스 얼굴(큰 띠 · 작은 알약 중 보이는 쪽) 바로 아래 · 버튼 = [글자, 할 일] · ms 뒤 저절로 닫힘 (0 = 안 닫힘)
   var dxT = 0;
   function dxFace() {
@@ -2438,7 +2446,7 @@
     if (sw) {
       var t = document.createElement("span"); t.className = "sw" + (sw === "on" ? "" : " on"); t.innerHTML = '<b class="on">ON</b><b class="off">OFF</b><i></i>';
       t.setAttribute("role", "switch"); t.setAttribute("aria-checked", sw === "on" ? "true" : "false"); t.tabIndex = 0;
-      t.addEventListener("click", function (e) { e.stopPropagation(); if (mOn) motionOffUser(); else motionOnUser(); });   // 스위치를 눌러도 켜고 끔
+      t.addEventListener("click", function (e) { e.stopPropagation(); if (!mTouch) brushSet(!brushOn); else if (mOn) motionOffUser(); else motionOnUser(); });   // 스위치를 눌러도 켜고 끔 (PC = 스침 효과 · 폰 = 기울이기)
       tx.insertBefore(t, tx.firstChild);
       requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.toggle("on", sw === "on"); }); });
     }
@@ -2450,9 +2458,10 @@
   }
   window.addEventListener("scroll", dxPlace, { passive: true }); window.addEventListener("resize", dxPlace);
   $("dxb").addEventListener("click", function (e) { if (!e.target.closest("button") && !$("dxb").querySelector("button")) dxHide(); });
-  // 위 가운데 딕스 얼굴 누르기: 꺼져 있으면 켜기 · 켜져 있으면 끄기
+  // 위 가운데 딕스 얼굴 누르기: 꺼져 있으면 켜기 · 켜져 있으면 끄기 (폰 = 기울이기 · PC = 마우스 스침 효과)
   $("bandBox").addEventListener("click", function (e) {
-    if (!mTouch || !(e.target.closest && e.target.closest(".bc"))) return;
+    if (!(e.target.closest && e.target.closest(".bc"))) return;
+    if (!mTouch) { brushSet(!brushOn); return; }
     if (!mOn) motionOnUser(); else motionOffUser();
   });
   // 말풍선이 떠 있을 때 다른 곳을 누르면 닫힘 (딕스 얼굴 · 말풍선 자신은 빼고)
@@ -2471,6 +2480,7 @@
     }, 2200);
   }
   // PC: 마우스가 티켓 위를 빠르게 스쳐 지나가면 그 방향으로 살랑 (누르지 않고 지나갈 때만 · 한 티켓에 0.35초에 한 번)
+  //  · 위 가운데 딕스 얼굴을 누르면 켜고 끔 (처음엔 켜짐 · 이 기기에 기억) · 잡고 흔들기는 늘 그대로
   (function () {
     var lx = 0, lt = 0;
     $("main").addEventListener("pointermove", function (e) {
@@ -2479,7 +2489,7 @@
       lx = e.clientX; lt = now;
       var el = e.target.closest && e.target.closest(".tks .tk"); if (!el) return;
       if (!e.buttons && window.dxCutZone) el.style.cursor = window.dxCutZone(el, e.clientX, e.clientY) ? "crosshair" : "";   // 점선 위쪽 = 자를 수 있는 자리
-      if (e.buttons || editing || tearOn || swingCalm || Math.abs(sp) < .9) return;
+      if (!brushOn || e.buttons || editing || tearOn || swingCalm || Math.abs(sp) < .9) return;   // 스침 효과를 꺼 두었으면 그냥 지나감
       var s = swingOf(el.getAttribute("data-id")); if (s.drag || now - (s.brush || 0) < 350) return;
       s.brush = now; s.v -= Math.max(-150, Math.min(150, sp * 75));       // 오른쪽으로 스치면 아래가 오른쪽으로 (밀 때와 같은 방향)
       swingRun();
@@ -2502,13 +2512,13 @@
   var pileFree = false;                                                  // 착지 순간 한 번: 기다리지 않고 모두 새 자리로
   var SIGH = '<svg viewBox="0 0 25 16" aria-hidden="true"><circle cx="2.2" cy="8.5" r="1.45"/><circle cx="6.9" cy="8.5" r="1.45"/><circle cx="11.6" cy="8.5" r="1.45"/><path transform="translate(19.95 5.27) rotate(-137) scale(.86)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/><path transform="translate(20.31 11.22) rotate(-36) scale(1.17)" d="M0-3.4C1.3-1.7 2-.6 2 .4A2 2 0 0 1-2 .4C-2-.6-1.3-1.7 0-3.4Z"/></svg>';
   var pilePos = {}, pileFly = {}, pileDue = 0, pileSnapT = 0, PILE_LAND = 500, PILE_FLY = 1050;   // 카드 자리 기억 (바닥 기준) · 날아가는 카드들 (번호 → 출발 시각) · 다음 '탁' 자리 바꿈 시각 (착지하는 순간)
-  // 빈 T.T: 아주 옅은 자리 + 팁이 계속 번갈아 나옴 (찢기 팁은 터치 화면 = 양 옆으로 · PC = 점선 긋기 · 딕스 얼굴 팁은 기울이기 되는 폰만)
+  // 빈 T.T: 아주 옅은 자리 + 팁이 계속 번갈아 나옴 (찢기 팁은 터치 화면 = 양 옆으로 · PC = 점선 긋기 · 딕스 얼굴 팁은 기울이기 되는 폰 · 마우스 쓰는 PC)
   var ttTip = 0;
   function ttTips() {
     var touch = navigator.maxTouchPoints > 0 && !document.documentElement.classList.contains("pc");
     var tilt = touch && "DeviceMotionEvent" in window && !(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);   // 기울이기가 되는 폰 · 태블릿
     return ["티켓을 막 흔들어 보셨나요?", touch ? "티켓을 양 옆으로 뜯어 보셨나요?" : "티켓 점선을 위에서 아래로 그어 보셨나요?", "티켓을 꾹 눌러 순서를 바꿔 보셨나요?"]
-      .concat(tilt ? ["상단의 딕스 얼굴을 눌러 보셨나요?"] : [], ["좋은 하루 되실래요?"]);
+      .concat(tilt || !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) ? ["상단의 딕스 얼굴을 눌러 보셨나요?"] : [], ["좋은 하루 되실래요?"]);   // PC: 얼굴 = 마우스 스침 효과 켜고 끔
   }
   setInterval(function () {
     var tp = document.querySelector("#totBox .ttip"); if (!tp || document.visibilityState !== "visible") return;
