@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.10e";</script>
+<script>var APP_VERSION = "2026.12.10f";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1253,8 +1253,8 @@
   //  · 받은 사진은 이 기기의 큰 저장소(IndexedDB)에 사진마다 따로, 받은 파일 그대로 저장 (투명한 배경도 그대로)
   //    → 화면에는 짧은 주소(blob:…)만 넘김 (사진을 긴 글자로 바꿔 통째로 넣지 않아서 메모리 · 다시 그리기가 가벼움)
   //  · 앱을 열 때마다 한 번씩 조용히 다시 확인 → 같은 이름으로 바꿔 올린 사진 · 새로 올린 사진도 반영
-  var NEWS_DIR = "news/dixnews_", NONE_KEY = "notice_imgnone_v1";
-  var imgUrl = {}, imgSig = {}, imgFailed = {}, imgAsked = {}, imgChecked = {}, imgNone = {}, imgReady = false;   // imgUrl = 보여 줄 짧은 주소 · imgSig = 사진 지문 · imgNone = 파일이 없던 사진
+  var NEWS_DIR = "news/dixnews_", NONE_KEY = "notice_imgnone_v1", NONE_RECHECK = 864e5;   // 사진 없는 소식: 하루에 한 번만 '사진이 생겼나' 확인 (소식 창을 열면 10분마다)
+  var imgUrl = {}, imgSig = {}, imgFailed = {}, imgAsked = {}, imgChecked = {}, imgNone = {}, imgReady = false;   // imgUrl = 보여 줄 짧은 주소 · imgSig = 사진 지문 · imgNone = 파일이 없던 사진 (마지막으로 확인한 시각)
   try { imgNone = JSON.parse(localStorage.getItem(NONE_KEY) || "{}") || {}; } catch (e) {}
   try { localStorage.removeItem("notice_imglast_v1"); localStorage.removeItem("notice_img_v1"); } catch (e) {}   // 예전 버전이 남긴 사진 기록 (이제 안 씀)
   function noop() {}
@@ -1323,7 +1323,7 @@
   })();
   function photoSrc(n) {                                               // 보여 줄 사진: 짧은 주소 / "" (기다리는 중) / false (못 받음) / null (사진 없는 공지)
     var p = n.photo; if (!p) return null;
-    if (imgReady && !imgChecked[p]) { imgChecked[p] = 1; imgLoad(p, !!(imgUrl[p] || imgNone[p])); }   // 열 때마다 한 번 확인
+    if (imgReady && !imgChecked[p]) { imgChecked[p] = 1; if (!(imgNone[p] > Date.now() - NONE_RECHECK)) imgLoad(p, !!(imgUrl[p] || imgNone[p])); }   // 앱을 열 때마다 한 번 확인 (사진 없는 소식은 하루에 한 번)
     if (imgUrl[p]) return imgUrl[p];
     if (imgNone[p]) return null;                                        // 파일 없음 = 사진 없는 소식
     return imgFailed[p] ? false : "";
@@ -1346,7 +1346,8 @@
     }).then(function (d) {
       delete imgAsked[p];
       if (d === "none") {
-        if (!imgNone[p] || imgUrl[p]) { imgNone[p] = 1; saveNone(); dropImg(p); imgDb.del([p]).catch(noop); imgChanged(); }
+        var was = !imgNone[p] || imgUrl[p]; imgNone[p] = Date.now(); saveNone();   // 확인한 시각을 적어 둠
+        if (was) { dropImg(p); imgDb.del([p]).catch(noop); imgChanged(); }
         return;
       }
       if (!d.buf.byteLength) throw new Error("empty");
@@ -1378,11 +1379,11 @@
     '<path class="hl" d="M-8.6 6.2C-4 8 4 8 8.6 6.2" fill="none" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="-5.4" cy="-6.2" r="1.9" fill="#fff"/>' +
     '<ellipse cx="-2.9" cy="-2.3" rx="1.05" ry="1.8" fill="#2a0822"/><ellipse cx="3.1" cy="-2.3" rx="1.05" ry="1.8" fill="#2a0822"/></g></svg>';
   var GRAY = ["rgba(200,196,206,.16)", "rgba(150,146,158,.10)", "rgba(255,255,255,.2)", "rgba(200,196,206,.13)", "rgba(150,146,158,.08)"];   // 사진을 아직 못 받았을 때: 아주 투명한 회색
-  // 티켓 색: G열 색 코드 → 사진에서 뽑은 색 → (사진이 없는 소식 · 흑백 사진) 번호마다 돌아가는 기본색
-  //  · 사진을 받는 중이거나 색을 아직 못 뽑았으면 회색으로 기다림 (엉뚱한 기본색을 잠깐 보였다가 바뀌지 않게)
+  // 티켓 색: F열 색 코드 → 사진에서 뽑은 색 → (흑백 사진) 번호마다 돌아가는 기본색
+  //  · 사진이 없는 소식 · 사진을 받는 중 · 색을 아직 못 뽑았을 때는 투명한 회색 (엉뚱한 기본색을 잠깐 보였다가 바뀌지 않게)
   function vars(n) {
     var ps = photoSrc(n), p = n.photo;
-    var c = n.color ? colorSet(n.color) : ps === null ? TK[(Math.abs(n.id) - 1) % TK.length] : !ps || !(p in photoCol) ? GRAY : photoCol[p] || TK[(Math.abs(n.id) - 1) % TK.length];
+    var c = n.color ? colorSet(n.color) : !ps || !(p in photoCol) ? GRAY : photoCol[p] || TK[(Math.abs(n.id) - 1) % TK.length];
     var pin = c === GRAY ? ["#d9cfdc", "#b9adbd"] : [c[0], c[1]];          // 사진 색을 기다리는 동안(투명 회색): 핀은 옅은 회색 (투명해서 안 보이지 않게)
     return "--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4] + ";--pin1:" + pin[0] + ";--pin2:" + pin[1];
   }
@@ -2098,6 +2099,7 @@
     var wasNew = isNew(n);
     pendMedal = { id: n.id, f: medalFlags(n) };                           // 연 순간의 메달 (닫을 때 비교해서 쾅)
     fillAct(n);
+    if (imgNone[n.photo] && Date.now() - imgNone[n.photo] > 6e5) imgLoad(n.photo, true);   // 사진 없는 소식을 열면: 10분 넘게 지났으면 사진이 새로 올라왔는지 확인 (생기면 바로 채워짐)
     openBg("actbg");
     if (wasNew) markRead(n);
     setTimeout(fullChk, 320);                                             // 읽기 칸: 창이 올라온 뒤 톡 (짧은 공지 · 이미 펼쳐 둔 공지는 바로 · 긴 공지는 끝까지 봐야)
@@ -3296,7 +3298,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "속도 · 안정성 개선 (12. 10)";
+  var UPD_NOTE = "소소한 개선 (12. 10)";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -3352,12 +3354,12 @@
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     var swReg = null;
     function ping() { if (document.visibilityState === "hidden") return; if (swReg) swReg.update().catch(function () {}); checkNew(); }
-    window.addEventListener("load", function () {
+    setTimeout(checkNew, 1200);                                           // 새 버전 확인: 화면이 뜨면 바로 (글꼴 · 사진을 다 받을 때까지 기다리지 않음)
+    window.addEventListener("load", function () {                         // 서비스 워커 등록은 화면을 다 받은 뒤 (첫 화면 받는 데 끼어들지 않게)
       navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) {
         swReg = r;
         r.addEventListener("updatefound", function () { lastChk = 0; checkNew(); });   // sw.js 가 바뀐 걸 찾으면 바로 새 화면 확인
       }).catch(function () {});
-      setTimeout(checkNew, 3000);
     });
     //  · 자동 새로고침(50초) 때: 1분이 지났으면(= 보통 두 번에 한 번) sw.js(작은 파일)만 새로 물어봄 → 바뀌었으면 위 updatefound 에서 새 버전 확인
     //    (큰 index.html 을 50초마다 받으면 데이터가 많이 들어서)
