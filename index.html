@@ -16,7 +16,79 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.10f";</script>
+<script>var APP_VERSION = "2026.12.11a";</script>
+<script>
+  // ---------- 티켓 모양 (여기 숫자만 바꾸면 됨) ----------
+  //  · 테두리 · 오른쪽 오목한 모서리 · 반원 홈 · 떼는 선 V 홈 · 점선 · 그림자 · 안 읽음 흰 빛 모양을 이 숫자로 계산해서 CSS 변수로 넘김
+  //    (예전엔 이 모양들이 수백 개의 고정 숫자로 CSS 에 박혀 있어서 높이 하나만 바꿔도 전부 다시 계산해야 했음)
+  //  · h 티켓 높이 · border 테두리 두께 · corner 오른쪽 위아래 오목한 모서리 반지름 · cornerRound 그 이음새 둥글기
+  //    notch 반원 홈 반지름 · notches 반원 홈 개수 · vHalf / vDepth 떼는 선 위아래 V 홈 반폭 / 깊이 · glow 안 읽음 흰 빛 두께
+  //    stubRatio / stubMax 떼는 칸 폭 = 티켓 폭의 비율 (넓은 화면에선 stubMax px 까지만)
+  var TICKET = { h: 128, border: 3, corner: 9, cornerRound: 2.5, notch: 6, notches: 5, vHalf: 7, vDepth: 8, glow: 3, stubRatio: .29, stubMax: 130 };
+  (function (T) {
+    var H = T.h, B = T.border, R = T.corner, F = T.cornerRound, NR = T.notch, VW = T.vHalf, VD = T.vDepth, G = T.glow;
+    var SR = T.stubRatio, MR = 1 - SR, PCT = Math.round(MR * 1000) / 10 + "%", D = Math.PI / 180, SHR = 6;   // SHR = 그림자 상자 오른쪽 여백
+    var L = Math.sqrt(VW * VW + VD * VD);                                 // V 홈 한쪽 변 길이
+    function n2(v) { return (Math.abs(v) < .005 ? 0 : v).toFixed(2); }
+    function nn(v) { return String(Math.round(v * 100) / 100); }          // 끝자리 0 없이 (7 · 12.5)
+    function pt(p) { return (Math.abs(p[0]) < .005 ? "100%" : "calc(100% - " + n2(p[0]) + "px)") + " " + n2(p[1]) + "px"; }   // p = [오른쪽 끝에서 안쪽 거리, 위에서 거리]
+    function arc(out, cu, cy, r, a0, a1, n) { for (var i = 0; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * D; add(out, [cu + r * Math.cos(a), cy + r * Math.sin(a)]); } }
+    function add(out, p) { var l = out[out.length - 1]; if (!l || Math.abs(l[0] - p[0]) > .004 || Math.abs(l[1] - p[1]) > .004) out.push(p); }
+    var ys = []; for (var k = 1; k <= T.notches; k++) ys.push(H * k / (T.notches + 1));   // 반원 홈 가운데 (위아래 고르게)
+    // 오른쪽 윤곽 (위 → 아래) · su = 그 상자 오른쪽 끝에서 티켓 오른쪽 변까지 · dy = 그 상자 위에서 티켓 윗변까지 · off = 바깥으로 넓힌 두께
+    function rightSide(su, dy, off) {
+      var top = [], a = Math.sqrt((R + F) * (R + F) - F * F), fa = Math.atan2(F, a) / D, half = H / 2 + dy;
+      arc(top, su + a, dy + F, F + off, -90, -180 + fa, 3);                // 윗변 → 둥근 이음새 (볼록)
+      arc(top, su, dy, R - off, fa, 90 - fa, 6);                          // 오목한 모서리 (가운데 = 오른쪽 위 꼭짓점)
+      arc(top, su + F, dy + a, F + off, -90 - fa, -180, 3);               // 둥근 이음새 → 오른쪽 변
+      ys.forEach(function (y) {
+        if (y + dy > half + .001) return;
+        if (off) arc(top, su, dy + y - NR, off, 180, 90, 4);               // 홈 들어가는 모서리 (흰 빛은 둥글게 감쌈)
+        arc(top, su, dy + y, NR - off, -90, y + dy < half - .001 ? 90 : 0, y + dy < half - .001 ? 8 : 4);   // 반원 홈 (가운데 홈은 반만 → 아래는 뒤집어 붙임)
+        if (off && y + dy < half - .001) arc(top, su, dy + y + NR, off, -90, -180, 4);
+      });
+      var hh = H + 2 * dy, all = top.slice();
+      top.slice().reverse().forEach(function (p) { add(all, [p[0], hh - p[1]]); });   // 아래 반쪽 = 위 반쪽을 뒤집음
+      return all;
+    }
+    // 테두리 안쪽 윤곽 (떼는 칸 속 바탕) · 이음새 둥글기는 안쪽에선 뾰족해짐
+    function innerSide() {
+      var top = [], half = H / 2, t0 = Math.asin(B / (R + B)) / D, n0 = Math.acos(B / (NR + B)) / D;
+      arc(top, 0, 0, R + B, t0, 90 - t0, 6);
+      ys.forEach(function (y) { if (y > half + .001) return; arc(top, 0, y, NR + B, -n0, y < half - .001 ? n0 : 0, y < half - .001 ? 8 : 4); });
+      var all = top.slice(); top.slice().reverse().forEach(function (p) { add(all, [p[0], H - p[1]]); });
+      return all;
+    }
+    // 떼는 선 자리 (상자마다): 보통은 티켓 폭의 MR · 넓은 화면에선 오른쪽 stubMax px · a / b = 상자의 왼쪽 / 오른쪽이 티켓보다 넓은 만큼
+    function spOf(a, b) { return "max(" + PCT + ", 100% - " + nn(T.stubMax + SR * (a + b)) + "px)"; }
+    function spOff(a, b, d) { return d + a - MR * (a + b); }              // 그 상자 안에서 떼는 선 + d 의 자리 = var(--sp?) + 이 값
+    function sp(name, a, b, d) { var o = spOff(a, b, d); return "calc(var(" + name + ") " + (o < 0 ? "- " : "+ ") + nn(Math.abs(o)) + "px)"; }
+    var gu = Math.abs(-VW + G * VD / L + (G * (VW - L) / VD) * VW / L), gt = VD - G * L / VW;   // 흰 빛 V 홈: 윗변에서의 반폭 · 꼭짓점 깊이
+    var tout = [nn(VW) + "px 0px"].concat(rightSide(0, 0, 0).map(pt), [nn(VW) + "px " + nn(H) + "px", "0 " + nn(H - VD) + "px", "0 " + nn(VD) + "px"]);
+    var tin = ["0 " + nn(B) + "px"].concat(innerSide().map(pt), ["0 " + nn(H - B) + "px"]);
+    var tshw = ["0 0px", sp("--sp", 0, 0, -VW) + " 0px", sp("--sp", 0, 0, 0) + " " + nn(VD) + "px", sp("--sp", 0, 0, VW) + " 0px"].concat(rightSide(0, 0, 0).map(pt),
+      [sp("--sp", 0, 0, VW) + " " + nn(H) + "px", sp("--sp", 0, 0, 0) + " " + nn(H - VD) + "px", sp("--sp", 0, 0, -VW) + " " + nn(H) + "px", "0 " + nn(H) + "px"]);
+    var GH = H + 2 * G, tglow = ["0 0px", sp("--spg", G, 2 * G, -gu) + " 0px", sp("--spg", G, 2 * G, 0) + " " + n2(gt + G) + "px", sp("--spg", G, 2 * G, gu) + " 0px"].concat(rightSide(2 * G, G, G).map(pt),
+      [sp("--spg", G, 2 * G, gu) + " " + nn(GH) + "px", sp("--spg", G, 2 * G, 0) + " " + n2(GH - gt - G) + "px", sp("--spg", G, 2 * G, -gu) + " " + nn(GH) + "px", "0 " + nn(GH) + "px"]);
+    var vw = VW + B * L / VD, vi = vw - VW, vb = vw * VD / VW;           // V 홈 테두리 띠: 폭 · 안쪽 시작 · 안쪽 끝 깊이
+    var pn = Math.max(1, Math.floor((H - 2 * (VD + 4) - 4) / 12)), pl = 12 * pn + 4, p0 = (H - pl) / 2;   // 떼는 점선: 4px 구멍 · 8px 간격 · 위아래 같은 여백
+    var va = Math.round(Math.atan2(VW, VD) / D * 100) / 100, V = {
+      "--tk-h": nn(H) + "px", "--tk-stub": "min(" + nn(SR * 100) + "%, " + nn(T.stubMax) + "px)", "--tk-stubcq": "min(" + nn(SR * 100) + "cqw, " + nn(T.stubMax) + "px)",
+      "--sp": spOf(0, 0), "--spb": spOf(0, -SHR), "--spg": spOf(G, 2 * G),
+      "--spb-a": nn(spOff(0, -SHR, -VW)) + "px", "--spb-b": nn(spOff(0, -SHR, VW)) + "px",   // 그림자: V 홈 아래는 비움
+      "--spg-a": nn(spOff(G, 2 * G, -2.5)) + "px", "--spg-b": nn(spOff(G, 2 * G, 2.5)) + "px", "--tk-gv": nn(VD + G + 1) + "px",   // 흰 빛: 점선 구멍 자리(5px)는 비움 · 위아래 V 홈 쪽은 그대로
+      "--tg": nn(G) + "px", "--tg2": nn(2 * G) + "px", "--tk-rg": nn(16 + G) + "px",
+      "--vd": nn(VD) + "px", "--va": "-" + nn(va) + "deg", "--va2": nn(180 - va) + "deg", "--vspan": nn(2 * va) + "deg",
+      "--vhw": n2(vw) + "px",
+      "--vh-main": "polygon(0 0, " + n2(vi) + "px 0, " + n2(vw) + "px " + nn(VD) + "px, " + n2(vw) + "px calc(100% - " + nn(VD) + "px), " + n2(vi) + "px 100%, 0 100%, " + n2(vw) + "px calc(100% - " + n2(vb) + "px), " + n2(vw) + "px " + n2(vb) + "px)",
+      "--vh-stub": "polygon(0 " + nn(VD) + "px, " + nn(VW) + "px 0, " + n2(vw) + "px 0, 0 " + n2(vb) + "px, 0 calc(100% - " + n2(vb) + "px), " + n2(vw) + "px 100%, " + nn(VW) + "px 100%, 0 calc(100% - " + nn(VD) + "px))",
+      "--pf0": nn(p0) + "px", "--pfl": nn(pl) + "px", "--pf1": nn(p0 + pl) + "px",
+      "--tout": "polygon(" + tout.join(", ") + ")", "--tin": "polygon(" + tin.join(", ") + ")", "--tshw": "polygon(" + tshw.join(", ") + ")", "--tglow": "polygon(" + tglow.join(", ") + ")"
+    };
+    var st = document.documentElement.style;
+    for (var key in V) st.setProperty(key, V[key]);
+  })(TICKET);
+</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -288,17 +360,17 @@
      · 안 읽은 공지: 테두리가 숨 쉬듯 빛나고 떼는 칸 위에 NEW / 읽은 공지: 딕스 우편 도장이 쾅
      · 위 가운데 압정에 매달려 흔들림 (넓은 카드라 각도는 폭에 맞춰 작게) */
   .tks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 16px; padding: 6px 0 10px; }
-  .tk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) min(29%, 130px); height: 128px; cursor: pointer;
-    --sp: max(71%, 100% - 130px); --spb: max(71%, 100% - 128.26px); --spg: max(71%, 100% - 132.61px);   /* 떼는 선 자리: 보통은 71% · 넓은 화면에선 오른쪽 130px (떼는 칸이 더 안 늘어남) · 그림자(−6px) · 흰 빛(+9px) 상자 기준으로 따로 */
+  .tk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--tk-stub); height: var(--tk-h); cursor: pointer;
+    /* --sp · --spb · --spg = 떼는 선 자리 (TICKET 에서 계산): 보통은 71% · 넓은 화면에선 오른쪽 130px (떼는 칸이 더 안 늘어남) · 그림자(−6px) · 흰 빛(+9px) 상자 기준으로 따로 */
     /* 오른쪽 끝: 위 · 아래 모서리는 입장권처럼 오목하게 파임(반지름 9px · 이음새는 둥글게) + 그 사이 반원 홈 5개 (반지름 6px) · 안 읽음 흰 빛은 홈 안쪽까지 감싸지 않음
        + 떼는 선 위 · 아래에 V 모양으로 뾰족하게 파인 홈 (폭 14 · 깊이 8 · 점선 구멍 한가운데 = 떼는 선) — tout 떼는 칸 / tin 테두리 안쪽 / tshw 빛 / tglow 흰 테두리 */
-    --tout: polygon(7px 0px, calc(100% - 11.22px) 0.00px, calc(100% - 10.14px) 0.25px, calc(100% - 9.26px) 0.95px, calc(100% - 8.78px) 1.96px, calc(100% - 8.26px) 3.57px, calc(100% - 7.45px) 5.06px, calc(100% - 6.36px) 6.36px, calc(100% - 5.06px) 7.45px, calc(100% - 3.57px) 8.26px, calc(100% - 1.96px) 8.78px, calc(100% - 0.95px) 9.26px, calc(100% - 0.25px) 10.14px, 100% 11.22px, 100% 15.33px, calc(100% - 2.30px) 15.79px, calc(100% - 4.24px) 17.09px, calc(100% - 5.54px) 19.04px, calc(100% - 6.00px) 21.33px, calc(100% - 5.54px) 23.63px, calc(100% - 4.24px) 25.58px, calc(100% - 2.30px) 26.88px, 100% 27.33px, 100% 36.67px, calc(100% - 2.30px) 37.12px, calc(100% - 4.24px) 38.42px, calc(100% - 5.54px) 40.37px, calc(100% - 6.00px) 42.67px, calc(100% - 5.54px) 44.96px, calc(100% - 4.24px) 46.91px, calc(100% - 2.30px) 48.21px, 100% 48.67px, 100% 58.00px, calc(100% - 2.30px) 58.46px, calc(100% - 4.24px) 59.76px, calc(100% - 5.54px) 61.70px, calc(100% - 6.00px) 64.00px, calc(100% - 5.54px) 66.30px, calc(100% - 4.24px) 68.24px, calc(100% - 2.30px) 69.54px, 100% 70.00px, 100% 79.33px, calc(100% - 2.30px) 79.79px, calc(100% - 4.24px) 81.09px, calc(100% - 5.54px) 83.04px, calc(100% - 6.00px) 85.33px, calc(100% - 5.54px) 87.63px, calc(100% - 4.24px) 89.58px, calc(100% - 2.30px) 90.88px, 100% 91.33px, 100% 100.67px, calc(100% - 2.30px) 101.12px, calc(100% - 4.24px) 102.42px, calc(100% - 5.54px) 104.37px, calc(100% - 6.00px) 106.67px, calc(100% - 5.54px) 108.96px, calc(100% - 4.24px) 110.91px, calc(100% - 2.30px) 112.21px, 100% 112.67px, 100% 116.78px, calc(100% - 0.25px) 117.86px, calc(100% - 0.95px) 118.74px, calc(100% - 1.96px) 119.22px, calc(100% - 3.57px) 119.74px, calc(100% - 5.06px) 120.55px, calc(100% - 6.36px) 121.64px, calc(100% - 7.45px) 122.94px, calc(100% - 8.26px) 124.43px, calc(100% - 8.78px) 126.04px, calc(100% - 9.26px) 127.05px, calc(100% - 10.14px) 127.75px, calc(100% - 11.22px) 128.00px, 7px 128px, 0 120px, 0 8px); --tin: polygon(0 3px, calc(100% - 11.62px) 3.00px, calc(100% - 10.91px) 5.01px, calc(100% - 9.85px) 6.85px, calc(100% - 8.49px) 8.49px, calc(100% - 6.85px) 9.85px, calc(100% - 5.01px) 10.91px, calc(100% - 3.00px) 11.62px, calc(100% - 3.00px) 12.85px, calc(100% - 5.43px) 14.16px, calc(100% - 7.35px) 16.14px, calc(100% - 8.58px) 18.61px, calc(100% - 9.00px) 21.33px, calc(100% - 8.58px) 24.06px, calc(100% - 7.35px) 26.53px, calc(100% - 5.43px) 28.51px, calc(100% - 3.00px) 29.82px, calc(100% - 3.00px) 34.18px, calc(100% - 5.43px) 35.49px, calc(100% - 7.35px) 37.47px, calc(100% - 8.58px) 39.94px, calc(100% - 9.00px) 42.67px, calc(100% - 8.58px) 45.39px, calc(100% - 7.35px) 47.86px, calc(100% - 5.43px) 49.84px, calc(100% - 3.00px) 51.15px, calc(100% - 3.00px) 55.51px, calc(100% - 5.43px) 56.82px, calc(100% - 7.35px) 58.80px, calc(100% - 8.58px) 61.27px, calc(100% - 9.00px) 64.00px, calc(100% - 8.58px) 66.73px, calc(100% - 7.35px) 69.20px, calc(100% - 5.43px) 71.18px, calc(100% - 3.00px) 72.49px, calc(100% - 3.00px) 76.85px, calc(100% - 5.43px) 78.16px, calc(100% - 7.35px) 80.14px, calc(100% - 8.58px) 82.61px, calc(100% - 9.00px) 85.33px, calc(100% - 8.58px) 88.06px, calc(100% - 7.35px) 90.53px, calc(100% - 5.43px) 92.51px, calc(100% - 3.00px) 93.82px, calc(100% - 3.00px) 98.18px, calc(100% - 5.43px) 99.49px, calc(100% - 7.35px) 101.47px, calc(100% - 8.58px) 103.94px, calc(100% - 9.00px) 106.67px, calc(100% - 8.58px) 109.39px, calc(100% - 7.35px) 111.86px, calc(100% - 5.43px) 113.84px, calc(100% - 3.00px) 115.15px, calc(100% - 3.00px) 116.38px, calc(100% - 5.01px) 117.09px, calc(100% - 6.85px) 118.15px, calc(100% - 8.49px) 119.51px, calc(100% - 9.85px) 121.15px, calc(100% - 10.91px) 122.99px, calc(100% - 11.62px) 125.00px, 0 125px); --tshw: polygon(0 0px, calc(var(--sp) - 7px) 0px, calc(var(--sp) + 0px) 8px, calc(var(--sp) + 7px) 0px, calc(100% - 11.22px) 0.00px, calc(100% - 10.14px) 0.25px, calc(100% - 9.26px) 0.95px, calc(100% - 8.78px) 1.96px, calc(100% - 8.26px) 3.57px, calc(100% - 7.45px) 5.06px, calc(100% - 6.36px) 6.36px, calc(100% - 5.06px) 7.45px, calc(100% - 3.57px) 8.26px, calc(100% - 1.96px) 8.78px, calc(100% - 0.95px) 9.26px, calc(100% - 0.25px) 10.14px, 100% 11.22px, 100% 15.33px, calc(100% - 2.30px) 15.79px, calc(100% - 4.24px) 17.09px, calc(100% - 5.54px) 19.04px, calc(100% - 6.00px) 21.33px, calc(100% - 5.54px) 23.63px, calc(100% - 4.24px) 25.58px, calc(100% - 2.30px) 26.88px, 100% 27.33px, 100% 36.67px, calc(100% - 2.30px) 37.12px, calc(100% - 4.24px) 38.42px, calc(100% - 5.54px) 40.37px, calc(100% - 6.00px) 42.67px, calc(100% - 5.54px) 44.96px, calc(100% - 4.24px) 46.91px, calc(100% - 2.30px) 48.21px, 100% 48.67px, 100% 58.00px, calc(100% - 2.30px) 58.46px, calc(100% - 4.24px) 59.76px, calc(100% - 5.54px) 61.70px, calc(100% - 6.00px) 64.00px, calc(100% - 5.54px) 66.30px, calc(100% - 4.24px) 68.24px, calc(100% - 2.30px) 69.54px, 100% 70.00px, 100% 79.33px, calc(100% - 2.30px) 79.79px, calc(100% - 4.24px) 81.09px, calc(100% - 5.54px) 83.04px, calc(100% - 6.00px) 85.33px, calc(100% - 5.54px) 87.63px, calc(100% - 4.24px) 89.58px, calc(100% - 2.30px) 90.88px, 100% 91.33px, 100% 100.67px, calc(100% - 2.30px) 101.12px, calc(100% - 4.24px) 102.42px, calc(100% - 5.54px) 104.37px, calc(100% - 6.00px) 106.67px, calc(100% - 5.54px) 108.96px, calc(100% - 4.24px) 110.91px, calc(100% - 2.30px) 112.21px, 100% 112.67px, 100% 116.78px, calc(100% - 0.25px) 117.86px, calc(100% - 0.95px) 118.74px, calc(100% - 1.96px) 119.22px, calc(100% - 3.57px) 119.74px, calc(100% - 5.06px) 120.55px, calc(100% - 6.36px) 121.64px, calc(100% - 7.45px) 122.94px, calc(100% - 8.26px) 124.43px, calc(100% - 8.78px) 126.04px, calc(100% - 9.26px) 127.05px, calc(100% - 10.14px) 127.75px, calc(100% - 11.22px) 128.00px, calc(var(--sp) + 7px) 128px, calc(var(--sp) + 0px) 120px, calc(var(--sp) - 7px) 128px, 0 128px); --tglow: polygon(0 0px, calc(var(--spg) - 9.03px) 0px, calc(var(--spg) - 3.39px) 6.44px, calc(var(--spg) + 2.25px) 0px, calc(100% - 17.50px) 0.00px, calc(100% - 17.39px) 0.01px, calc(100% - 17.31px) 0.00px, calc(100% - 16.54px) 0.08px, calc(100% - 15.46px) 0.33px, calc(100% - 14.84px) 0.55px, calc(100% - 14.27px) 0.90px, calc(100% - 13.39px) 1.60px, calc(100% - 12.91px) 2.08px, calc(100% - 12.55px) 2.66px, calc(100% - 12.07px) 3.67px, calc(100% - 11.93px) 4.04px, calc(100% - 11.49px) 5.38px, calc(100% - 10.96px) 6.36px, calc(100% - 10.23px) 7.23px, calc(100% - 9.36px) 7.96px, calc(100% - 8.38px) 8.49px, calc(100% - 7.04px) 8.93px, calc(100% - 6.67px) 9.07px, calc(100% - 5.66px) 9.55px, calc(100% - 5.08px) 9.91px, calc(100% - 4.60px) 10.39px, calc(100% - 3.90px) 11.27px, calc(100% - 3.55px) 11.84px, calc(100% - 3.33px) 12.46px, calc(100% - 3.08px) 13.54px, calc(100% - 3.00px) 14.22px, calc(100% - 3.00px) 18.33px, calc(100% - 3.11px) 19.14px, calc(100% - 3.44px) 19.90px, calc(100% - 3.96px) 20.53px, calc(100% - 4.64px) 21.00px, calc(100% - 5.41px) 21.27px, calc(100% - 7.13px) 21.61px, calc(100% - 8.07px) 22.25px, calc(100% - 8.72px) 23.21px, calc(100% - 8.94px) 24.33px, calc(100% - 8.71px) 25.46px, calc(100% - 8.07px) 26.42px, calc(100% - 7.13px) 27.05px, calc(100% - 5.42px) 27.39px, calc(100% - 4.64px) 27.65px, calc(100% - 3.97px) 28.12px, calc(100% - 3.44px) 28.76px, calc(100% - 3.11px) 29.51px, calc(100% - 3.00px) 30.33px, calc(100% - 3.00px) 39.67px, calc(100% - 3.11px) 40.49px, calc(100% - 3.44px) 41.24px, calc(100% - 3.97px) 41.88px, calc(100% - 4.64px) 42.35px, calc(100% - 5.42px) 42.61px, calc(100% - 7.13px) 42.95px, calc(100% - 8.07px) 43.58px, calc(100% - 8.71px) 44.54px, calc(100% - 8.94px) 45.67px, calc(100% - 8.72px) 46.79px, calc(100% - 8.07px) 47.75px, calc(100% - 7.13px) 48.39px, calc(100% - 5.41px) 48.73px, calc(100% - 4.64px) 49.00px, calc(100% - 3.96px) 49.47px, calc(100% - 3.44px) 50.10px, calc(100% - 3.11px) 50.86px, calc(100% - 3.00px) 51.67px, calc(100% - 3.00px) 61.00px, calc(100% - 3.11px) 61.81px, calc(100% - 3.44px) 62.57px, calc(100% - 3.96px) 63.20px, calc(100% - 4.64px) 63.67px, calc(100% - 5.41px) 63.94px, calc(100% - 7.13px) 64.28px, calc(100% - 8.08px) 64.92px, calc(100% - 8.72px) 65.87px, calc(100% - 8.94px) 67.00px, calc(100% - 8.72px) 68.13px, calc(100% - 8.08px) 69.08px, calc(100% - 7.13px) 69.72px, calc(100% - 5.41px) 70.06px, calc(100% - 4.64px) 70.33px, calc(100% - 3.96px) 70.80px, calc(100% - 3.44px) 71.43px, calc(100% - 3.11px) 72.19px, calc(100% - 3.00px) 73.00px, calc(100% - 3.00px) 82.33px, calc(100% - 3.11px) 83.14px, calc(100% - 3.44px) 83.90px, calc(100% - 3.96px) 84.53px, calc(100% - 4.64px) 85.00px, calc(100% - 5.41px) 85.27px, calc(100% - 7.13px) 85.61px, calc(100% - 8.07px) 86.25px, calc(100% - 8.72px) 87.21px, calc(100% - 8.94px) 88.33px, calc(100% - 8.71px) 89.46px, calc(100% - 8.07px) 90.42px, calc(100% - 7.13px) 91.05px, calc(100% - 5.42px) 91.39px, calc(100% - 4.64px) 91.65px, calc(100% - 3.97px) 92.12px, calc(100% - 3.44px) 92.76px, calc(100% - 3.11px) 93.51px, calc(100% - 3.00px) 94.33px, calc(100% - 3.00px) 103.67px, calc(100% - 3.11px) 104.49px, calc(100% - 3.44px) 105.24px, calc(100% - 3.97px) 105.88px, calc(100% - 4.64px) 106.35px, calc(100% - 5.42px) 106.61px, calc(100% - 7.13px) 106.95px, calc(100% - 8.07px) 107.58px, calc(100% - 8.71px) 108.54px, calc(100% - 8.94px) 109.67px, calc(100% - 8.72px) 110.79px, calc(100% - 8.07px) 111.75px, calc(100% - 7.13px) 112.39px, calc(100% - 5.41px) 112.73px, calc(100% - 4.64px) 113.00px, calc(100% - 3.96px) 113.47px, calc(100% - 3.44px) 114.10px, calc(100% - 3.11px) 114.86px, calc(100% - 3.00px) 115.67px, calc(100% - 3.00px) 119.78px, calc(100% - 3.08px) 120.46px, calc(100% - 3.33px) 121.54px, calc(100% - 3.55px) 122.16px, calc(100% - 3.90px) 122.73px, calc(100% - 4.60px) 123.61px, calc(100% - 5.08px) 124.09px, calc(100% - 5.66px) 124.45px, calc(100% - 6.67px) 124.93px, calc(100% - 7.04px) 125.07px, calc(100% - 8.38px) 125.51px, calc(100% - 9.36px) 126.04px, calc(100% - 10.23px) 126.77px, calc(100% - 10.96px) 127.64px, calc(100% - 11.49px) 128.62px, calc(100% - 11.93px) 129.96px, calc(100% - 12.07px) 130.33px, calc(100% - 12.55px) 131.34px, calc(100% - 12.91px) 131.92px, calc(100% - 13.39px) 132.40px, calc(100% - 14.27px) 133.10px, calc(100% - 14.84px) 133.45px, calc(100% - 15.46px) 133.67px, calc(100% - 16.54px) 133.92px, calc(100% - 17.31px) 134.00px, calc(100% - 17.39px) 133.99px, calc(100% - 17.50px) 134.00px, calc(var(--spg) + 2.25px) 134px, calc(var(--spg) - 3.39px) 127.56px, calc(var(--spg) - 9.03px) 134px, 0 134px);
+    /* 모양 숫자(--tout · --tin · --tshw · --tglow 등)는 head 의 TICKET 숫자로 계산해 넣음 */
     transform-origin: 50% 8px; will-change: transform;   /* 도는 축 = 위 가운데 핀 끝 */ touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
   }
   /* 그림자: 톱니를 따라 그리지 않고 아래에 곧게 (톱니 옆에 검은 톱니가 한 겹 더 생기던 것 수정) */
   .tk::before { content: ''; position: absolute; z-index: -2; left: 0; right: 6px; top: 8px; bottom: -5px; border-radius: 16px 0 0 16px; background: rgba(30, 6, 26, .45); pointer-events: none;
-    -webkit-mask: linear-gradient(90deg, #000 calc(var(--spb) - 2.74px), #0000 0 calc(var(--spb) + 11.26px), #000 0) 0 0 / 100% calc(100% - 5px) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 5px no-repeat;
-    mask: linear-gradient(90deg, #000 calc(var(--spb) - 2.74px), #0000 0 calc(var(--spb) + 11.26px), #000 0) 0 0 / 100% calc(100% - 5px) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 5px no-repeat; }   /* 티켓 아래로 삐져나온 그림자엔 틈 없음 */   /* 점선 빈칸 아래엔 그림자도 없음 → 배경이 그대로 비침 */
+    -webkit-mask: linear-gradient(90deg, #000 calc(var(--spb) + var(--spb-a)), #0000 0 calc(var(--spb) + var(--spb-b)), #000 0) 0 0 / 100% calc(100% - 5px) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 5px no-repeat;
+    mask: linear-gradient(90deg, #000 calc(var(--spb) + var(--spb-a)), #0000 0 calc(var(--spb) + var(--spb-b)), #000 0) 0 0 / 100% calc(100% - 5px) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 5px no-repeat; }   /* 티켓 아래로 삐져나온 그림자엔 틈 없음 */   /* 점선 빈칸 아래엔 그림자도 없음 → 배경이 그대로 비침 */
   .tk.grab { cursor: grabbing; }
   .tk:focus { outline: none; } .tk:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 18px 4px 4px 18px; }   /* 키보드로 고른 티켓만 흰 테 */
   .sheet:focus { outline: none; }
@@ -317,27 +389,31 @@
   @property --mkA { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
   .tk { container-type: inline-size; }
   .tk.mk .main { border-color: transparent; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%) padding-box, linear-gradient(var(--bg), var(--bg)) padding-box, conic-gradient(from var(--mkA) at 50cqw 50%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
-  .tk.mk .stub { background: conic-gradient(from var(--mkA) at -21cqw 50%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); animation: mkSpin 3.6s linear infinite; }
-  .tk.mk .main > .vh { background: conic-gradient(from var(--mkA) at calc(10.99px - 21cqw) 50%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); animation: mkSpin 3.6s linear infinite; }
-  .tk.mk .stub > .vh { background: conic-gradient(from var(--mkA) at -72.414cqw 50%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); animation: mkSpin 3.6s linear infinite; }   /* 떼는 칸 안의 cqw = 떼는 칸 폭 기준 → 티켓 가운데 = -21 ÷ 29 */
+  .tk.mk .stub { background: conic-gradient(from var(--mkA) at calc(100% - 50cqw) 50%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); animation: mkSpin 3.6s linear infinite; }   /* 티켓 가운데 = 떼는 칸 왼쪽에서 (칸 폭 − 티켓 폭 ÷ 2) · cqw = 티켓 폭 */
+  /* V 홈 반쪽: 따로 돌리지 않고 부모(큰 칸 · 떼는 칸)의 각도를 그대로 물려받음 → 테두리와 색이 늘 맞음
+     (따로 돌리면 시작 각도를 부모의 '지금 각도'로 잡아서 더 빨리 돌아 색이 어긋났음) */
+  .tk.mk .main > .vh { background: conic-gradient(from var(--mkA) at calc(var(--vhw) + var(--tk-stubcq) - 50cqw) 50%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }   /* 떼는 칸 폭 = min(29%, 130px) → 넓은 화면에서도 맞음 */
+  @property --tkw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  .tk .stub { --tkw: 100cqw; }   /* 티켓 폭(px)을 떼는 칸 안으로 넘김 (칸 안에서 cqw 는 칸 폭이라서) */
+  .tk.mk .stub > .vh { background: conic-gradient(from var(--mkA) at calc(100cqw - var(--tkw) / 2) 50%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }
   .tk.mk .stub .sbg { background: linear-gradient(160deg, var(--s1) 0%, var(--s2) 100%), var(--bg); }   /* 사진 색을 기다리는 동안(반투명 회색)에도 안쪽으로 무지개가 비치지 않게 */
-  @keyframes mkSpin { to { --mkA: 360deg; } }
+  @keyframes mkSpin { from { --mkA: 0deg; } to { --mkA: 360deg; } }
   .tk .main { border-radius: 16px 0 0 16px; border-right-width: 0; background: linear-gradient(115deg, var(--c1) 0%, var(--c2) 100%);
-    -webkit-mask: repeating-linear-gradient(#000 0 4px, #0000 4px 12px) 100% 14px / 1.5px 100px no-repeat, linear-gradient(#000 0 0), conic-gradient(from -41.19deg at 100% 8px, #0000 82.38deg, #000 0), conic-gradient(from 138.81deg at 100% calc(100% - 8px), #0000 82.38deg, #000 0); -webkit-mask-composite: xor, source-in, source-in;
-    mask: repeating-linear-gradient(#000 0 4px, #0000 4px 12px) 100% 14px / 1.5px 100px no-repeat, linear-gradient(#000 0 0), conic-gradient(from -41.19deg at 100% 8px, #0000 82.38deg, #000 0), conic-gradient(from 138.81deg at 100% calc(100% - 8px), #0000 82.38deg, #000 0); mask-composite: exclude, intersect, intersect;
+    -webkit-mask: repeating-linear-gradient(#000 0 4px, #0000 4px 12px) 100% var(--pf0) / 1.5px var(--pfl) no-repeat, linear-gradient(#000 0 0), conic-gradient(from var(--va) at 100% var(--vd), #0000 var(--vspan), #000 0), conic-gradient(from var(--va2) at 100% calc(100% - var(--vd)), #0000 var(--vspan), #000 0); -webkit-mask-composite: xor, source-in, source-in;
+    mask: repeating-linear-gradient(#000 0 4px, #0000 4px 12px) 100% var(--pf0) / 1.5px var(--pfl) no-repeat, linear-gradient(#000 0 0), conic-gradient(from var(--va) at 100% var(--vd), #0000 var(--vspan), #000 0), conic-gradient(from var(--va2) at 100% calc(100% - var(--vd)), #0000 var(--vspan), #000 0); mask-composite: exclude, intersect, intersect;
     -webkit-mask-origin: border-box; mask-origin: border-box; -webkit-mask-clip: border-box; mask-clip: border-box; }   /* 아이폰: 테두리 안쪽 기준으로 재서 구멍 · V 홈이 3px 어긋나던 것 */   /* 떼는 선 위 · 아래 V 홈 + 오른쪽 끝 1.5px 에 점선 구멍 반쪽 (사진도 구멍 반까지 살짝 잘림) */
   /* V 홈 테두리: 티켓 테두리 색 V 띠 (3px) */
   /* V 홈 테두리 (위 · 아래): 왼쪽 반은 큰 칸(.main) 안에, 오른쪽 반은 떼는 칸(.stub) 안에 → 찢어도 각 조각에 붙어서 같이 움직임 */
-  .tk .vh { position: absolute; z-index: 3; width: 10.99px; pointer-events: none; background: var(--edge); transition: background-color .4s; }
+  .tk .vh { position: absolute; z-index: 3; width: var(--vhw); pointer-events: none; background: var(--edge); transition: background-color .4s; }
   .tk .main > .vh { right: 0; top: -3px; bottom: -3px;
-    -webkit-clip-path: polygon(0 0, 3.99px 0, 10.99px 8px, 10.99px calc(100% - 8px), 3.99px 100%, 0 100%, 10.99px calc(100% - 12.56px), 10.99px 12.56px); clip-path: polygon(0 0, 3.99px 0, 10.99px 8px, 10.99px calc(100% - 8px), 3.99px 100%, 0 100%, 10.99px calc(100% - 12.56px), 10.99px 12.56px); }
+    -webkit-clip-path: var(--vh-main); clip-path: var(--vh-main); }
   .tk .stub > .vh { left: 0; top: 0; bottom: 0;
-    -webkit-clip-path: polygon(0 8px, 7px 0, 10.99px 0, 0 12.56px, 0 calc(100% - 12.56px), 10.99px 100%, 7px 100%, 0 calc(100% - 8px)); clip-path: polygon(0 8px, 7px 0, 10.99px 0, 0 12.56px, 0 calc(100% - 12.56px), 10.99px 100%, 7px 100%, 0 calc(100% - 8px)); }
+    -webkit-clip-path: var(--vh-stub); clip-path: var(--vh-stub); }
   .tk .stub { border: 0; border-radius: 0; background: var(--edge); container-type: size;
     -webkit-clip-path: var(--tout); clip-path: var(--tout);
     /* 떼는 점선: 떼는 선 양쪽 1.5px 씩 (왼쪽 칸 끝 + 이 칸 시작) 4px 구멍 · 8px 간격 · 위아래 대칭 · 구멍으로 뒤 배경이 비침 */
-    -webkit-mask: linear-gradient(#000 0 0) 1.5px 0 / calc(100% - 1.5px) 100% no-repeat, repeating-linear-gradient(#0000 0 4px, #000 4px 12px) 0 14px / 1.5px 100px no-repeat, linear-gradient(#000 0 0) 0 0 / 1.5px 14px no-repeat, linear-gradient(#000 0 0) 0 114px / 1.5px 100% no-repeat;
-    mask: linear-gradient(#000 0 0) 1.5px 0 / calc(100% - 1.5px) 100% no-repeat, repeating-linear-gradient(#0000 0 4px, #000 4px 12px) 0 14px / 1.5px 100px no-repeat, linear-gradient(#000 0 0) 0 0 / 1.5px 14px no-repeat, linear-gradient(#000 0 0) 0 114px / 1.5px 100% no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 23px 6px 0 0; }
+    -webkit-mask: linear-gradient(#000 0 0) 1.5px 0 / calc(100% - 1.5px) 100% no-repeat, repeating-linear-gradient(#0000 0 4px, #000 4px 12px) 0 var(--pf0) / 1.5px var(--pfl) no-repeat, linear-gradient(#000 0 0) 0 0 / 1.5px var(--pf0) no-repeat, linear-gradient(#000 0 0) 0 var(--pf1) / 1.5px 100% no-repeat;
+    mask: linear-gradient(#000 0 0) 1.5px 0 / calc(100% - 1.5px) 100% no-repeat, repeating-linear-gradient(#0000 0 4px, #000 4px 12px) 0 var(--pf0) / 1.5px var(--pfl) no-repeat, linear-gradient(#000 0 0) 0 0 / 1.5px var(--pf0) no-repeat, linear-gradient(#000 0 0) 0 var(--pf1) / 1.5px 100% no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 23px 6px 0 0; }
   /* 떼는 칸 속: 테두리(3px)만큼 안쪽에 같은 톱니로 잘린 바탕 → 톱니를 따라 테두리 선이 끊기지 않고 이어짐 */
   .tk .stub .sbg { position: absolute; z-index: 0; inset: 0; border-radius: 0; background: linear-gradient(160deg, var(--s1) 0%, var(--s2) 100%);   /* 점선: 흰 줄 없이 파인 구멍만 */
     -webkit-clip-path: var(--tin); clip-path: var(--tin); }   /* 톱니를 위에서부터 같은 자리로 (기기마다 어긋나지 않게) */
@@ -425,14 +501,14 @@
     transform: translateX(-130%) skewX(-14deg); animation: shAll 3.6s ease-in-out infinite; }
   @keyframes shAll { 0% { transform: translateX(-130%) skewX(-14deg); } 34%, 100% { transform: translateX(400%) skewX(-14deg); } }
   /* 안 읽은 공지: 테두리 바깥으로 흰 빛이 숨 쉬듯 · 오른쪽 오목한 모서리 · 반원 홈 안쪽까지 같은 3px 두께로 따라감 */
-  .tk.unread::after { content: ''; position: absolute; z-index: -2; inset: -3px -6px -3px -3px; border-radius: 19px 0 0 19px; pointer-events: none; background: #fff;
+  .tk.unread::after { content: ''; position: absolute; z-index: -2; inset: calc(-1 * var(--tg)) calc(-1 * var(--tg2)) calc(-1 * var(--tg)) calc(-1 * var(--tg)); border-radius: var(--tk-rg) 0 0 var(--tk-rg); pointer-events: none; background: #fff;
     -webkit-clip-path: var(--tglow); clip-path: var(--tglow);
-    -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
-    mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;   /* 점선 구멍 자리엔 흰 빛 없음 · 위 · 아래 V 홈은 흰 테두리 그대로 */ opacity: .5; }   /* 흰 선도 오른쪽은 둥근 물결 · 옅은 흰빛 그대로 (안 깜빡임) */
-  .tk .gl { position: absolute; z-index: -1; inset: -3px -6px -3px -3px; border-radius: 19px 0 0 19px; overflow: hidden; pointer-events: none;   /* 흰 빛과 같은 자리 · 같은 모양 (그 위에) */
+    -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) + var(--spg-a)), #0000 0 calc(var(--spg) + var(--spg-b)), #000 0) 0 var(--tk-gv) / 100% calc(100% - 2 * var(--tk-gv)) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% var(--tk-gv) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% var(--tk-gv) no-repeat;
+    mask: linear-gradient(90deg, #000 calc(var(--spg) + var(--spg-a)), #0000 0 calc(var(--spg) + var(--spg-b)), #000 0) 0 var(--tk-gv) / 100% calc(100% - 2 * var(--tk-gv)) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% var(--tk-gv) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% var(--tk-gv) no-repeat;   /* 점선 구멍 자리엔 흰 빛 없음 · 위 · 아래 V 홈은 흰 테두리 그대로 */ opacity: .5; }   /* 흰 선도 오른쪽은 둥근 물결 · 옅은 흰빛 그대로 (안 깜빡임) */
+  .tk .gl { position: absolute; z-index: -1; inset: calc(-1 * var(--tg)) calc(-1 * var(--tg2)) calc(-1 * var(--tg)) calc(-1 * var(--tg)); border-radius: var(--tk-rg) 0 0 var(--tk-rg); overflow: hidden; pointer-events: none;   /* 흰 빛과 같은 자리 · 같은 모양 (그 위에) */
     -webkit-clip-path: var(--tglow); clip-path: var(--tglow);
-    -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat;
-    mask: linear-gradient(90deg, #000 calc(var(--spg) - 5.89px), #0000 0 calc(var(--spg) - .89px), #000 0) 0 12px / 100% calc(100% - 24px) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% 12px no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 12px no-repeat; }
+    -webkit-mask: linear-gradient(90deg, #000 calc(var(--spg) + var(--spg-a)), #0000 0 calc(var(--spg) + var(--spg-b)), #000 0) 0 var(--tk-gv) / 100% calc(100% - 2 * var(--tk-gv)) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% var(--tk-gv) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% var(--tk-gv) no-repeat;
+    mask: linear-gradient(90deg, #000 calc(var(--spg) + var(--spg-a)), #0000 0 calc(var(--spg) + var(--spg-b)), #000 0) 0 var(--tk-gv) / 100% calc(100% - 2 * var(--tk-gv)) no-repeat, linear-gradient(#000 0 0) 0 0 / 100% var(--tk-gv) no-repeat, linear-gradient(#000 0 0) 0 100% / 100% var(--tk-gv) no-repeat; }
   /* 흰 줄기 하나가 테두리를 따라 돎 (휴대폰에서 확실히 잘리는 회전 방식) · 각도는 JS(glRun)가 티켓 크기에 맞춰 둘레 '같은 속도'로 계산
      · JS 가 못 돌면 CSS 기본 회전(glSpin)으로 돎 */
   .tk .gl i { position: absolute; left: 50%; top: 50%; width: 130cqw; aspect-ratio: 1; margin: -65cqw 0 0 -65cqw; border-radius: 50%;
@@ -3298,7 +3374,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "소소한 개선 (12. 10)";
+  var UPD_NOTE = "티켓 테두리 이음새 개선 (12. 11)";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
