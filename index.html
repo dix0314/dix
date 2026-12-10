@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.10c";</script>
+<script>var APP_VERSION = "2026.12.10d";</script>
 <meta name="theme-color" content="#3b1a3a">
 <meta name="color-scheme" content="dark">   <!-- 원래 어두운 사이트라고 알려 줌 → 휴대폰 브라우저가 다크 모드로 색을 억지로 뒤집지 않음 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -986,9 +986,10 @@
   .dxb .sw b { position: absolute; top: 0; font: 800 8px/20px var(--font-body); color: #fff; letter-spacing: .2px; transition: opacity .2s; }
   .dxb .sw b.on { left: 5px; opacity: 0; } .dxb .sw b.off { right: 4px; }
   .dxb .sw.on { background: #ff5c9e; } .dxb .sw.on i { transform: translateX(18px); } .dxb .sw.on b.on { opacity: 1; } .dxb .sw.on b.off { opacity: 0; }
-  /* PC: 사이트가 화면에 맞춰 커지는 만큼(--pcz) 말풍선도 크게 · 글자 · 스위치 · 버튼은 안쪽만 키움 (말풍선 자리는 그대로 얼굴 바로 아래) */
-  html.pc .dxb { max-width: min(560px, calc(100vw - 24px)); padding: 14px 22px; border-radius: 22px; border-width: 2px; }
-  html.pc .dxb .tx, html.pc .dxb .bt { zoom: calc(var(--pcz, 1.15) * 1.2); }
+  /* PC: 말풍선 폭은 560px 로 고정 · 글자(스위치 포함)는 그 폭에 한 줄로 딱 들어가는 크기로 맞춤 (dxFit) · 말풍선 자리는 그대로 얼굴 바로 아래 */
+  html.pc .dxb { width: min(560px, calc(100vw - 24px)); max-width: min(560px, calc(100vw - 24px)); padding: 14px 22px; border-radius: 22px; border-width: 2px; }
+  html.pc .dxb .tx { white-space: nowrap; }
+  html.pc .dxb .bt { zoom: calc(var(--pcz, 1.15) * 1.2); }
   html.pc .dxb::before { top: -11px; margin-left: -11px; border-width: 0 11px 11px; }
   html.pc .dxb::after { top: -8px; margin-left: -9px; border-width: 0 9px 9px; }
   /* 새 버전 알림 알약 · 업데이트 창 */
@@ -2443,6 +2444,15 @@
   function dxFace() {
     return Array.prototype.filter.call(document.querySelectorAll("#bandBox .bc"), function (b) { var r = b.getBoundingClientRect(), band = b.closest(".band"); return r.width > 0 && (!band || +getComputedStyle(band).opacity > .5); })[0];
   }
+  // PC: 글자 한 줄이 말풍선 안쪽 폭에 딱 맞게 크기를 맞춤 (글꼴 · 화면이 달라도 늘 한 줄)
+  function dxFit() {
+    var b = $("dxb"), tx = b.querySelector(".tx");
+    if (b.hidden || !document.documentElement.classList.contains("pc")) { tx.style.zoom = ""; return; }
+    tx.style.zoom = "1"; tx.style.display = "inline-block";                   // 글자 폭만큼만 잼 (나타날 때 살짝 작아졌다 커지는 움직임과 상관없이)
+    var w = tx.offsetWidth, cs = getComputedStyle(b); tx.style.display = "";
+    var room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (w > 0 && room > 0) tx.style.zoom = Math.min(2, room / w * .97).toFixed(3);
+  }
   function dxPlace() { var b = $("dxb"); if (b.hidden) return; var f = dxFace(); if (!f) return; var r = f.getBoundingClientRect(); b.style.left = (r.left + r.width / 2) + "px"; b.style.top = (r.bottom + 10) + "px"; }
   function dxHide() { clearTimeout(dxT); $("dxb").hidden = true; }
   function dxSay(text, btns, ms, sw) {                                    // sw = "on" | "off" → 글자 앞에 스위치가 그쪽으로 톡 넘어감
@@ -2458,10 +2468,11 @@
     var bt = b.querySelector(".bt"); bt.innerHTML = "";
     (btns || []).forEach(function (x) { var k = document.createElement("button"); k.type = "button"; k.textContent = x[0]; k.addEventListener("click", function (e) { e.stopPropagation(); dxHide(); x[1](); }); bt.appendChild(k); });
     b.hidden = false; b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
-    dxPlace();
+    dxFit(); dxPlace();
     if (ms) dxT = setTimeout(dxHide, ms);
   }
-  window.addEventListener("scroll", dxPlace, { passive: true }); window.addEventListener("resize", dxPlace);
+  window.addEventListener("scroll", dxPlace, { passive: true }); window.addEventListener("resize", function () { dxFit(); dxPlace(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(dxFit);   // 글꼴이 늦게 들어와도 다시 맞춤
   $("dxb").addEventListener("click", function (e) { if (!e.target.closest("button") && !$("dxb").querySelector("button")) dxHide(); });
   // 위 가운데 딕스 얼굴 누르기: 꺼져 있으면 켜기 · 켜져 있으면 끄기 (폰 = 기울이기 · PC = 마우스 스침 효과)
   $("bandBox").addEventListener("click", function (e) {
@@ -3259,7 +3270,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "소식 제목 글꼴 · 도장 말풍선 색 · 업로드 시간 표시 개선";
+  var UPD_NOTE = "소소한 UI 개선 (12. 10)";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
