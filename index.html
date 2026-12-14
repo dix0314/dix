@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.14g";</script>
+<script>var APP_VERSION = "2026.12.14h";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 카드 모양(티켓형 · 카드형) · 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -1153,34 +1153,38 @@
   html.cardB:not(.wideview) .tks > .tk.cb { width: 90%; justify-self: center; }   /* 휴대폰: 90% 폭 · 좌우 여백 */
   .tk.cb { --seam: calc(19px + (100cqw - 22px) * 9 / 16); display: block; height: auto; border-radius: 20px; transform-origin: 50% 8px; }
   .tk.cb.nophoto { --seam: 63px; }
-  .tk.cb::before { left: 0; right: 0; top: auto; height: 64px; bottom: -9px; border-radius: 0 0 20px 20px; -webkit-mask: none; mask: none;   /* 카드 받침: 카드 색을 어둡게 한 두툼한 판이 아래로 9px · 그 밑에 부드러운 그림자 (진짜 카드처럼) */
-    background: #2a0c27; background: color-mix(in srgb, var(--c2) 52%, #14030f); box-shadow: 0 12px 22px -6px rgba(12, 1, 10, .55); }
+  .tk.cb::before { left: 0; right: 0; top: auto; height: 64px; bottom: -6px; border-radius: 0 0 20px 20px; -webkit-mask: none; mask: none;   /* 카드 받침: 카드 색을 어둡게 한 두툼한 판이 아래로 6px · 그 밑에 부드러운 그림자 (진짜 카드처럼) */
+    background: #2a0c27; background: color-mix(in srgb, var(--c2) 52%, #14030f); box-shadow: 0 8px 14px -6px rgba(12, 1, 10, .55); }
   .tk.cb.mk::before { background: #3a1a40; background: color-mix(in srgb, var(--c2) 40%, #2a0b2c); }
   .tk.cb .main, .tk.cb .stub { position: relative; overflow: visible; -webkit-clip-path: none; clip-path: none; container-type: normal; display: block; }
-  .tk.cb .main { padding: 8px 8px 8px;   /* 사진 아래도 8px 띄움 (점선에 안 붙게) */ border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+  .tk.cb .main { padding: 8px 8px 8px;   /* 사진 아래도 8px 띄움 (점선에 안 붙게) */ border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: linear-gradient(180deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
     -webkit-mask: radial-gradient(circle at 1.5px 100%, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat;
     mask: radial-gradient(circle at 1.5px 100%, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
-  .tk.cb .stub { padding: 9px 14px 10px 15px; min-height: 74px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
-    background: linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%);   /* 떼는 점선: 홈에서 홈까지 · 위 조각 아래 1px + 아래 조각 위 1px = 점선 한 줄 (찢으면 양쪽에 반씩 남음) */
-    -webkit-mask: radial-gradient(circle at 1.5px 0, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat;
-    mask: radial-gradient(circle at 1.5px 0, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
+  .tk.cb .stub { margin-top: -1px; padding: 14px 14px 6px 15px;   /* 위 칸과 1px 겹침 → 화면 배율이 소수일 때 이음새에 생기던 가는 어두운 줄 없앰 (글자 자리는 그대로) */ min-height: 74px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
+    background: linear-gradient(180deg, var(--c2) 0%, var(--s2) 100%);   /* 위아래 색 이음: 둘 다 세로 그라데이션 → 점선 자리에서 같은 색(c2)으로 이어짐 · 떼는 점선: 홈에서 홈까지 · 위 조각 아래 1px + 아래 조각 위 1px = 점선 한 줄 (찢으면 양쪽에 반씩 남음) */
+    -webkit-mask: radial-gradient(circle at 1.5px 1px, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 1px, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 1.5px 1px, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 1px, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
   .tk.cb .main::before, .tk.cb .stub::before { -webkit-clip-path: none; clip-path: none; border-radius: inherit; }   /* 마름모 무늬 (원래 티켓과 같은 무늬) */
   .tk.cb .main::after { border-radius: 17px 17px 0 0; height: 30%; }
   .tk.cb .stub::after { content: none; }
   .tk.cb .vh, .tk.cb .stub .sbg { display: none; }
   /* 홈 테두리: 가운데가 비어 있는 고리 (지름 14px · 카드 테두리와 같은 3px · 같은 색) · 중심 = 점선 한가운데 · 반은 카드 밖으로
      · 구멍(반지름 5.5px)은 고리 띠(4 ~ 7px) 안에 끝남 → 고리 안쪽으로 뒤 배경이 비침 · 즐겨찾기: 카드 테두리와 같은 무지개 */
-  .tk.cb .ntc { position: absolute; top: calc(var(--seam) - 7px); width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--edge); pointer-events: none; }
+  .tk.cb .ntc { position: absolute; top: calc(var(--seam) - 7px); width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid transparent; pointer-events: none; }
   .tk.cb .ntc.l { left: -5.5px; } .tk.cb .ntc.r { right: -5.5px; }
-  .tk.cb.mk .ntc { border-color: transparent; }
-  .tk.cb.mk .ntc::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; animation: mkSpin 3.6s linear infinite;
-    -webkit-mask: radial-gradient(circle, #0000 3.75px, #000 4.25px); mask: radial-gradient(circle, #0000 3.75px, #000 4.25px); }   /* 안쪽 반지름 4px = 일반 고리와 같은 3px 띠 */
+  /* 고리 그림: 일반 · 즐겨찾기 모두 같은 마스크 고리(안 반지름 4px · 바깥 7px) → 즐겨찾기에서만 두꺼워 보이던 것 해결 (테두리는 화면 배율에 따라 픽셀로 깎이지만 마스크는 안 깎여서 두께가 달랐음) */
+  .tk.cb .ntc::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: var(--edge);
+    -webkit-mask: radial-gradient(circle, #0000 3.75px, #000 4.25px); mask: radial-gradient(circle, #0000 3.75px, #000 4.25px); }
+  .tk.cb.mk .ntc::after { animation: mkSpin 3.6s linear infinite; }
   .tk.cb.mk .ntc.l::after { background: conic-gradient(from var(--mkA) at calc(50cqw + 5.5px) 7px, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }   /* 무지개 중심 = 카드 가운데 · 점선 높이 */
   .tk.cb.mk .ntc.r::after { background: conic-gradient(from var(--mkA) at calc(8.5px - 50cqw) 7px, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }
   /* 고리 · 가운데 점선을 위 반쪽(.t) · 아래 반쪽(.b)으로 나눠 둠 → 찢으면 위 반쪽은 위 조각, 아래 반쪽은 아래 조각과 똑같이 움직임 (고리가 사라지지 않음)
      · 돌리는 축 = 두 조각의 축(카드 오른쪽 · 점선 높이)과 같은 점 */
-  .tk.cb .ntc.t { -webkit-clip-path: inset(-2px -2px 50% -2px); clip-path: inset(-2px -2px 50% -2px); }
-  .tk.cb .ntc.b { -webkit-clip-path: inset(50% -2px -2px -2px); clip-path: inset(50% -2px -2px -2px); }
+  /* 평소: 위 반쪽(.t)이 고리 전체를 그리고 아래 반쪽(.b)은 숨김 → 고리 가운데 가로로 잘린 선이 안 보임 · 찢을 때만 반으로 나눔 */
+  .tk.cb .ntc.b { visibility: hidden; }
+  .tk.cb.tearing .ntc.b, .tk.cb.torn .ntc.b { visibility: visible; }
+  .tk.cb.tearing .ntc.t, .tk.cb.torn .ntc.t { -webkit-clip-path: inset(-2px -2px 50% -2px); clip-path: inset(-2px -2px 50% -2px); }
+  .tk.cb.tearing .ntc.b, .tk.cb.torn .ntc.b { -webkit-clip-path: inset(50% -2px -2px -2px); clip-path: inset(50% -2px -2px -2px); }
   .tk.cb .ntc.l { transform-origin: calc(100cqw + 5.5px) 7px; }
   .tk.cb .ntc.r { transform-origin: 8.5px 7px; }
   /* 가운데 점선: 평소엔 한 줄(.pf · 2px) · 좌우 16px 여백 · 점이 양 끝에서 똑같이 시작하고 끝남(가운데 정렬)
@@ -1230,8 +1234,8 @@
     mask: radial-gradient(circle at 1.5px var(--seam), #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) var(--seam), #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
   .tk.cb .sh { opacity: .6; }
   /* 즐겨찾기(MARK): 두 조각 테두리가 무지개로 돎 (점선 자리를 축으로 → 이음새에서 색이 맞음) */
-  .tk.cb.mk .main { border-color: transparent; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 100%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
-  .tk.cb.mk .stub { border-color: transparent; background: linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
+  .tk.cb.mk .main { border-color: transparent; background: linear-gradient(180deg, var(--c1) 0%, var(--c2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 100%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
+  .tk.cb.mk .stub { border-color: transparent; background: linear-gradient(180deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
   .tk.cb:focus-visible { border-radius: 20px; }
   @media (prefers-reduced-motion: reduce) { html:not(.pc) .tk.cb.mk .main, html:not(.pc) .tk.cb.mk .stub, html:not(.pc) .tk.cb .cap i, html:not(.pc) .tk.cb.mk .ntc::after { animation: none !important; } }
   /* 찢기 (카드형): 점선을 따라 왼쪽부터 벌어짐 (위 조각은 오른쪽 아래 · 아래 조각은 오른쪽 위를 축으로) · PC 칼금은 가로 */
@@ -1825,16 +1829,16 @@
     if (!API_URL || navigator.onLine === false || !state.all || window.DIX_OPEN || $("gate").hidden === false) return false;
     var ids = {}; state.all.notices.forEach(function (n) { ids[n.id] = 1; });
     rcWait = { ids: ids, t: Date.now() };
-    rcShow('<i class="ti">' + ICON_REFRESH + "</i><span>신규 공지를 찾는 중입니다.</span>", "ing");
+    rcShow('<i class="ti">' + ICON_REFRESH + "</i><span>새로운 글을 찾는 중입니다.</span>", "ing");
     return true;
   }
   function rcDone(d, w) {
     rcWait = null;
     var fresh = d && d.notices ? d.notices.filter(function (n) { return !w.ids[n.id]; }).length : -1;
     setTimeout(function () {
-      if (fresh > 0) rcShow('<i class="ti">' + ICON_STAR.replace("FILL", "currentColor") + "</i><span>새 공지 " + fresh + "개가 도착했어요!</span>", "got");
-      else if (fresh === 0) rcShow('<i class="ti">' + ICON_RCHK + "</i><span>신규 공지가 없습니다!</span>", "none");
-      else rcShow('<i class="ti">' + ICON_REFRESH + "</i><span>지금은 확인하지 못했어요</span>", "fail");
+      if (fresh > 0) rcShow('<i class="ti">' + ICON_STAR.replace("FILL", "currentColor") + "</i><span>새로운 글 " + fresh + "개가 도착했어요!</span>", "got");
+      else if (fresh === 0) rcShow('<i class="ti">' + ICON_RCHK + "</i><span>새로운 글이 없습니다.</span>", "none");
+      else rcShow('<i class="ti">' + ICON_REFRESH + "</i><span>다시 시도해주세요.</span>", "fail");
       var t = rcEl; rcT = setTimeout(function () { if (t) toastOut(t); }, 2600);   // 일반 알림과 같은 시간 뒤 사라짐
     }, Math.max(0, RC_MIN - (Date.now() - w.t)));                           // 너무 빨리 끝나도 '확인 중' 을 잠깐은 보여 줌 (번쩍이지 않게)
   }
