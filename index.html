@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.14b";</script>
+<script>var APP_VERSION = "2026.12.14c";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 카드 모양(티켓형 · 카드형) · 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -1150,15 +1150,15 @@
      ============================================================= */
   html.cardB .tks { gap: 24px 16px; }
   html.wideview.cardB .tks { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
-  .tk.cb { --seam: calc(11px + (100cqw - 22px) * 9 / 16); display: block; height: auto; border-radius: 20px; transform-origin: 50% 8px; }
-  .tk.cb.nophoto { --seam: 55px; }
+  .tk.cb { --seam: calc(19px + (100cqw - 22px) * 9 / 16); display: block; height: auto; border-radius: 20px; transform-origin: 50% 8px; }
+  .tk.cb.nophoto { --seam: 63px; }
   .tk.cb::before { left: 3px; right: 3px; top: auto; height: 46px; bottom: -6px; border-radius: 0 0 20px 20px; background: rgba(30, 6, 26, .5); -webkit-mask: none; mask: none; }   /* 아래 두툼한 그림자 (구멍 자리는 안 덮음) */
   .tk.cb .main, .tk.cb .stub { position: relative; overflow: visible; -webkit-clip-path: none; clip-path: none; container-type: normal; display: block; }
-  .tk.cb .main { padding: 8px 8px 0; border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+  .tk.cb .main { padding: 8px 8px 8px;   /* 사진 아래도 8px 띄움 (점선에 안 붙게) */ border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
     -webkit-mask: radial-gradient(circle at 1.5px 100%, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
     mask: radial-gradient(circle at 1.5px 100%, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
-  .tk.cb .stub { padding: 18px 14px 15px 15px; min-height: 84px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
-    background: repeating-linear-gradient(90deg, var(--tdash) 0 6px, transparent 6px 11px) 9px 0 / calc(100% - 18px) 2px no-repeat, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%);   /* 떼는 점선: 홈에서 홈까지 */
+  .tk.cb .stub { padding: 13px 14px 15px 15px; min-height: 84px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
+    background: repeating-linear-gradient(90deg, var(--tdash) 0 4px, transparent 4px 7px) 9px 0 / calc(100% - 18px) 2px no-repeat, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%);   /* 떼는 점선: 홈에서 홈까지 */
     -webkit-mask: radial-gradient(circle at 1.5px 0, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
     mask: radial-gradient(circle at 1.5px 0, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
   .tk.cb .main::before, .tk.cb .stub::before { -webkit-clip-path: none; clip-path: none; border-radius: inherit; }   /* 마름모 무늬 (원래 티켓과 같은 무늬) */
@@ -1181,13 +1181,14 @@
   .tk.cb .cap { position: absolute; z-index: 2; left: 15px; bottom: 7px; max-width: calc(100% - 30px); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 9px; box-sizing: border-box;
     border-radius: 8px; background: rgba(28, 6, 24, .78); box-shadow: inset 0 0 0 1px rgba(255, 210, 74, .35); color: #ffd24a; font: 700 11.5px/1 var(--font-body); white-space: nowrap; }
   .tk.cb .cap span { overflow: hidden; text-overflow: ellipsis; }
-  .tk.cb .cap i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #ff4a6e; box-shadow: 0 0 6px #ff4a6e; }
+  .tk.cb .cap i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #ff4a6e; box-shadow: 0 0 6px #ff4a6e; animation: capBlink 1.4s ease-in-out infinite; }   /* 녹화 불처럼 껌뻑 */
+  @keyframes capBlink { 0%, 45% { opacity: 1; } 60%, 85% { opacity: .15; box-shadow: none; } 100% { opacity: 1; } }
   .tk.cb .chip { left: 14px; top: 14px; bottom: auto; }
   .tk.cb .nw { top: 12px; right: 14px; }
   /* 아래 칸: 왼쪽 제목 · 점선 · 부제목(한 줄) | 오른쪽 도장(아래 작은 아이콘 3개) + 딕스 얼굴 · 세로 가운데 */
   .tk.cb .tt { position: relative; left: auto; top: auto; right: auto; display: block; margin-right: 102px; padding: 0 2px 8px 1px; font-size: 18px; line-height: 1.2; }
   .tk.cb .tt::after { left: 1px; width: calc(100% - 2px); }   /* 제목 밑 점선: 글자 칸 끝까지 */
-  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 7px 102px 0 1px; font-size: 13px; line-height: 1.45; -webkit-line-clamp: 1; }
+  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 12px 102px 0 1px;   /* 제목 · 점선만 5px 위로 (부제목은 제자리) */ font-size: 13px; line-height: 1.45; -webkit-line-clamp: 1; }
   .tk.cb .fc { left: auto; right: 12px; top: calc(50% - 24px); width: 48px; height: 48px; z-index: 4; }
   .tk.cb .md { left: auto; top: calc(50% - 27px); right: 72px; width: 36px; }
   .tk.cb .md svg { width: 36px; height: 36px; }
@@ -1202,12 +1203,16 @@
   .tk.cb .sh { opacity: .6; }
   /* 즐겨찾기(MARK): 두 조각 테두리가 무지개로 돎 (점선 자리를 축으로 → 이음새에서 색이 맞음) */
   .tk.cb.mk .main { border-color: transparent; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 100%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
-  .tk.cb.mk .stub { border-color: transparent; background: repeating-linear-gradient(90deg, var(--tdash) 0 6px, transparent 6px 11px) 9px 0 / calc(100% - 18px) 2px no-repeat padding-box, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
+  .tk.cb.mk .stub { border-color: transparent; background: repeating-linear-gradient(90deg, var(--tdash) 0 4px, transparent 4px 7px) 9px 0 / calc(100% - 18px) 2px no-repeat padding-box, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
   .tk.cb:focus-visible { border-radius: 20px; }
-  @media (prefers-reduced-motion: reduce) { html:not(.pc) .tk.cb.mk .main, html:not(.pc) .tk.cb.mk .stub { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { html:not(.pc) .tk.cb.mk .main, html:not(.pc) .tk.cb.mk .stub, html:not(.pc) .tk.cb .cap i { animation: none !important; } }
+  /* 찢기 (카드형): 점선을 따라 왼쪽부터 벌어짐 (위 조각은 오른쪽 아래 · 아래 조각은 오른쪽 위를 축으로) · PC 칼금은 가로 */
+  .tk.cb .main { transform-origin: 100% 100%; }
+  .tk.cb .stub { transform-origin: 100% 0; }
+  .tk.cb .cutl { top: var(--seam); left: 0; width: 0; height: 2px; margin: -1px 0 0; }
 
   /* 교체 버튼 (티켓형 ↔ 카드형): 더듬이 버튼처럼 SNS 줄 끝 · 누르면 아이콘이 휙 뒤집힘 */
-  .sns .cv span.b { background: linear-gradient(180deg, #8c62d6, #5a3aa0); transition: transform .15s, filter .2s; }
+  .sns .cv span.b { background: linear-gradient(180deg, #a04d95, #6f2d67); transition: transform .15s, filter .2s; }   /* 더듬이 버튼과 같은 색 */
   .sns .cv svg { width: 30px; height: 30px; overflow: visible; }
   .sns .cv .vt, .sns .cv .vc { transform-box: view-box; transform-origin: 12px 12px; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), opacity .25s; }
   .sns .cv .vc { opacity: 0; transform: rotateY(90deg) scale(.6); }
@@ -1260,7 +1265,7 @@
         <a class="ig" draggable="false" href="https://www.instagram.com/dix____xib/" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M10.2 7.2C9.8 4.6 8.3 3 6.2 2.8"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.8 7.2C14.2 4.6 15.7 3 17.8 2.8"/></g><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="7.5" width="14" height="14" rx="4.2"/><circle cx="12" cy="14.5" r="3.3"/></g><circle cx="16.1" cy="10.4" r=".95" fill="currentColor"/></svg></span><span class="tx">인스타그램</span></a>
         <a class="cf" draggable="false" href="https://cafe.naver.com/dixib" target="_blank" rel="noopener"><span class="b"><svg viewBox="0 0 24 24"><g class="ant"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8.7 10.1C8.3 7.5 6.8 5.9 4.7 5.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12.3 10.1C12.7 7.5 14.2 5.9 16.3 5.7"/></g><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5h11v4.8a4.6 4.6 0 0 1-4.6 4.6H9.6A4.6 4.6 0 0 1 5 15.3z"/><path d="M16 11.8h1.1a2.1 2.1 0 0 1 0 4.2H16"/></g></svg></span><span class="tx">카페</span></a>
         <a class="tg" id="antTg" href="#" role="button" draggable="false" aria-pressed="true"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="an" d="M9.4 9.6C9 6.6 7.6 5 5.4 4.7"/><path class="an" d="M14.6 9.6C15 6.6 16.4 5 18.6 4.7"/><path d="M5 19.5a7 7 0 0 1 14 0z" fill="currentColor" stroke="none"/><path d="M4 19.5h16"/><path class="sl2" pathLength="1" d="M5 21L19.5 7"/><path class="sl" pathLength="1" d="M5 21L19.5 7"/></svg></span><span class="tx">더듬이</span></a>
-        <a class="cv" id="cvTg" href="#" role="button" draggable="false" aria-pressed="false"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="vt"><path d="M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2.2"/></g><g class="vc"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 12.2h14" stroke-dasharray="1.6 2.2"/><path d="M8 15.5h6M8 18h3.5"/></g></svg></span><span class="tx">티켓형</span></a>
+        <a class="cv" id="cvTg" href="#" role="button" draggable="false" aria-pressed="false"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="vt"><path d="M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2.2"/></g><g class="vc"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 12.2h14" stroke-dasharray="1.6 2.2"/><path d="M8 15.5h6M8 18h3.5"/></g></svg></span><span class="tx">티켓 공지</span></a>
       </div>
       <div id="totBox"></div>
       <div class="cp">© 딕스Dix</div>
@@ -1720,7 +1725,7 @@
   function load(manual) {
     if (state.loading || !API_URL) return;
     if (navigator.onLine === false) { if (manual) toast("인터넷 연결을 확인해 주세요"); return; }   // 오프라인: 서버를 부르지 않음 (마지막 확인 시각은 그대로 · 다시 연결되면 바로 불러옴)
-    state.loading = true; updateStatus();
+    state.loading = true; state.quiet = !manual; state.loadT0 = Date.now(); updateStatus();   // quiet = 자동 새로고침 (알약을 조용히)
     var t0 = Date.now();
     callApi("getAll").then(function (d) { state.loading = false; setSkew(d, t0); var before = rcWait; onAll(d); if (before) rcDone(d, before); }, function (e) {
       state.loading = false;
@@ -2181,22 +2186,32 @@
       '<div class="dv-b' + (txt ? "" : " none") + '"><div class="dv-t">' + (txt ? linkify(txt) : "내용이 없어요") + "</div>" +
       (txt ? '<button type="button" class="dv-fold"><i class="dv-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></i><span>전체</span></button>' : "") + "</div>";
   }
-  function statusHtml() {
-    if (state.err && !state.loading) return "실패";
-    if (state.loading) return '<span class="dots"><i></i><i></i><i></i></span>';     // 받는 중: 점 세 개 (알약 폭은 그대로)
+  function statusHtml(busy) {
+    if (state.err && !busy) return "실패";
+    if (busy) return '<span class="dots"><i></i><i></i><i></i></span>';     // 받는 중: 점 세 개 (알약 폭은 그대로)
     return state.lastLoad ? ICON_OK + "<span>" + hhmm(state.lastLoad) + "</span>" : "";
   }
-  var wasLoading = false, okUntil = 0, okT = 0;
+  // 위 띠 상태 알약 (✓ 19:42 · 받는 중 점 세 개)
+  //  · 자동 새로고침(50초마다 · 다시 열 때)은 1.2초 안에 끝나면 알약 · 버튼을 아예 안 건드림 → 가만히 있어도 깜빡이던 것
+  //    (오래 걸릴 때만 점 세 개 · 직접 누른 새로고침은 예전처럼 바로 점 → ✓)
+  //  · 마지막으로 그린 글자를 기억해 비교 (예전엔 그려진 HTML 과 비교했는데 그림(svg)은 글자 모양이 달라져 늘 '다름' → 목록을 그릴 때마다 · 카드/티켓 바꿀 때마다 다시 그려 깜빡)
+  //  · 시각만 바뀔 때(19:42 → 19:43)는 숫자만 조용히 바꿈
+  var wasShown = false, okUntil = 0, okT = 0, qT = 0;
   function updateStatus() {
-    if (wasLoading && !state.loading && !state.err) { okUntil = Date.now() + 1500; clearTimeout(okT); okT = setTimeout(updateStatus, 1520); }   // 새로고침이 막 끝났으면 1.5초 동안 ✓
-    wasLoading = !!state.loading;
+    var busy = !!state.loading && !(state.quiet && Date.now() - (state.loadT0 || 0) < 1200);
+    if (state.loading && !busy) { clearTimeout(qT); qT = setTimeout(updateStatus, Math.max(30, 1210 - (Date.now() - state.loadT0))); }
+    if (wasShown && !state.loading && !state.err) { okUntil = Date.now() + 1500; clearTimeout(okT); okT = setTimeout(updateStatus, 1520); }   // 점이 보였던 새로고침이 막 끝났으면 1.5초 동안 ✓
+    wasShown = busy;
     var ok = !state.loading && Date.now() < okUntil;
-    Array.prototype.forEach.call(document.querySelectorAll(".band .rf"), function (rb) { rb.classList.toggle("spin", !!state.loading); rb.classList.toggle("ok", ok); });   // 큰 띠 · 알약 둘 다
+    Array.prototype.forEach.call(document.querySelectorAll(".band .rf"), function (rb) { rb.classList.toggle("spin", busy); rb.classList.toggle("ok", ok); });   // 큰 띠 · 알약 둘 다
     var el = document.querySelector(".band .status");
     if (!el) return;
-    var h = statusHtml(); if (el.innerHTML === h) return;                // 같은 내용이면 다시 안 그림 (깜빡임 방지)
-    el.innerHTML = h;
-    el.className = "status" + (state.err ? " err" : "");
+    var h = statusHtml(busy); if (el._h === h) return;
+    var tOld = !!el._h && el._h.indexOf(ICON_OK) === 0, tNew = h.indexOf(ICON_OK) === 0, sp = el.querySelector(":scope > span");
+    el._h = h;
+    if (tOld && tNew && sp) sp.textContent = hhmm(state.lastLoad);       // 시각만 바뀜: 숫자만
+    else el.innerHTML = h;
+    var cn = "status" + (state.err ? " err" : ""); if (el.className !== cn) el.className = cn;
   }
 
   // ---------- 화면 누르기 ----------
@@ -2878,7 +2893,8 @@
   function ttTips() {
     var touch = navigator.maxTouchPoints > 0 && !document.documentElement.classList.contains("pc");
     var tilt = touch && "DeviceMotionEvent" in window && !(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);   // 기울이기가 되는 폰 · 태블릿
-    return ["티켓을 막 흔들어 보셨나요?", touch ? "티켓을 양 옆으로 뜯어 보셨나요?" : "티켓 점선을 위에서 아래로 그어 보셨나요?", "티켓을 꾹 눌러 순서를 바꿔 보셨나요?"]
+    var w = cardB ? "카드" : "티켓", wo = cardB ? "카드를" : "티켓을";       // 카드 공지일 때: 낱말 · 긋는 방향(왼쪽 → 오른쪽)
+    return [wo + " 막 흔들어 보셨나요?", touch ? wo + " 양 옆으로 뜯어 보셨나요?" : w + " 점선을 " + (cardB ? "왼쪽에서 오른쪽으로" : "위에서 아래로") + " 그어 보셨나요?", wo + " 꾹 눌러 순서를 바꿔 보셨나요?"]
       .concat(tilt || !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) ? ["상단의 딕스 얼굴을 눌러 보셨나요?"] : [], ["좋은 하루 되실래요?"]);   // PC: 얼굴 = 마우스 스침 효과 켜고 끔
   }
   setInterval(function () {
@@ -3149,6 +3165,16 @@
   (function () {
     var tp = new Map(), el = null, d0 = 0, done = false;
     function parts() { return el ? [el.querySelector(".main"), el.querySelector(".stub")] : []; }
+    function spread(k) {                                                  // k = 벌어진 정도 (0 ~)
+      var ps = parts();
+      if (el && el.classList.contains("cb")) {                            // 카드형: 가로 점선 · 왼쪽부터 위아래로 벌어짐
+        if (ps[0]) ps[0].style.transform = "translateY(" + (-k * .06) + "px) rotate(" + (k * .08) + "deg)";
+        if (ps[1]) ps[1].style.transform = "translateY(" + (k * .06) + "px) rotate(" + (-k * .08) + "deg)";
+      } else {                                                            // 티켓: 세로 점선 · 좌우로 벌어짐
+        if (ps[0]) ps[0].style.transform = "translateX(" + (-k * .18) + "px) rotate(" + (-k * .04) + "deg)";
+        if (ps[1]) ps[1].style.transform = "translateX(" + (k * .18) + "px) rotate(" + (k * .06) + "deg)";
+      }
+    }
     function reset() { parts().forEach(function (p) { if (p) p.style.transform = ""; }); if (el) { el.classList.remove("tearing"); var tk = el.querySelector(".tack"); if (tk) tk.style.translate = ""; var cl = el.querySelector(".cutl"); if (cl) cl.remove(); var s0 = SW[el.getAttribute("data-id")]; if (s0) { s0.drag = false; swingRun(); } } el = null; tearOn = false; leaveFlush(); }   // 그만두면 압정도 제자리로
     $("main").addEventListener("pointerdown", function (e) {
       if (e.pointerType !== "touch" || editing) return;
@@ -3169,9 +3195,7 @@
       if (!tearOn || !el || done) return;
       var a = Array.from(tp.values()); if (a.length < 2) return;
       var ex = Math.max(0, Math.abs(a[0].x - a[1].x) - d0), k = Math.min(ex, 70);
-      var ps = parts();
-      if (ps[0]) ps[0].style.transform = "translateX(" + (-k * .18) + "px) rotate(" + (-k * .04) + "deg)";     // 벌릴수록 점선이 살짝 벌어짐
-      if (ps[1]) ps[1].style.transform = "translateX(" + (k * .18) + "px) rotate(" + (k * .06) + "deg)";
+      spread(k);                                                          // 벌릴수록 점선이 살짝 벌어짐
       var tk = el.querySelector(".tack"); if (tk) { tk.style.translate = "0 " + (-k * .1).toFixed(1) + "px"; tk.style.setProperty("--tty", (-k * .1).toFixed(1) + "px"); }   // 벌릴수록 압정이 조금씩 뽑혀 올라감
       if (ex > 70) { done = true; tearIt(el); }
       e.preventDefault();
@@ -3184,8 +3208,15 @@
     document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     // PC(마우스): 점선 위쪽을 누르고 아래로 그으면 → 그은 만큼 하얀 칼금 + 조금씩 벌어짐 → 끝까지 그으면 찢어짐
     //  · 중간에 떼거나 옆으로 벗어나면 제자리 · 점선 위쪽에서 누를 때는 꾹 누르기(순서 바꾸기) · 흔들기 안 함
+    //  · 카드형: 가로 점선의 왼쪽 끝(왼쪽 홈 옆)을 누르고 오른쪽으로 그음 · 자리 크기는 티켓과 같은 px (점선 위아래 18px · 길이 = 티켓 높이의 20%)
     var cut = null;
-    function cutZone(t, x, y) { var st = t.querySelector(".stub"); if (!st || t.classList.contains("cb")) return false; /* 카드형: 마우스 칼금은 없음 (두 손가락 찢기는 됨) */ var r = st.getBoundingClientRect(), tr = t.getBoundingClientRect(); return Math.abs(x - r.left) < 9 && y - tr.top < tr.height * .2; }   // 점선 위쪽 좁은 자리만 (가로 18px · 위 20%)
+    function cutLen() { return (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tk-h")) || 128) * .2; }
+    function cutZone(t, x, y) {
+      var st = t.querySelector(".stub"); if (!st) return false;
+      var r = st.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      if (t.classList.contains("cb")) return Math.abs(y - r.top) < 9 && x - tr.left < cutLen();   // 카드형: 점선 왼쪽 끝 좁은 자리만
+      return Math.abs(x - r.left) < 9 && y - tr.top < tr.height * .2;     // 티켓: 점선 위쪽 좁은 자리만 (가로 18px · 위 20%)
+    }
     window.dxCutZone = cutZone;                                             // 마우스 모양(가위 자리 = 십자) 표시용
     function cutStop() { if (!cut) return; var c = cut; cut = null; if (!done) { reset(); if (c.moved) swingNoClick = Date.now() + 300; } }
     $("main").addEventListener("pointerdown", function (e) {
@@ -3194,21 +3225,20 @@
       clearTimeout(edPress && edPress.t); edPress = null;
       el = t; done = false; tearOn = true;
       var s = swingOf(el.getAttribute("data-id")); s.drag = true; s.v = 0;     // 긋는 동안: 지금 기운 그대로 멈춤
-      var st = el.querySelector(".stub"), ln = document.createElement("i"); ln.className = "cutl"; ln.style.left = st.offsetLeft + "px"; el.appendChild(ln);
+      var cb = el.classList.contains("cb"), st = el.querySelector(".stub"), ln = document.createElement("i"); ln.className = "cutl"; if (!cb) ln.style.left = st.offsetLeft + "px"; el.appendChild(ln);
       var tr = el.getBoundingClientRect();
-      cut = { pid: e.pointerId, x: e.clientX, y: e.clientY, top: tr.top, h: tr.height, ln: ln, moved: false };
+      cut = { pid: e.pointerId, x: e.clientX, y: e.clientY, top: tr.top, h: tr.height, left: tr.left, w: tr.width, cb: cb, ln: ln, moved: false };
       e.preventDefault();
     }, true);
     document.addEventListener("pointermove", function (e) {
       if (!cut || e.pointerId !== cut.pid || done) return;
-      if (Math.abs(e.clientX - cut.x) > 34 || e.clientY < cut.y - 24) { cutStop(); return; }   // 옆으로 벗어나거나 위로 = 그만
-      if (!cut.moved && e.clientY - cut.y > 5) { cut.moved = true; el.classList.add("tearing"); }
+      var a = cut.cb ? e.clientX - cut.x : e.clientY - cut.y, side = cut.cb ? e.clientY - cut.y : e.clientX - cut.x;   // a = 긋는 방향 (티켓 ↓ · 카드 →)
+      if (Math.abs(side) > 34 || a < -24) { cutStop(); return; }         // 옆으로 벗어나거나 거꾸로 = 그만
+      if (!cut.moved && a > 5) { cut.moved = true; el.classList.add("tearing"); }
       if (!cut.moved) return;
-      var p = Math.max(0, Math.min(1, (e.clientY - cut.top) / (cut.h * .9))), k = 26 * p;
-      cut.ln.style.height = (p * 100).toFixed(1) + "%";
-      var ps = parts();
-      if (ps[0]) ps[0].style.transform = "translateX(" + (-k * .18) + "px) rotate(" + (-k * .04) + "deg)";
-      if (ps[1]) ps[1].style.transform = "translateX(" + (k * .18) + "px) rotate(" + (k * .06) + "deg)";
+      var p = Math.max(0, Math.min(1, cut.cb ? (e.clientX - cut.left) / (cut.w * .9) : (e.clientY - cut.top) / (cut.h * .9))), k = 26 * p;
+      cut.ln.style[cut.cb ? "width" : "height"] = (p * 100).toFixed(1) + "%";
+      spread(k);
       var tk = el.querySelector(".tack"); if (tk) { tk.style.translate = "0 " + (-k * .1).toFixed(1) + "px"; tk.style.setProperty("--tty", (-k * .1).toFixed(1) + "px"); }
       if (p >= 1) { done = true; cut = null; tearIt(el); }
       e.preventDefault();
@@ -3260,7 +3290,7 @@
     antUi(); toast(off ? "더듬이를 껐습니다 (왜요..?)" : "더듬이를 켰습니다");
   };
   // 카드 모양 바꾸기 (티켓형 ↔ 카드형): 테마 버튼처럼 누를 때마다 바뀜 · 이 기기에 기억
-  function cvUi() { $("cvTg").setAttribute("aria-pressed", cardB ? "true" : "false"); $("cvTg").querySelector(".tx").textContent = cardB ? "카드형" : "티켓형"; }
+  function cvUi() { $("cvTg").setAttribute("aria-pressed", cardB ? "true" : "false"); $("cvTg").querySelector(".tx").textContent = cardB ? "카드 공지" : "티켓 공지"; }
   cvUi();
   $("cvTg").onclick = function (e) {
     e.preventDefault();
@@ -3269,7 +3299,7 @@
     document.documentElement.classList.toggle("cardB", cardB);
     try { localStorage.setItem(VIEW_KEY, cardB ? "card" : "ticket"); } catch (x) {}
     var b = this; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip");
-    cvUi(); renderList(true); toast(cardB ? "카드형으로 바꿨습니다" : "티켓형으로 바꿨습니다");
+    cvUi(); renderList(true); toast(cardB ? "카드 공지로 바꿨습니다" : "티켓 공지로 바꿨습니다");
   };
   function snsApply(keys) {
     var row = document.querySelector(".sns .row"); if (!row || !keys) return;
@@ -3635,7 +3665,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "카드형 사진 · 공유 주소 첫 화면 정리 (12. 14)";
+  var UPD_NOTE = "상태 깜빡임 수정 · 카드 공지 PC 찢기 (12. 14)";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
