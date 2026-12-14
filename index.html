@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.14e";</script>
+<script>var APP_VERSION = "2026.12.14f";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 카드 모양(티켓형 · 카드형) · 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -1155,30 +1155,34 @@
   .tk.cb.nophoto { --seam: 63px; }
   .tk.cb::before { left: 3px; right: 3px; top: auto; height: 46px; bottom: -6px; border-radius: 0 0 20px 20px; background: rgba(30, 6, 26, .5); -webkit-mask: none; mask: none; }   /* 아래 두툼한 그림자 (구멍 자리는 안 덮음) */
   .tk.cb .main, .tk.cb .stub { position: relative; overflow: visible; -webkit-clip-path: none; clip-path: none; container-type: normal; display: block; }
-  .tk.cb .main { padding: 8px 8px 8px;   /* 사진 아래도 8px 띄움 (점선에 안 붙게) */ border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: repeating-linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px 5px) 10px 100% / calc(100% - 20px) 1px no-repeat, linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
-    -webkit-mask: radial-gradient(circle at 0 100%, #0000 7px, #000 7.5px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 7px, #000 7.5px) right top / 51% 100% no-repeat;
-    mask: radial-gradient(circle at 0 100%, #0000 7px, #000 7.5px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 7px, #000 7.5px) right top / 51% 100% no-repeat; }
-  .tk.cb .stub { padding: 13px 14px 15px 15px; min-height: 84px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
-    background: repeating-linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px 5px) 10px 0 / calc(100% - 20px) 1px no-repeat, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%);   /* 떼는 점선: 홈에서 홈까지 · 위 조각 아래 1px + 아래 조각 위 1px = 점선 한 줄 (찢으면 양쪽에 반씩 남음) */
-    -webkit-mask: radial-gradient(circle at 0 0, #0000 7px, #000 7.5px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 7px, #000 7.5px) right top / 51% 100% no-repeat;
-    mask: radial-gradient(circle at 0 0, #0000 7px, #000 7.5px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 7px, #000 7.5px) right top / 51% 100% no-repeat; }
+  .tk.cb .main { padding: 8px 8px 8px;   /* 사진 아래도 8px 띄움 (점선에 안 붙게) */ border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: repeating-linear-gradient(90deg, var(--hd) 0 3px, transparent 3px 5px) 6px 100% / calc(100% - 12px) 1px no-repeat, linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+    -webkit-mask: radial-gradient(circle at 1.5px 100%, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 1.5px 100%, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
+  .tk.cb .stub { padding: 9px 14px 10px 15px; min-height: 74px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
+    background: repeating-linear-gradient(90deg, var(--hd) 0 3px, transparent 3px 5px) 6px 0 / calc(100% - 12px) 1px no-repeat, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%);   /* 떼는 점선: 홈에서 홈까지 · 위 조각 아래 1px + 아래 조각 위 1px = 점선 한 줄 (찢으면 양쪽에 반씩 남음) */
+    -webkit-mask: radial-gradient(circle at 1.5px 0, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 1.5px 0, #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
   .tk.cb .main::before, .tk.cb .stub::before { -webkit-clip-path: none; clip-path: none; border-radius: inherit; }   /* 마름모 무늬 (원래 티켓과 같은 무늬) */
   .tk.cb .main::after { border-radius: 17px 17px 0 0; height: 30%; }
   .tk.cb .stub::after { content: none; }
   .tk.cb .vh, .tk.cb .stub .sbg { display: none; }
-  /* 양옆 홈 = 티켓 홈처럼 테두리가 안으로 파고드는 반원 (카드 테두리와 한 줄로 이어짐)
-     · 카드 두 조각 · 흰 겉선 · 도는 빛 · 반짝임에서 같은 자리(카드 바깥 모서리 · 점선 높이)를 반지름 7px 로 파냄 → 뒤 배경이 비침
-     · 그 둘레에 카드 테두리와 같은 3px 반원 선(.ntc · 카드 안쪽 절반만 보임) · 즐겨찾기면 테두리와 같은 무지개
-     · 흰 겉선(NEW) · 도는 빛도 4px 바깥에서 같은 반원을 따라 돎 */
-  .tk.cb .ntc { position: absolute; top: calc(var(--seam) - 10px); width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--edge); pointer-events: none; }
-  .tk.cb .ntc.l { left: -10px; -webkit-clip-path: inset(-1px -1px -1px 50%); clip-path: inset(-1px -1px -1px 50%); }   /* 카드 안쪽 반만 */
-  .tk.cb .ntc.r { right: -10px; -webkit-clip-path: inset(-1px 50% -1px -1px); clip-path: inset(-1px 50% -1px -1px); }
+  /* 홈 테두리: 가운데가 비어 있는 고리 (지름 14px · 카드 테두리와 같은 3px · 같은 색) · 중심 = 점선 한가운데 · 반은 카드 밖으로
+     · 구멍(반지름 5.5px)은 고리 띠(4 ~ 7px) 안에 끝남 → 고리 안쪽으로 뒤 배경이 비침 · 즐겨찾기: 카드 테두리와 같은 무지개 */
+  .tk.cb .ntc { position: absolute; top: calc(var(--seam) - 7px); width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--edge); pointer-events: none; }
+  .tk.cb .ntc.l { left: -5.5px; } .tk.cb .ntc.r { right: -5.5px; }
   .tk.cb.mk .ntc { border-color: transparent; }
   .tk.cb.mk .ntc::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; animation: mkSpin 3.6s linear infinite;
-    -webkit-mask: radial-gradient(circle, #0000 6.6px, #000 7px); mask: radial-gradient(circle, #0000 6.6px, #000 7px); }
-  .tk.cb.mk .ntc.l::after { background: conic-gradient(from var(--mkA) at calc(50cqw + 10px) 10px, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }   /* 무지개 중심 = 카드 가운데 · 점선 높이 (테두리와 같은 색이 이어짐) */
-  .tk.cb.mk .ntc.r::after { background: conic-gradient(from var(--mkA) at calc(10px - 50cqw) 10px, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }
+    -webkit-mask: radial-gradient(circle, #0000 3.6px, #000 4px); mask: radial-gradient(circle, #0000 3.6px, #000 4px); }
+  .tk.cb.mk .ntc.l::after { background: conic-gradient(from var(--mkA) at calc(50cqw + 5.5px) 7px, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }   /* 무지개 중심 = 카드 가운데 · 점선 높이 */
+  .tk.cb.mk .ntc.r::after { background: conic-gradient(from var(--mkA) at calc(8.5px - 50cqw) 7px, #ff6fa8, #ffd24a, #b06bff, #ff6fa8); }
   .tk.cb.tearing .ntc, .tk.cb.torn .ntc { display: none; }
+  /* 가운데 점선: 평소엔 카드 위에 한 줄(.pf)로 그림 (위 · 아래 조각에 반씩 그리면 휴대폰 배율에서 점이 어긋나 보였음)
+     · 찢기 시작하면 한 줄은 숨기고 두 조각에 반씩(--hd) → 찢긴 양쪽에 반쪽 점선이 남음 */
+  .tk.cb .main, .tk.cb .stub { --hd: transparent; }
+  .tk.cb.tearing .main, .tk.cb.tearing .stub, .tk.cb.torn .main, .tk.cb.torn .stub { --hd: var(--tdash); }
+  .tk.cb .pf { position: absolute; z-index: 4; left: 9px; right: 9px; top: calc(var(--seam) - 1px); height: 2px; pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px 5px); }
+  .tk.cb.tearing .pf, .tk.cb.torn .pf { display: none; }
   .tk.cb .main > .hole { left: calc(50% - 2.5px); top: 2px; }
   /* 사진 (16:9 = 섬네일 원본 비율 → 잘리지 않음) */
   .tk.cb .ph { position: relative; inset: auto; z-index: 0; width: auto !important; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; -webkit-mask: none; mask: none;
@@ -1197,22 +1201,27 @@
   /* 아래 칸: 왼쪽 제목 · 점선 · 부제목(한 줄) | 오른쪽 도장(아래 작은 아이콘 3개) + 딕스 얼굴 · 세로 가운데 */
   .tk.cb .tt { position: relative; left: auto; top: auto; right: auto; display: block; margin-right: 102px; padding: 0 2px 8px 1px; font-size: 18px; line-height: 1.2; }
   .tk.cb .tt::after { left: 1px; width: calc(100% - 2px); }   /* 제목 밑 점선: 글자 칸 끝까지 */
-  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 12px 102px 0 1px;   /* 제목 · 점선만 5px 위로 (부제목은 제자리) */ font-size: 13px; line-height: 1.45; -webkit-line-clamp: 1; }
+  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 10px 102px 0 1px; font-size: 13px; line-height: 1.45; -webkit-line-clamp: 1; }
   .tk.cb .fc { left: auto; right: 12px; top: calc(50% - 24px); width: 48px; height: 48px; z-index: 4; }
   .tk.cb .md { left: auto; top: calc(50% - 27px); right: 72px; width: 36px; }
   .tk.cb .md svg { width: 36px; height: 36px; }
   .tk.cb .mi { left: auto; top: calc(50% + 13px); right: 69.5px; width: 41px; height: 13px; justify-content: center; gap: 1px; }
-  /* 흰 빛(안 읽음) · 흰 줄기 · 반짝 쓸기: 둥근 카드 모양 + 같은 자리 구멍 */
-  .tk.cb.unread::after, .tk.cb .gl { inset: -4px; border-radius: 24px; -webkit-clip-path: none; clip-path: none;
-    -webkit-mask: radial-gradient(circle at 4px calc(4px + var(--seam)), #0000 3px, #000 3.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 4px) calc(4px + var(--seam)), #0000 3px, #000 3.5px) right top / 51% 100% no-repeat;
-    mask: radial-gradient(circle at 4px calc(4px + var(--seam)), #0000 3px, #000 3.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 4px) calc(4px + var(--seam)), #0000 3px, #000 3.5px) right top / 51% 100% no-repeat; }
+  /* 흰 겉선(안 읽음) · 도는 빛: 하나의 테두리 모양 = 둥근 카드(4px 바깥) + 고리 둘레 원(4px 바깥) · 고리 안쪽 구멍은 비움
+     · 예전엔 카드 겉선과 고리 겉선을 따로 그려서 겹친 곳이 두 배로 진했음 → 이제 한 겹 (같은 밝기로 이어짐) · 도는 빛도 고리 둘레를 따라 돎
+     · 상자는 카드보다 10px 크게 (고리 바깥 4px 까지 담음) · 둥근 모서리는 가림막 조각들로 만듦 */
+  .tk.cb { --cbU: linear-gradient(#000 0 0) 30px 6px / calc(100% - 60px) calc(100% - 12px) no-repeat, linear-gradient(#000 0 0) 6px 30px / calc(100% - 12px) calc(100% - 60px) no-repeat, radial-gradient(circle at 30px 30px, #000 23.6px, #0000 24px), radial-gradient(circle at calc(100% - 30px) 30px, #000 23.6px, #0000 24px), radial-gradient(circle at 30px calc(100% - 30px), #000 23.6px, #0000 24px), radial-gradient(circle at calc(100% - 30px) calc(100% - 30px), #000 23.6px, #0000 24px), radial-gradient(circle at 11.5px calc(10px + var(--seam)), #000 10.6px, #0000 11px), radial-gradient(circle at calc(100% - 11.5px) calc(10px + var(--seam)), #000 10.6px, #0000 11px); }
+  .tk.cb.unread::after { inset: -10px; border-radius: 0; -webkit-clip-path: none; clip-path: none; background: radial-gradient(circle at 11.5px calc(10px + var(--seam)), #0000 5.5px, #fff 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 11.5px) calc(10px + var(--seam)), #0000 5.5px, #fff 6px) right top / 51% 100% no-repeat;
+    -webkit-mask: var(--cbU); mask: var(--cbU); }
+  .tk.cb .gl { inset: -10px; border-radius: 0; overflow: visible; -webkit-clip-path: none; clip-path: none;
+    -webkit-mask: radial-gradient(circle at 11.5px calc(10px + var(--seam)), #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 11.5px) calc(10px + var(--seam)), #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; mask: radial-gradient(circle at 11.5px calc(10px + var(--seam)), #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 11.5px) calc(10px + var(--seam)), #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
+  .tk.cb .gl .glw { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--cbU); mask: var(--cbU); }
   .tk.cb .shw { inset: 0; border-radius: 20px; -webkit-clip-path: none; clip-path: none;
-    -webkit-mask: radial-gradient(circle at 0 var(--seam), #0000 7px, #000 7.5px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% var(--seam), #0000 7px, #000 7.5px) right top / 51% 100% no-repeat;
-    mask: radial-gradient(circle at 0 var(--seam), #0000 7px, #000 7.5px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% var(--seam), #0000 7px, #000 7.5px) right top / 51% 100% no-repeat; }
+    -webkit-mask: radial-gradient(circle at 1.5px var(--seam), #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) var(--seam), #0000 5.5px, #000 6px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 1.5px var(--seam), #0000 5.5px, #000 6px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) var(--seam), #0000 5.5px, #000 6px) right top / 51% 100% no-repeat; }
   .tk.cb .sh { opacity: .6; }
   /* 즐겨찾기(MARK): 두 조각 테두리가 무지개로 돎 (점선 자리를 축으로 → 이음새에서 색이 맞음) */
-  .tk.cb.mk .main { border-color: transparent; background: repeating-linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px 5px) 10px 100% / calc(100% - 20px) 1px no-repeat padding-box, linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 100%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
-  .tk.cb.mk .stub { border-color: transparent; background: repeating-linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px 5px) 10px 0 / calc(100% - 20px) 1px no-repeat padding-box, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
+  .tk.cb.mk .main { border-color: transparent; background: repeating-linear-gradient(90deg, var(--hd) 0 3px, transparent 3px 5px) 6px 100% / calc(100% - 12px) 1px no-repeat padding-box, linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 100%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
+  .tk.cb.mk .stub { border-color: transparent; background: repeating-linear-gradient(90deg, var(--hd) 0 3px, transparent 3px 5px) 6px 0 / calc(100% - 12px) 1px no-repeat padding-box, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
   .tk.cb:focus-visible { border-radius: 20px; }
   @media (prefers-reduced-motion: reduce) { html:not(.pc) .tk.cb.mk .main, html:not(.pc) .tk.cb.mk .stub, html:not(.pc) .tk.cb .cap i, html:not(.pc) .tk.cb.mk .ntc::after { animation: none !important; } }
   /* 찢기 (카드형): 점선을 따라 왼쪽부터 벌어짐 (위 조각은 오른쪽 아래 · 아래 조각은 오른쪽 위를 축으로) · PC 칼금은 가로 */
@@ -2156,8 +2165,8 @@
         (n.sum ? '<div class="ex">' + marks(esc(n.sum)) + "</div>" : "") +
         '<img class="fc" src="' + faceOf(n) + '" alt="">' + medalHtml(n) +
       "</div>" +
-      (nw ? '<span class="shw"><i class="sh"></i></span><span class="gl"><i></i></span>' : "") +
-      '<i class="ntc l"></i><i class="ntc r"></i>' +
+      (nw ? '<span class="shw"><i class="sh"></i></span><span class="gl"><b class="glw"><i></i></b></span>' : "") +
+      '<i class="pf"></i><i class="ntc l"></i><i class="ntc r"></i>' +
       "</div>";
   }
   function ticketHtml(n) {
@@ -3674,7 +3683,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "카드 공지 홈 모양 · 점선 정리 (12. 14)";
+  var UPD_NOTE = "카드 공지 겉선 · 점선 정리 (12. 14)";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
