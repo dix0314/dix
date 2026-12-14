@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.13a";</script>
+<script>var APP_VERSION = "2026.12.14a";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 카드 모양(티켓형 · 카드형) · 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -24,14 +24,14 @@
     try { if (!localStorage.getItem("notice_cache_v1")) h.classList.add("skel"); } catch (e) { h.classList.add("skel"); }
     try { if (localStorage.getItem("notice_view_v1") === "card") h.classList.add("cardB"); } catch (e) {}
   })(document.documentElement);
-  // 뼈대 목록 (NEWS 제목 + 티켓 2장): 진짜 티켓과 같은 칸 · 같은 모양 · 글자 자리만 회색 막대 (.tks 가 아니라 .skl 안 → 티켓용 스크립트가 건드리지 않음)
+  // 뼈대 목록 (NEWS 제목 + 티켓 2장): 진짜 티켓과 같은 칸 · 같은 모양 · 제목 · 부제목 · 남은 시간 · 얼굴 · 도장 자리만 회색 (.tks 가 아니라 .skl 안 → 티켓용 스크립트가 건드리지 않음)
+  //  · 카드형 뼈대는 없음: 카드형으로 바꾼 사람은 이미 목록이 저장돼 있어 뼈대를 볼 일이 없음
   window.dixSkel = function () {
-    var b = document.documentElement.classList.contains("cardB"), st = 'style="--c1:#5b2c56;--c2:#4a2246;--edge:#6f3a68;--s1:#5b2c56;--s2:#4a2246"', one;
-    if (b) one = '<div class="tk cb sk" ' + st + '><div class="main"><div class="ph"></div></div><div class="stub"><i class="sk1"></i><i class="sk2"></i><i class="sk3"></i><i class="skf"></i></div></div>';
-    else one = '<div class="tk sk" ' + st + '><div class="main"><i class="vh"></i><i class="sk1"></i><i class="sk2"></i><i class="sk3"></i><i class="skc"></i></div>' +
-      '<div class="stub"><i class="sbg"></i><i class="vh"></i><i class="skf"></i><i class="skm"></i></div></div>';
+    var one = '<div class="tk sk" style="--c1:#5b2c56;--c2:#4a2246;--edge:#6f3a68;--s1:#5b2c56;--s2:#4a2246"><div class="main"><i class="vh"></i><i class="sk1"></i><i class="sk2"></i><i class="skc"></i></div>' +
+      '<div class="stub"><i class="sbg"></i><i class="vh"></i><i class="skf fc"></i><i class="skd md"></i><i class="ski mi"><b></b><b></b><b></b></i></div></div>';
     return '<div class="sec"><span class="st chunky">NEWS<b class="skb"></b></span></div><div class="skl" aria-label="공지를 불러오는 중" role="status">' + one + one + "</div>";
   };
+
 </script>
 <script>
   // ---------- 티켓 모양 (여기 숫자만 바꾸면 됨) ----------
@@ -1107,101 +1107,103 @@
   @keyframes skSh { from { background-position: 120% 0; } to { background-position: -120% 0; } }
   .skl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 16px; padding: 6px 0 10px; pointer-events: none; }
   html.wideview .skl { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
-  html.cardB .skl { gap: 26px 16px; }
-  html.wideview.cardB .skl { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
   .skl .tk { cursor: default; animation: skIn .3s ease-out both; }
   .skl .tk + .tk { animation-delay: .08s; }
   @keyframes skIn { from { opacity: 0; } to { opacity: 1; } }
-  .skl i[class^="sk"], .sec .skb, .tk.cb.sk .ph {
+  .skl i[class^="sk"], .sec .skb, .tk.sk .ski b, .tk.sk .skd::after {
     background: linear-gradient(100deg, rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .24) 50%, rgba(255, 255, 255, .1) 70%) 0 0 / 250% 100%;
     animation: skSh 1.4s linear infinite; }
   .skl i[class^="sk"] { position: absolute; z-index: 2; display: block; border-radius: 7px; }
   .tk.sk .sk1 { left: 16px; top: 16px; width: 58%; height: 18px; }
   .tk.sk .sk2 { left: 16px; top: 51px; width: 44%; height: 11px; border-radius: 5px; }
-  .tk.sk .sk3 { left: 16px; top: 69px; width: 30%; height: 11px; border-radius: 5px; }
   .tk.sk .skc { left: 10px; bottom: 9px; width: 96px; height: 26px; border-radius: 999px; }
-  .tk.sk .skf { left: calc(50% - 3px - 28px); top: calc(50% - 46px); width: 56px; height: 56px; border-radius: 50%; }
-  .tk.sk .skm { left: calc(50% - 3px - 34px); top: calc(50% + 22px); width: 68px; height: 14px; border-radius: 999px; }
+  /* 떼는 칸: 진짜 티켓과 같은 자리 (얼굴 = .fc · 도장 = .md · 아이콘 3개 = .mi 규칙을 그대로 씀) */
+  .tk.sk .skf { border-radius: 50%; filter: none; }
+  .tk.sk .skd { height: auto; aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; border: 2px dashed rgba(255, 255, 255, .2); background: none; animation: none; }
+  .tk.sk .skd::after { content: ''; position: absolute; inset: 28%; border-radius: 50%; }
+  .tk.sk .ski { display: flex; background: none; animation: none; border-radius: 0; }
+  .tk.sk .ski b { flex: none; width: 12px; height: 12px; border-radius: 50%; }
   .sec .skb { display: inline-block; width: 19px; height: 19px; padding: 0; border-radius: 10px; box-shadow: none; }
   /* SNS 버튼: 진짜 버튼 위에 회색 막을 씌웠다가 불러오면 스르륵 걷힘 (버튼 순서 · 자리는 그대로라 화면이 안 튐) */
   .sns .row a span.b { position: relative; }
   .sns .row a span.b::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
     background: linear-gradient(100deg, #5a2b55 30%, #6e3a68 50%, #5a2b55 70%) 0 0 / 250% 100%; }
-  .sns .row a .tx, .sns .row a > span:not(.b) { transition: color .35s, background-color .35s; border-radius: 5px; }
+  .sns .row a > span:not(.b) { transition: color .35s; }
   html.skel .sns .row a { pointer-events: none; }
   html.skel .sns .row a span.b { box-shadow: none; }
   html.skel .sns .row a span.b::after { opacity: 1; animation: skSh 1.4s linear infinite; }
-  html.skel .sns .row a > span:not(.b) { color: transparent; background-color: #5a2b55; }
+  html.skel .sns .row a > span:not(.b) { color: transparent; }   /* 글자 자리는 비워 둠 (막대 없음) */
+
+  /* 재접속 알림: 일반 알림(.tst)과 같은 모양 · 같은 자리 · 글자 왼쪽에 아이콘만 더 (확인 중엔 빙글) */
+  .tst.rc { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .tst.rc .ti { flex: none; display: flex; width: 17px; height: 17px; color: var(--hot); }
+  .tst.rc .ti svg { width: 17px; height: 17px; }
+  .tst.rc.ing .ti svg { animation: spn .9s linear infinite; }
+  .tst.rc.got .ti { color: var(--gold); }
 
   /* =============================================================
-     재접속 알림: 앱을 다시 열면 위에 작은 알약 '새로운 공지가 있는지 확인 중입니다.' → 결과로 바뀌고 사라짐
-     ============================================================= */
-  .upd.rcn { top: calc(10px + env(safe-area-inset-top)); z-index: 89; padding: 9px 18px 9px 11px; gap: 9px; }
-  .upd.rcn .ui { width: 22px; height: 22px; color: var(--hot); }
-  .upd.rcn .ui svg { width: 22px; height: 22px; }
-  .upd.rcn.ing .ui svg { animation: spn .9s linear infinite; }
-  .upd.rcn.got .ui { color: var(--gold); }
-  .upd.rcn b { font: 700 13.5px/1.25 var(--font-body); }
-
-  /* =============================================================
-     카드형 (교체 버튼으로 티켓형 ↔ 카드형) · 위 사진 + 점선(양옆 둥근 홈) + 아래 제목 · 부제목
-     · 사진 위: 이미지 설명(C 3줄) 왼쪽 아래 · 남은 시간 왼쪽 위 · NEW 오른쪽 위 · 아래 칸: 딕스 얼굴 + 도장 (원래 티켓에 있던 것만)
+     카드형 (교체 버튼으로 티켓형 ↔ 카드형) · 위 사진(2:1) + 가로 점선(양옆 뚫린 홈) + 아래 제목 · 부제목 | 도장 · 딕스 얼굴
+     · 사진 위: 남은 시간 왼쪽 위 · NEW 오른쪽 위 · 이미지 설명(C 3줄) 왼쪽 아래 (원래 티켓에 있던 것만)
      · 흔들기 · 꾹 눌러 순서 바꾸기 · 두 손가락 찢기(위 · 아래 조각) · 떨어뜨리기 · 즐겨찾기 무지개 테두리는 그대로
+     · 양옆 홈 = 정말 뚫린 구멍 (뒤 배경이 비침): 두 조각 · 흰 빛 · 흰 줄기 · 반짝임에 같은 자리 구멍을 냄
+       점선 높이(--seam) = 위 테두리 + 사진 둘레 + 사진 높이(카드 폭 기준 2:1) → 카드 폭(100cqw)만으로 계산
      ============================================================= */
-  html.cardB .tks { gap: 30px 16px; }
-  html.wideview.cardB .tks { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-  .tk.cb { display: block; height: auto; border-radius: 24px; transform-origin: 50% 8px; }   /* 카드 바탕 · 테두리는 두 조각(.main 위 · .stub 아래)이 각자 (찢으면 각 조각에 붙어 감 · 안 읽음 흰 빛보다 위에) */
-  .tk.cb::before { left: 0; right: 0; top: 10px; bottom: -7px; border-radius: 24px; background: rgba(30, 6, 26, .5); -webkit-mask: none; mask: none; }   /* 아래로 두툼한 그림자 (스크린샷처럼) */
-  .tk.cb .main, .tk.cb .stub { position: relative; overflow: visible; border: 0; border-radius: 0; background: none; -webkit-mask: none; mask: none; -webkit-clip-path: none; clip-path: none; container-type: normal; display: block; }
-  .tk.cb .main { padding: 11px 11px 0; border: 3px solid var(--edge); border-bottom: 0; border-radius: 24px 24px 0 0; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
-  .tk.cb .stub { padding: 17px 18px 16px; min-height: 127px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 24px 24px;
-    background: repeating-linear-gradient(90deg, var(--tdash) 0 7px, transparent 7px 12px) 26px 0 / calc(100% - 52px) 2px no-repeat, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%); }   /* 떼는 점선 (가로) */
+  html.cardB .tks { gap: 24px 16px; }
+  html.wideview.cardB .tks { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+  .tk.cb { --seam: calc(11px + (100cqw - 22px) / 2); display: block; height: auto; border-radius: 20px; transform-origin: 50% 8px; }
+  .tk.cb.nophoto { --seam: 55px; }
+  .tk.cb::before { left: 3px; right: 3px; top: auto; height: 46px; bottom: -6px; border-radius: 0 0 20px 20px; background: rgba(30, 6, 26, .5); -webkit-mask: none; mask: none; }   /* 아래 두툼한 그림자 (구멍 자리는 안 덮음) */
+  .tk.cb .main, .tk.cb .stub { position: relative; overflow: visible; -webkit-clip-path: none; clip-path: none; container-type: normal; display: block; }
+  .tk.cb .main { padding: 8px 8px 0; border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+    -webkit-mask: radial-gradient(circle at 1.5px 100%, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 1.5px 100%, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
+  .tk.cb .stub { padding: 11px 14px 12px 15px; min-height: 72px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
+    background: repeating-linear-gradient(90deg, var(--tdash) 0 6px, transparent 6px 11px) 9px 0 / calc(100% - 18px) 2px no-repeat, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%);   /* 떼는 점선: 홈에서 홈까지 */
+    -webkit-mask: radial-gradient(circle at 1.5px 0, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 1.5px 0, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
   .tk.cb .main::before, .tk.cb .stub::before { -webkit-clip-path: none; clip-path: none; border-radius: inherit; }   /* 마름모 무늬 (원래 티켓과 같은 무늬) */
-  .tk.cb .main::after { border-radius: 21px 21px 0 0; height: 30%; }
+  .tk.cb .main::after { border-radius: 17px 17px 0 0; height: 30%; }
   .tk.cb .stub::after { content: none; }
   .tk.cb .vh, .tk.cb .stub .sbg { display: none; }
-  /* 점선 양 끝의 둥근 홈: 배경색 동그라미 + 카드 테두리색 테 (카드 밖으로 반쯤) */
-  .tk.cb .ntc { position: absolute; z-index: 3; top: -14.5px; width: 23px; height: 23px; border-radius: 50%; background: var(--bg); border: 3px solid var(--edge); pointer-events: none; }
-  .tk.cb .ntc.l { left: -16px; } .tk.cb .ntc.r { right: -16px; }
-  .tk.cb .sh { opacity: .6; }
+  /* 홈 테두리: 가운데가 비어 있는 고리 (구멍 가장자리를 덮음 · 반은 카드 밖으로) · 찢는 동안은 숨김 */
+  .tk.cb .ntc { position: absolute; z-index: 5; top: calc(var(--seam) - 9px); width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--edge); pointer-events: none; }
+  .tk.cb .ntc.l { left: -7.5px; } .tk.cb .ntc.r { right: -7.5px; }
   .tk.cb.mk .ntc { border-color: #ffb3d1; }
-  .tk.cb .main > .hole { left: calc(50% - 2.5px); top: 3px; }
-  /* 사진 */
-  .tk.cb .ph { position: relative; inset: auto; z-index: 0; width: auto !important; aspect-ratio: 16 / 9; border-radius: 15px; overflow: hidden; -webkit-mask: none; mask: none;
+  .tk.cb.tearing .ntc, .tk.cb.torn .ntc { display: none; }
+  .tk.cb .main > .hole { left: calc(50% - 2.5px); top: 2px; }
+  /* 사진 (2:1) */
+  .tk.cb .ph { position: relative; inset: auto; z-index: 0; width: auto !important; aspect-ratio: 2 / 1; border-radius: 12px; overflow: hidden; -webkit-mask: none; mask: none;
     background: rgba(25, 4, 21, .35); box-shadow: 0 0 0 2px rgba(25, 4, 21, .5), inset 0 0 0 1px rgba(255, 255, 255, .08); }
-  .tk.cb .ph::after { background: linear-gradient(to top, rgba(20, 3, 17, .55) 0%, transparent 40%), linear-gradient(to bottom, rgba(20, 3, 17, .35) 0%, transparent 28%); opacity: 1; border-radius: inherit; }
+  .tk.cb .ph::after { background: linear-gradient(to top, rgba(20, 3, 17, .5) 0%, transparent 38%), linear-gradient(to bottom, rgba(20, 3, 17, .3) 0%, transparent 26%); opacity: 1; border-radius: inherit; }
   .tk.cb .ph.ph0 { display: flex; padding: 0; }
   .tk.cb .ph.ph0 .ldc { margin-top: 0; }
-  .tk.cb.nophoto .ph { aspect-ratio: auto; height: 50px; }   /* 사진 없는 공지: 얇은 띠 (남은 시간 · NEW 자리) */
-  .tk.cb .cap { position: absolute; z-index: 2; left: 23px; bottom: 11px; max-width: calc(100% - 46px); display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 10px; box-sizing: border-box;
-    border-radius: 9px; background: rgba(28, 6, 24, .78); box-shadow: inset 0 0 0 1px rgba(255, 210, 74, .35); color: #ffd24a; font: 700 12.5px/1 var(--font-body); white-space: nowrap; }
+  .tk.cb.nophoto .ph { aspect-ratio: auto; height: 44px; }   /* 사진 없는 공지: 얇은 띠 (남은 시간 · NEW 자리) */
+  .tk.cb .cap { position: absolute; z-index: 2; left: 15px; bottom: 7px; max-width: calc(100% - 30px); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 9px; box-sizing: border-box;
+    border-radius: 8px; background: rgba(28, 6, 24, .78); box-shadow: inset 0 0 0 1px rgba(255, 210, 74, .35); color: #ffd24a; font: 700 11.5px/1 var(--font-body); white-space: nowrap; }
   .tk.cb .cap span { overflow: hidden; text-overflow: ellipsis; }
-  .tk.cb .cap i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ff4a6e; box-shadow: 0 0 6px #ff4a6e; }
-  .tk.cb .chip { left: 21px; top: 21px; bottom: auto; }
-  .tk.cb .nw { top: 19px; right: 21px; }
-  /* 아래 칸: 제목 · 점선 · 부제목 · 오른쪽 아래 도장 + 딕스 얼굴 */
-  .tk.cb .tt { position: relative; left: auto; top: auto; right: auto; display: block; padding: 2px 4px 9px 2px; font-size: 24px; line-height: 1.22; }
-  .tk.cb .tt::after { width: min(170px, calc(100% - 8px)); height: 2px; }
-  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 9px 150px 0 2px; font-size: 13.5px; line-height: 1.5; }
-  .tk.cb .fc { left: auto; top: auto; right: 14px; bottom: 14px; width: 54px; height: 54px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: #fff;
-    filter: none; box-shadow: 0 3px 0 rgba(40, 6, 34, .35), 0 6px 12px -4px rgba(20, 3, 17, .45); z-index: 4; }
-  .tk.cb .md { left: auto; top: auto; right: 76px; bottom: 17px; width: 46px; }
-  .tk.cb .md svg { width: 46px; height: 46px; }
-  .tk.cb .mi { left: auto; top: auto; right: 126px; bottom: 33px; width: 43px; }
-  /* 흰 빛(안 읽음) · 흰 줄기 · 반짝 쓸기: 둥근 카드 모양으로 */
-  .tk.cb.unread::after, .tk.cb .gl { inset: -4px; border-radius: 27px; -webkit-clip-path: none; clip-path: none; -webkit-mask: none; mask: none; }
-  .tk.cb .shw { border-radius: 21px; -webkit-clip-path: none; clip-path: none; -webkit-mask: none; mask: none; }
-  /* 즐겨찾기(MARK): 카드 테두리가 무지개로 돎 */
+  .tk.cb .cap i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #ff4a6e; box-shadow: 0 0 6px #ff4a6e; }
+  .tk.cb .chip { left: 14px; top: 14px; bottom: auto; }
+  .tk.cb .nw { top: 12px; right: 14px; }
+  /* 아래 칸: 왼쪽 제목 · 점선 · 부제목(한 줄) | 오른쪽 도장(아래 작은 아이콘 3개) + 딕스 얼굴 · 세로 가운데 */
+  .tk.cb .tt { position: relative; left: auto; top: auto; right: auto; display: block; margin-right: 94px; padding: 0 2px 7px 1px; font-size: 20px; line-height: 1.2; }
+  .tk.cb .tt::after { left: 1px; width: calc(100% - 2px); }   /* 제목 밑 점선: 글자 칸 끝까지 */
+  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 6px 94px 0 1px; font-size: 13px; line-height: 1.45; -webkit-line-clamp: 1; }
+  .tk.cb .fc { left: auto; right: 12px; top: calc(50% - 24px); width: 48px; height: 48px; z-index: 4; }
+  .tk.cb .md { left: auto; top: calc(50% - 27px); right: 64px; width: 36px; }
+  .tk.cb .md svg { width: 36px; height: 36px; }
+  .tk.cb .mi { left: auto; top: calc(50% + 13px); right: 61.5px; width: 41px; height: 13px; justify-content: center; gap: 1px; }
+  /* 흰 빛(안 읽음) · 흰 줄기 · 반짝 쓸기: 둥근 카드 모양 + 같은 자리 구멍 */
+  .tk.cb.unread::after, .tk.cb .gl { inset: -4px; border-radius: 24px; -webkit-clip-path: none; clip-path: none;
+    -webkit-mask: radial-gradient(circle at 5.5px calc(4px + var(--seam)), #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 5.5px) calc(4px + var(--seam)), #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 5.5px calc(4px + var(--seam)), #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 5.5px) calc(4px + var(--seam)), #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
+  .tk.cb .shw { inset: 0; border-radius: 20px; -webkit-clip-path: none; clip-path: none;
+    -webkit-mask: radial-gradient(circle at 1.5px var(--seam), #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) var(--seam), #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 1.5px var(--seam), #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) var(--seam), #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
+  .tk.cb .sh { opacity: .6; }
+  /* 즐겨찾기(MARK): 두 조각 테두리가 무지개로 돎 (점선 자리를 축으로 → 이음새에서 색이 맞음) */
   .tk.cb.mk .main { border-color: transparent; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 100%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
-  .tk.cb.mk .stub { border-color: transparent; background: repeating-linear-gradient(90deg, var(--tdash) 0 7px, transparent 7px 12px) 26px 0 / calc(100% - 52px) 2px no-repeat padding-box, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }   /* 두 조각 모두 점선 자리를 축으로 → 이음새에서 색이 맞음 */
-  .tk.cb:focus-visible { border-radius: 24px; }
-  /* 카드형 뼈대 */
-  .tk.cb.sk .ph { box-shadow: none; }
-  .tk.cb.sk .stub i { position: absolute; }
-  .tk.cb.sk .sk1 { left: 20px; top: 20px; width: 55%; height: 22px; }
-  .tk.cb.sk .sk2 { left: 20px; top: 62px; width: 40%; height: 12px; border-radius: 5px; }
-  .tk.cb.sk .sk3 { left: 20px; top: 82px; width: 26%; height: 12px; border-radius: 5px; }
-  .tk.cb.sk .skf { left: auto; top: auto; right: 14px; bottom: 14px; width: 54px; height: 54px; border-radius: 50%; }
+  .tk.cb.mk .stub { border-color: transparent; background: repeating-linear-gradient(90deg, var(--tdash) 0 6px, transparent 6px 11px) 9px 0 / calc(100% - 18px) 2px no-repeat padding-box, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%) padding-box, conic-gradient(from var(--mkA) at 50% 0%, #ff6fa8, #ffd24a, #b06bff, #ff6fa8) border-box; animation: mkSpin 3.6s linear infinite; }
+  .tk.cb:focus-visible { border-radius: 20px; }
   @media (prefers-reduced-motion: reduce) { html:not(.pc) .tk.cb.mk .main, html:not(.pc) .tk.cb.mk .stub { animation: none !important; } }
 
   /* 교체 버튼 (티켓형 ↔ 카드형): 더듬이 버튼처럼 SNS 줄 끝 · 누르면 아이콘이 휙 뒤집힘 */
@@ -1311,7 +1313,6 @@
     <feComposite in="rough" in2="spots" operator="in"/>
   </filter></svg>
   <button class="upd" id="upd" aria-live="polite"></button>
-  <div class="upd rcn" id="rcn" role="status" aria-live="polite"></div>
 
 <script>
   // =============================================================
@@ -1747,32 +1748,38 @@
     }
   }
   // ---------- 재접속 알림: 앱을 껐다 켜거나(다시 열기) · 오래 다른 앱에 있다 돌아오거나 · 인터넷이 다시 연결되면 ----------
-  //  · 위에 작은 알약 '새로운 공지가 있는지 확인 중입니다.' → 서버 답이 오면 '새 공지 N개가 도착했어요!' 또는 '새로운 공지가 없어요' → 스르륵 사라짐
+  //  · 일반 알림과 같은 모양으로 '새로운 공지가 있는지 확인 중입니다.' → 서버 답이 오면 '새 공지 N개가 도착했어요!' 또는 '새로운 공지가 없어요' → 일반 알림처럼 사라짐
   //  · 처음 여는 사람(저장된 목록 없음)은 뼈대 화면이 그 역할을 하므로 안 띄움 · 공유 주소로 바로 연 공지가 있을 때도 안 띄움
   var RC_AWAY = 30000, RC_MIN = 900, rcWait = null, rcT = 0, hiddenAt = 0;
-  function rcShow(html, cls) {
-    var el = $("rcn"); clearTimeout(rcT);
-    el.className = "upd rcn " + cls; el.innerHTML = html;
-    void el.offsetWidth; el.classList.add("show");
+  var rcEl = null;
+  function rcShow(html, cls) {                                             // 일반 알림 줄(#toast) 맨 위에 넣고 · 결과가 오면 글자만 바꿈
+    var box = $("toast"), t = rcEl; clearTimeout(rcT);
+    if (!t || t._gone) {
+      t = rcEl = document.createElement("div"); t.className = "tst rc"; t._msg = "\u0000rc"; t._n = 1;
+      box.insertBefore(t, box.firstChild);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add("show"); }); });
+      toastStack();
+    }
+    ["ing", "got", "none", "fail"].forEach(function (c) { t.classList.toggle(c, c === cls); });
+    t.innerHTML = html;
   }
   function recheck() {
     if (!API_URL || navigator.onLine === false || !state.all || window.DIX_OPEN || $("gate").hidden === false) return false;
     var ids = {}; state.all.notices.forEach(function (n) { ids[n.id] = 1; });
     rcWait = { ids: ids, t: Date.now() };
-    rcShow('<span class="ui">' + ICON_REFRESH + '</span><b>새로운 공지가 있는지 확인 중입니다.</b>', "ing");
+    rcShow('<i class="ti">' + ICON_REFRESH + "</i><span>새로운 공지가 있는지 확인 중입니다.</span>", "ing");
     return true;
   }
   function rcDone(d, w) {
     rcWait = null;
     var fresh = d && d.notices ? d.notices.filter(function (n) { return !w.ids[n.id]; }).length : -1;
     setTimeout(function () {
-      if (fresh > 0) rcShow('<span class="ui">' + ICON_STAR.replace("FILL", "currentColor") + "</span><b>새 공지 " + fresh + "개가 도착했어요!</b>", "got");
-      else if (fresh === 0) rcShow('<span class="ui">' + ICON_RCHK + "</span><b>새로운 공지가 없어요</b>", "none");
-      else rcShow('<span class="ui">' + ICON_REFRESH + "</span><b>지금은 확인하지 못했어요</b>", "fail");
-      rcT = setTimeout(function () { $("rcn").classList.remove("show"); }, fresh > 0 ? 2400 : 1600);
+      if (fresh > 0) rcShow('<i class="ti">' + ICON_STAR.replace("FILL", "currentColor") + "</i><span>새 공지 " + fresh + "개가 도착했어요!</span>", "got");
+      else if (fresh === 0) rcShow('<i class="ti">' + ICON_RCHK + "</i><span>새로운 공지가 없어요</span>", "none");
+      else rcShow('<i class="ti">' + ICON_REFRESH + "</i><span>지금은 확인하지 못했어요</span>", "fail");
+      var t = rcEl; rcT = setTimeout(function () { if (t) toastOut(t); }, 2600);   // 일반 알림과 같은 시간 뒤 사라짐
     }, Math.max(0, RC_MIN - (Date.now() - w.t)));                           // 너무 빨리 끝나도 '확인 중' 을 잠깐은 보여 줌 (번쩍이지 않게)
   }
-  $("rcn").addEventListener("click", function () { this.classList.remove("show"); });
   function cleanOpenUrl() { try { if (/[?&]n=/.test(location.search)) history.replaceState(history.state, "", location.origin + location.pathname); } catch (x) {} }   // 열었으니 주소의 ?n= 정리
   // 공지를 기다리는 창: 창을 먼저 띄우고 딕스가 통통 · 버튼 줄은 숨김 (서버 응답이 오면 openAct 가 채움)
   function openWait() {
@@ -1823,7 +1830,7 @@
     if (!state.all) {                                                       // 처음 여는 사람: 받는 동안 뼈대(티켓 2장 + SNS) · 실패하면 안내
       document.documentElement.classList.toggle("skel", !state.err);
       if (state.err) box.innerHTML = '<div class="loading"><img class="chr" src="img/meh.webp" alt="" style="animation:none">불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
-      else if (!box.querySelector(".skl") || box.querySelector(".skl .cb") !== (cardB ? box.querySelector(".skl .tk") : null)) box.innerHTML = window.dixSkel();   // 이미 뼈대면 그대로 (반짝임이 끊기지 않게)
+      else if (!box.querySelector(".skl")) box.innerHTML = window.dixSkel();   // 이미 뼈대면 그대로 (반짝임이 끊기지 않게)
       lastOrder = ""; updateStatus(); return;
     }
     document.documentElement.classList.remove("skel");
@@ -2099,12 +2106,13 @@
         chipHtml(ms) +
         (nw ? '<span class="nw"><b>NEW</b></span>' : "") +
       "</div>" +
-      '<div class="stub"><i class="ntc l"></i><i class="ntc r"></i>' +
+      '<div class="stub">' +
         '<div class="tt chunky"><span>' + esc(n.title) + "</span></div>" +
         (n.sum ? '<div class="ex">' + marks(esc(n.sum)) + "</div>" : "") +
         '<img class="fc" src="' + faceOf(n) + '" alt="">' + medalHtml(n) +
       "</div>" +
       (nw ? '<span class="shw"><i class="sh"></i></span><span class="gl"><i></i></span>' : "") +
+      '<i class="ntc l"></i><i class="ntc r"></i>' +
       "</div>";
   }
   function ticketHtml(n) {
@@ -3596,7 +3604,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "카드형 · 첫 화면 · 재접속 알림 추가 (12. 13)";
+  var UPD_NOTE = "카드형 정리 · 첫 화면 · 재접속 알림 (12. 14)";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
