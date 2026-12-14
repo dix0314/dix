@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.14a";</script>
+<script>var APP_VERSION = "2026.12.14b";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 카드 모양(티켓형 · 카드형) · 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -252,7 +252,7 @@
   /* 캐릭터 그림 (DIX): 불러오는 중 · 빈 목록 · 안내 화면 */
   .chr { display: block; margin: 0 auto 10px; height: auto; -webkit-user-drag: none; user-select: none; }
   .loading .chr { width: 84px; animation: chrBob 1.1s ease-in-out infinite; }
-  .dv.wait .dvBar, .dv.wait .unr, .dv.wait .acnote { display: none; }   /* 공지를 기다리는 동안: 버튼 줄 숨김 */
+  .dv.wait .acnote { display: none; }   /* 공지를 기다리는 동안: 아래 아이콘 줄만 숨김 (버튼 줄 · 안 읽음은 뼈대로 · 아래 '공유 주소 대기 뼈대') */
   @keyframes chrBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
   .empty .chr { width: 62px; margin-bottom: 0; }
   .empty .emc { position: relative; display: block; width: 46px; margin: 0 auto 8px; }   /* 캐릭터는 가운데 그대로 · … 는 오른쪽 위 (살짝 띄워서) */
@@ -1142,22 +1142,22 @@
   .tst.rc.got .ti { color: var(--gold); }
 
   /* =============================================================
-     카드형 (교체 버튼으로 티켓형 ↔ 카드형) · 위 사진(2:1) + 가로 점선(양옆 뚫린 홈) + 아래 제목 · 부제목 | 도장 · 딕스 얼굴
+     카드형 (교체 버튼으로 티켓형 ↔ 카드형) · 위 사진(16:9) + 가로 점선(양옆 뚫린 홈) + 아래 제목 · 부제목 | 도장 · 딕스 얼굴
      · 사진 위: 남은 시간 왼쪽 위 · NEW 오른쪽 위 · 이미지 설명(C 3줄) 왼쪽 아래 (원래 티켓에 있던 것만)
      · 흔들기 · 꾹 눌러 순서 바꾸기 · 두 손가락 찢기(위 · 아래 조각) · 떨어뜨리기 · 즐겨찾기 무지개 테두리는 그대로
      · 양옆 홈 = 정말 뚫린 구멍 (뒤 배경이 비침): 두 조각 · 흰 빛 · 흰 줄기 · 반짝임에 같은 자리 구멍을 냄
-       점선 높이(--seam) = 위 테두리 + 사진 둘레 + 사진 높이(카드 폭 기준 2:1) → 카드 폭(100cqw)만으로 계산
+       점선 높이(--seam) = 위 테두리 + 사진 둘레 + 사진 높이(카드 폭 기준 16:9 · 섬네일 원본 비율이라 안 잘림) → 카드 폭(100cqw)만으로 계산
      ============================================================= */
   html.cardB .tks { gap: 24px 16px; }
   html.wideview.cardB .tks { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
-  .tk.cb { --seam: calc(11px + (100cqw - 22px) / 2); display: block; height: auto; border-radius: 20px; transform-origin: 50% 8px; }
+  .tk.cb { --seam: calc(11px + (100cqw - 22px) * 9 / 16); display: block; height: auto; border-radius: 20px; transform-origin: 50% 8px; }
   .tk.cb.nophoto { --seam: 55px; }
   .tk.cb::before { left: 3px; right: 3px; top: auto; height: 46px; bottom: -6px; border-radius: 0 0 20px 20px; background: rgba(30, 6, 26, .5); -webkit-mask: none; mask: none; }   /* 아래 두툼한 그림자 (구멍 자리는 안 덮음) */
   .tk.cb .main, .tk.cb .stub { position: relative; overflow: visible; -webkit-clip-path: none; clip-path: none; container-type: normal; display: block; }
   .tk.cb .main { padding: 8px 8px 0; border: 3px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: linear-gradient(170deg, var(--c1) 0%, var(--c2) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
     -webkit-mask: radial-gradient(circle at 1.5px 100%, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
     mask: radial-gradient(circle at 1.5px 100%, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 100%, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
-  .tk.cb .stub { padding: 11px 14px 12px 15px; min-height: 72px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
+  .tk.cb .stub { padding: 18px 14px 15px 15px; min-height: 84px; box-sizing: border-box; border: 3px solid var(--edge); border-top: 0; border-radius: 0 0 20px 20px;
     background: repeating-linear-gradient(90deg, var(--tdash) 0 6px, transparent 6px 11px) 9px 0 / calc(100% - 18px) 2px no-repeat, linear-gradient(170deg, var(--c2) 0%, var(--s2) 100%);   /* 떼는 점선: 홈에서 홈까지 */
     -webkit-mask: radial-gradient(circle at 1.5px 0, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
     mask: radial-gradient(circle at 1.5px 0, #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 1.5px) 0, #0000 8px, #000 8.5px) right top / 51% 100% no-repeat; }
@@ -1171,8 +1171,8 @@
   .tk.cb.mk .ntc { border-color: #ffb3d1; }
   .tk.cb.tearing .ntc, .tk.cb.torn .ntc { display: none; }
   .tk.cb .main > .hole { left: calc(50% - 2.5px); top: 2px; }
-  /* 사진 (2:1) */
-  .tk.cb .ph { position: relative; inset: auto; z-index: 0; width: auto !important; aspect-ratio: 2 / 1; border-radius: 12px; overflow: hidden; -webkit-mask: none; mask: none;
+  /* 사진 (16:9 = 섬네일 원본 비율 → 잘리지 않음) */
+  .tk.cb .ph { position: relative; inset: auto; z-index: 0; width: auto !important; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; -webkit-mask: none; mask: none;
     background: rgba(25, 4, 21, .35); box-shadow: 0 0 0 2px rgba(25, 4, 21, .5), inset 0 0 0 1px rgba(255, 255, 255, .08); }
   .tk.cb .ph::after { background: linear-gradient(to top, rgba(20, 3, 17, .5) 0%, transparent 38%), linear-gradient(to bottom, rgba(20, 3, 17, .3) 0%, transparent 26%); opacity: 1; border-radius: inherit; }
   .tk.cb .ph.ph0 { display: flex; padding: 0; }
@@ -1185,13 +1185,13 @@
   .tk.cb .chip { left: 14px; top: 14px; bottom: auto; }
   .tk.cb .nw { top: 12px; right: 14px; }
   /* 아래 칸: 왼쪽 제목 · 점선 · 부제목(한 줄) | 오른쪽 도장(아래 작은 아이콘 3개) + 딕스 얼굴 · 세로 가운데 */
-  .tk.cb .tt { position: relative; left: auto; top: auto; right: auto; display: block; margin-right: 94px; padding: 0 2px 7px 1px; font-size: 20px; line-height: 1.2; }
+  .tk.cb .tt { position: relative; left: auto; top: auto; right: auto; display: block; margin-right: 102px; padding: 0 2px 8px 1px; font-size: 18px; line-height: 1.2; }
   .tk.cb .tt::after { left: 1px; width: calc(100% - 2px); }   /* 제목 밑 점선: 글자 칸 끝까지 */
-  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 6px 94px 0 1px; font-size: 13px; line-height: 1.45; -webkit-line-clamp: 1; }
+  .tk.cb .ex { position: relative; left: auto; right: auto; top: auto; margin: 7px 102px 0 1px; font-size: 13px; line-height: 1.45; -webkit-line-clamp: 1; }
   .tk.cb .fc { left: auto; right: 12px; top: calc(50% - 24px); width: 48px; height: 48px; z-index: 4; }
-  .tk.cb .md { left: auto; top: calc(50% - 27px); right: 64px; width: 36px; }
+  .tk.cb .md { left: auto; top: calc(50% - 27px); right: 72px; width: 36px; }
   .tk.cb .md svg { width: 36px; height: 36px; }
-  .tk.cb .mi { left: auto; top: calc(50% + 13px); right: 61.5px; width: 41px; height: 13px; justify-content: center; gap: 1px; }
+  .tk.cb .mi { left: auto; top: calc(50% + 13px); right: 69.5px; width: 41px; height: 13px; justify-content: center; gap: 1px; }
   /* 흰 빛(안 읽음) · 흰 줄기 · 반짝 쓸기: 둥근 카드 모양 + 같은 자리 구멍 */
   .tk.cb.unread::after, .tk.cb .gl { inset: -4px; border-radius: 24px; -webkit-clip-path: none; clip-path: none;
     -webkit-mask: radial-gradient(circle at 5.5px calc(4px + var(--seam)), #0000 8px, #000 8.5px) left top / 51% 100% no-repeat, radial-gradient(circle at calc(100% - 5.5px) calc(4px + var(--seam)), #0000 8px, #000 8.5px) right top / 51% 100% no-repeat;
@@ -1215,6 +1215,31 @@
   html.cardB .sns .cv .vc { opacity: 1; transform: none; }
   .sns .cv.flip span.b { animation: cvFlip .45s cubic-bezier(.3, 1.3, .5, 1); }
   @keyframes cvFlip { 0% { transform: none; } 40% { transform: scale(.86) rotate(-8deg); } 100% { transform: none; } }
+
+  /* =============================================================
+     공유 주소 대기 뼈대: 진짜 공지 창 칸 그대로 · 글 · 사진 · 버튼 자리만 회색으로 반짝 (누를 수 없음)
+     ============================================================= */
+  .dvsk, .dv-ph.sk::before, .dv.wait #acFav, .dv.wait .dvBar .bpill, .dv.wait .dvBar .bq .bi, .dv.wait .dvBar .bq .bt, .dv.wait .unr {
+    background: linear-gradient(100deg, rgba(255, 255, 255, .09) 30%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, .09) 70%) 0 0 / 250% 100%;
+    animation: skSh 1.4s linear infinite; }
+  .dvsk { display: block; border-radius: 7px; }
+  .dvTop h3 .dvsk.t { width: 58%; height: 22px; margin: 5px 0 4px; border-radius: 8px; }
+  .dv-ph.sk { aspect-ratio: 16 / 9; background: rgba(40, 8, 34, .45); }
+  .dv-ph.sk::before { content: ''; position: absolute; inset: 0; }
+  .dv-row .dvsk { display: inline-block; flex: none; }
+  .dv-row .dvsk.tm { width: 124px; height: 28px; border-radius: 999px; }
+  .dv-row .dvsk.up { width: 76px; height: 12px; border-radius: 6px; }
+  .dv-b.sk .dv-t .dvsk.l { height: 12px; margin: 6px 0 10px; border-radius: 6px; }
+  .dv-b.sk .dv-t .dvsk.l:last-child { margin-bottom: 5px; }
+  .dv.wait .dvTop .bq.fav { pointer-events: none; }
+  .dv.wait #acFav .bi { visibility: hidden; }
+  .dv.wait .dvBar, .dv.wait .dvFoot { pointer-events: none; }
+  .dv.wait .dvBar .bpill { filter: none; transform: none; border-radius: 16px; }
+  .dv.wait .dvBar .bpill > *, .dv.wait .dvBar .bq .bi > *, .dv.wait .dvBar .bq .bt * { visibility: hidden; }
+  .dv.wait .dvBar .bq .bi { border-radius: 10px; }
+  .dv.wait .dvBar .bq .bt { color: transparent; border-radius: 5px; min-width: 34px; }
+  .dv.wait .unr { color: transparent; border-radius: 8px; }
+  .dv.wait .unr * { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -1784,8 +1809,14 @@
   // 공지를 기다리는 창: 창을 먼저 띄우고 딕스가 통통 · 버튼 줄은 숨김 (서버 응답이 오면 openAct 가 채움)
   function openWait() {
     var sh = $("acSheet"); sh.classList.add("wait");
-    $("acTitle").textContent = "공지를 불러오는 중…"; $("acHead").src = "img/symbol.svg"; $("acFx").innerHTML = ""; $("acNote").innerHTML = "";
-    $("acCard").innerHTML = '<div class="loading" style="padding:26px 0 20px"><img class="chr" src="img/face.webp" alt="">잠시만 기다려 주세요</div>';
+    // 공유 주소로 열었는데 공지를 아직 못 받음: 진짜 공지 창과 같은 칸(사진 16:9 · 남은 시간 줄 · 본문 상자 · 버튼 줄)을 회색 뼈대로
+    //  → 공지가 오면 창 크기가 거의 그대로인 채 글 · 사진만 채워짐 (짧은 창이 갑자기 커지지 않음)
+    sh.removeAttribute("style");
+    $("acTitle").innerHTML = '<span class="dvsk t" role="img" aria-label="공지를 불러오는 중"></span>'; $("acHead").src = "img/symbol.svg"; $("acFx").innerHTML = ""; $("acNote").innerHTML = "";
+    $("acCard").innerHTML = '<div class="dv-ph sk"></div>' +
+      '<div class="dv-row"><span class="dvsk tm"></span><span class="dvsk up"></span></div>' +
+      '<div class="dv-b sk"><div class="dv-t"><span class="dvsk l" style="width:86%"></span><span class="dvsk l" style="width:64%"></span><span class="dvsk l" style="width:74%"></span><span class="dvsk l" style="width:42%"></span></div></div>';
+    favBtn(0, false);
     actSig = ""; openBg("actbg");
   }
 
@@ -3604,7 +3635,7 @@
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = "카드형 정리 · 첫 화면 · 재접속 알림 (12. 14)";
+  var UPD_NOTE = "카드형 사진 · 공유 주소 첫 화면 정리 (12. 14)";
   var VER_KEY = "notice_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
