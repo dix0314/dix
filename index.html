@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.17c";</script>
+<script>var APP_VERSION = "2026.12.17d";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -344,9 +344,9 @@
   html.wgl .tk .gc.on { display: block; }
   html.wgl .tk .gc.on + .tbg { display: none; }
   /* CSS 대체 화면 (WebGL 이 안 되는 기기 · 처음 뼈대) */
-  .tk .tbg { position: absolute; z-index: 0; inset: 0; display: block; background: linear-gradient(90deg, var(--edge), var(--s1)); }
+  .tk .tbg { position: absolute; z-index: 0; inset: 0; display: block; background: var(--ln, var(--edge)); }
   .tk .main > .tbg { -webkit-clip-path: var(--tmo); clip-path: var(--tmo); }
-  .tk .stub > .tbg { -webkit-clip-path: var(--tso); clip-path: var(--tso); background: linear-gradient(135deg, var(--s1) 40%, var(--acc, #ff6fa8)); }
+  .tk .stub > .tbg { -webkit-clip-path: var(--tso); clip-path: var(--tso); }
   .tk .tbg b { position: absolute; inset: 0; display: block; overflow: hidden; background: linear-gradient(115deg, var(--c1), var(--c2)), var(--bg); }
   .tk .main > .tbg b { -webkit-clip-path: var(--tmi); clip-path: var(--tmi); }
   .tk .stub > .tbg b { -webkit-clip-path: var(--tsi); clip-path: var(--tsi); background: linear-gradient(160deg, var(--s1), var(--s2)), var(--bg); }
@@ -368,17 +368,17 @@
   .tk .tack svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .tk .tack .hd { fill: var(--pin1, #ff6fae); transition: fill .4s; }   /* 핀 머리 = 티켓 색 */
   .tk .tack .hl { stroke: var(--pin2, #e2468a); transition: stroke .4s; }
-  /* 원본 사진: 곧게 기운 왼쪽 변 + 그 옆에 점점 가늘어지는 속도선 셋 · 오른쪽 모서리는 깎임
+  /* 원본 사진: 왼쪽 변 = 크게 한 번 꺾이는 번개 · 나란히 꺾이는 굵은 띠와 가는 선이 글자 칸과 사진의 경계 (숫자는 높이 120px 기준) · 오른쪽 모서리는 깎임
      · 선 = 티켓 색의 반대색(--acc) → 배경 · 티켓 테두리와 겹쳐 보이지 않음 · 사진 둘레 어두운 그늘은 WebGL 이 그림
      · 폭(--pw) = 사진 원래 비율 폭(--pn)까지 · 좁은 화면에선 글자 자리를 남기고, 다 못 보여 줄 땐 사진 가운데를 보여 줌 */
   .tk .main { --pw: min(var(--pn, 213px), max(72px, 100cqw - var(--tk-stub) - 104px)); }
-  .tk .ph { --sl: 26px; position: absolute; z-index: 1; right: 8px; top: 8px; bottom: 8px; width: var(--pw); background: var(--acc, #ff82c0);
-    --zz: polygon(calc(var(--sl) + 22px) 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 22px 100%, calc(var(--sl) + 22px) 0, calc(var(--sl) + 18px) 0, 18px 100%, 12.5px 100%, calc(var(--sl) + 12.5px) 0, calc(var(--sl) + 8.5px) 0, 8.5px 100%, 5.5px 100%, calc(var(--sl) + 5.5px) 0, calc(var(--sl) + 1.6px) 0, 1.6px 100%, 0 100%, var(--sl) 0);
+  .tk .ph { position: absolute; z-index: 1; right: 8px; top: 8px; bottom: 8px; width: var(--pw); background: var(--acc, #ff82c0);
+    --zz: polygon(42.5px 0, calc(100% - 9px) 0, 100% 9px, 100% 111px, calc(100% - 9px) 100%, 14.5px 100%, 38.5px 62.4px, 27.5px 52.8px, 42.5px 0, 39px 0, 24px 52.8px, 35px 62.4px, 11px 100%, 5px 100%, 29px 62.4px, 18px 52.8px, 33px 0, 30px 0, 15px 52.8px, 26px 62.4px, 2px 100%, 0px 100%, 24px 62.4px, 13px 52.8px, 28px 0);
     -webkit-clip-path: var(--zz); clip-path: var(--zz); }
   .tk .ph .pi { position: absolute; inset: 0; overflow: hidden; background: #1a0716;
-    --zi: polygon(calc(var(--sl) + 23.6px) 2px, calc(100% - 9.8px) 2px, calc(100% - 2px) 9.8px, calc(100% - 2px) calc(100% - 9.8px), calc(100% - 9.8px) calc(100% - 2px), 24.6px calc(100% - 2px));
+    --zi: polygon(44px 2px, 29.8px 52.1px, 40.9px 61.8px, 17.5px 118px, calc(100% - 9.8px) 118px, calc(100% - 2px) 110.2px, calc(100% - 2px) 9.8px, calc(100% - 9.8px) 2px);
     -webkit-clip-path: var(--zi); clip-path: var(--zi); }
-  .tk .ph .pi > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; -webkit-user-drag: none; pointer-events: none; }
+  .tk .ph .pi > img { position: absolute; left: 15px; top: 0; width: 100%; max-width: none; height: 100%;   /* 왼쪽이 번개로 가려진 만큼 15px 오른쪽으로 → 눈에 보이는 부분의 한가운데 = 사진 한가운데 */ display: block; object-fit: cover; object-position: 50% 50%; -webkit-user-drag: none; pointer-events: none; }
   /* 사진 받는 중: 흰 테두리 스티커 딕스 + 머리 위 빙글 로딩 · 못 받음: 시무룩 회색 */
   .tk .ph.ph0 .pi { display: flex; align-items: center; justify-content: center; padding-left: 16%; background: rgba(70, 28, 64, .55); }
   .tk .ph0 .ldc { position: relative; width: 74px; height: 74px; margin-top: 10px; }
@@ -598,7 +598,7 @@
   html.wgl .tk .cutl { opacity: 0; }   /* WebGL: 칼금 대신 종이가 직접 뜯김 */
   .tk.back { animation: tkBack .6s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes tkBack { 0% { transform: translateY(-40px) scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
-  .sns .cp { margin-top: 22px; pointer-events: none; } .sns .cp img { display: block; width: 58px; height: auto; margin: 0 auto; opacity: .6; -webkit-user-drag: none; }   /* 아래 로고: 누르거나 올려도 아무 효과 없음 */
+  .sns .cp { margin-top: 22px; pointer-events: none; } .sns .cp img { display: block; width: 58px; height: auto; margin: 0 auto; opacity: .26; -webkit-user-drag: none; }   /* 아래 로고: 누르거나 올려도 아무 효과 없음 */
 
   /* ---------- 아래에서 올라오는 창 (어두운 판) ---------- */
   .sheetbg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(20, 3, 17, .78); overscroll-behavior: contain;
@@ -819,28 +819,7 @@
   .dv-ph::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;      /* 안으로 파인 듯한 그림자 */
     box-shadow: inset 0 4px 10px rgba(20, 2, 18, .65), inset 0 -2px 6px rgba(20, 2, 18, .35), inset 0 0 0 2px rgba(30, 4, 26, .55); }
   .dv-ph img { display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
-  /* 공지 사진 = 홀로그램 카드: 남색 → 금색 → 남색 테두리 · 빛(canvas.holo)은 사진 위에 screen 으로 */
-  .dv-ph:has(> img) { margin: 18px 6px 4px; border-radius: 14px; overflow: visible; background: none; will-change: transform;
-    box-shadow: 0 0 0 2px #1d1b46, 0 0 0 4.5px #ffc72b, 0 0 0 6.5px #1d1b46, 0 12px 22px rgba(16, 2, 18, .5); }
-  .dv-ph:has(> img)::after { content: none; }
-  .dv-ph > img { border-radius: 13px; cursor: zoom-in; touch-action: pan-y; }
-  .dv-ph > img:focus { outline: none; } .dv-ph > img:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
-  .holo { position: absolute; z-index: 0; border-radius: 13px; pointer-events: none; mix-blend-mode: screen; }
-  .dv-ph .zm { position: absolute; z-index: 2; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(29, 27, 70, .72); color: #ffdf8a; pointer-events: none; }
-  .dv-ph .zm svg { width: 15px; height: 15px; }
-  #hv { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .24s; background: rgba(16, 3, 18, .8); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); touch-action: none; }
-  #hv[hidden] { display: none; }
-  #hv.in { opacity: 1; }
-  #hv.out { opacity: 0; transition: opacity .2s .2s; }
-  .hvC { width: min(92vw - 14px, 900px, (100vh - 170px) * var(--ar, 1.78)); will-change: transform; }
-  .hvT { border-radius: 18px; background: linear-gradient(180deg, #2a2660, #1d1b46); box-shadow: 0 0 0 2.5px #1d1b46, 0 0 0 6px #ffc72b, 0 0 0 8.5px #1d1b46, 0 26px 50px rgba(0, 0, 0, .55); will-change: transform; }
-  .hvP { position: relative; touch-action: none; }
-  .hvP img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, 1.78); border-radius: 18px 18px 0 0; -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
-  .hvP .holo { border-radius: 18px 18px 0 0; }
-  .hvN { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 13px 18px 12px; border-top: 2px solid #ffc72b; }
-  .hvN b { font: 700 18px/1.3 var(--font-title); color: #fff; word-break: keep-all; overflow-wrap: anywhere; } .hvN span { font: 600 12.5px/1.4 var(--font-body); color: #ffdf8a; }
-  .hvX { position: absolute; right: max(14px, env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .14); color: #fff; }
-  body.hvOn .sheet *, body.hvOn .sheet *::before, body.hvOn .sheet *::after { animation-play-state: paused !important; }   /* 크게 보는 동안 뒤 화면의 늘 도는 움직임은 멈춤 */
+  .holo { position: absolute; z-index: 0; pointer-events: none; mix-blend-mode: screen; }   /* 공지 사진 위의 은은한 홀로그램 빛 (DixHolo) */
   /* 사진 받는 중: 16:9 자리 + 흰 선이 위에서 아래로 스르륵 + 안내 글 */
   .dv-ph.ld { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(40, 8, 34, .55), rgba(40, 8, 34, .35)); }
   .dv-ph.ld span { position: relative; z-index: 1; font: 600 13px/1.4 var(--font-body); color: var(--sub); letter-spacing: -.2px; }
@@ -1164,9 +1143,6 @@
     </div>
   </div>
   <div class="navfill" aria-hidden="true"></div>
-  <!-- 공지 사진 크게 보기 (홀로그램 카드) -->
-  <div id="hv" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden><div class="hvC"><div class="hvT"><div class="hvP"><img alt="" draggable="false"></div><div class="hvN"><b></b><span></span></div></div></div>
-    <button type="button" class="hvX" aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
   <button class="upd" id="upd" aria-live="polite"></button>
 
 <script>
@@ -1236,7 +1212,8 @@
 </script>
 <script>
 /* 공연장 조명 · 빛 입자 배경 (WebGL) — 화면 전체에 고정 · 글자 · 티켓 뒤에 깔림
-   · 공지 창이 열려 있거나 다른 앱을 볼 땐 멈춤 · 느린 기기에서는 DixGL 의 자동 조절에 맞춰 같이 낮춤 (2단계부터 멈춘 그림) */
+   · 공지 창이 열려 있거나 다른 앱을 볼 땐 멈춤 · 느린 기기에서는 DixGL 의 자동 조절에 맞춰 같이 낮춤 (2단계부터 멈춘 그림)
+   · 동적 효과를 끈 기기 · WebGL 이 안 되는 기기: 움직이지 않는 조명 그림만 */
 window.DixStage = (function () {
   // ===== 여기만 바꾸면 됨 =====
   var BASE   = "#3b1a3a";                                      // 바탕색 (앱 배경 --bg 와 같게)
@@ -1248,10 +1225,31 @@ window.DixStage = (function () {
   var MOUSE  = true;                                           // 마우스를 따라 조명이 살짝 움직임
   var FPS    = 30;                                             // 1초에 그리는 횟수
   // ============================
-  var root = document.documentElement, cv = document.createElement("canvas"), gl = null, none = { level: function () {}, wake: function () {}, on: function () { return false; } };
+  var root = document.documentElement, cv = document.createElement("canvas"), gl = null, none = { level: function () {}, wake: function () {}, on: function () { return false; } }, mq = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   cv.setAttribute("aria-hidden", "true"); cv.id = "stage";
   try { gl = cv.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: !window.DIX_GL_FORCE }); } catch (e) {}
-  if (!gl) return none;                                        // WebGL 이 안 되는 기기: 바탕색만
+  // WebGL 이 안 되는 기기: 같은 조명을 작은 그림 한 장으로 한 번만 그려 늘려 씀 (움직임 · 입자 없음)
+  function flat() {
+    var c = document.createElement("canvas"), g = c.getContext && c.getContext("2d"); if (!g) return;
+    c.id = "stage"; c.setAttribute("aria-hidden", "true"); document.body.insertBefore(c, document.body.firstChild);
+    var rgb = function (h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }, B = rgb(BASE), C = COLORS.map(rgb), FL = rgb(FLOOR);
+    function paint() {
+      var A = Math.max(.3, window.innerWidth / Math.max(1, window.innerHeight)), h = 120, w = Math.max(24, Math.min(240, Math.round(h * A))), im = g.createImageData(c.width = w, c.height = h), d = im.data, k = Math.min(A, 1.8), L = LIGHT * Math.min(1, .55 + A * .3) * .40 * .85;
+      var R = [[A / 2 - k * .46, .42, .17], [A / 2 - k * .17, .18, .15], [A / 2 + k * .17, -.16, .15], [A / 2 + k * .46, -.42, .17]];
+      for (var y = 0, o = 0; y < h; y++) for (var x = 0; x < w; x++, o += 4) {
+        var px = (x + .5) / w * A, py = (y + .5) / h, v = .8 + .24 * Math.exp(-4.4 * (py - .5) * (py - .5)), r = B[0] * v, gg = B[1] * v, b = B[2] * v;
+        R.forEach(function (q, i) {                                       // 조명 네 줄기 (위 셰이더의 beam 과 같은 식)
+          var dx = px - q[0], dy = py + .06, sn = Math.sin(q[1]), cs = Math.cos(q[1]), l = dx * sn + dy * cs; if (l <= 0) return;
+          var e = Math.abs(dx * cs - dy * sn) / (.02 + l * q[2]), m = Math.min(1, l / .06) * Math.exp(-e * e * 2.2 - l * 1.15) * L; r += C[i][0] * m; gg += C[i][1] * m; b += C[i][2] * m;
+        });
+        var f = Math.exp(-Math.pow((py - 1.02) * 5, 2) - Math.pow((px - A / 2) / (A * .42), 2)) * .16 * LIGHT;
+        d[o] = r + FL[0] * f + Math.random(); d[o + 1] = gg + FL[1] * f + Math.random(); d[o + 2] = b + FL[2] * f + Math.random(); d[o + 3] = 255;
+      }
+      g.putImageData(im, 0, 0);
+    }
+    paint(); c.style.opacity = 1; root.classList.add("stage"); window.addEventListener("resize", paint);
+  }
+  if (!gl) { flat(); return none; }
   document.body.insertBefore(cv, document.body.firstChild);
   function v3(h) { var n = parseInt(h.slice(1), 16); return "vec3(" + [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (c) { return (c / 255).toFixed(4); }).join(",") + ")"; }
   // 조명 한 줄기: 시작점 s · 기울기 a · 폭 w (배경과 입자가 같은 식을 씀) — 좌표는 위 0 → 아래 1, 가로는 화면 비율만큼
@@ -1296,7 +1294,7 @@ window.DixStage = (function () {
     var d = []; for (var i = 0; i < DUST * 4; i++) d.push(Math.random());
     dust = buf(d); gl.enableVertexAttribArray(0); gl.blendFunc(gl.ONE, gl.ONE); return true;
   }
-  function calm() { return lv >= 2 || (!root.classList.contains("pc") && !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }   // 멈춘 그림 한 장만
+  function calm() { return lv >= 2 || !!(mq && mq.matches); }   // 멈춘 그림 한 장만 (기기에서 동적 효과를 껐으면 PC 도)
   function size() {
     s = lv ? .6 : 1;                                           // 번진 빛이라 1배로 그려 늘려도 차이가 안 보임 → 가벼움
     var w = cv.clientWidth * s, h = cv.clientHeight * s, k = Math.min(1, Math.sqrt(1.6e6 / Math.max(1, w * h)));
@@ -1323,11 +1321,11 @@ window.DixStage = (function () {
     draw();
   }
   function wake() { if (!raf && !rest()) { prev = performance.now(); raf = requestAnimationFrame(loop); } }
-  if (!init()) { cv.remove(); return none; }
+  if (!init()) { cv.remove(); flat(); return none; }
   root.classList.add("stage"); size(); draw(); requestAnimationFrame(function () { cv.style.opacity = 1; }); wake();
   window.addEventListener("resize", function () { if (bg) { size(); draw(); } });
   window.addEventListener("pointermove", function (e) { if (MOUSE && e.pointerType === "mouse") mt = e.clientX / window.innerWidth * 2 - 1; }, { passive: true });
-  document.addEventListener("visibilitychange", wake);
+  document.addEventListener("visibilitychange", wake); if (mq && mq.addEventListener) mq.addEventListener("change", function () { draw(); wake(); });   // 설정을 바꾸면 바로 따라감
   cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); bg = null; cv.style.opacity = 0; });
   cv.addEventListener("webglcontextrestored", function () { if (init()) { gl.viewport(0, 0, cv.width, cv.height); draw(); cv.style.opacity = 1; wake(); } });
   return { level: function (n) { lv = n; if (bg) { size(); draw(); } wake(); }, wake: wake, on: function () { return !!bg; } };
@@ -1345,7 +1343,7 @@ window.DixGL = (function () {
   var T = window.TICKET, P = 12, root = document.documentElement, cv = document.createElement("canvas"), gl = null, pT, pF, quad, pbuf, texs = {}, raf = 0, last = 0, t00 = performance.now();
   var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
   var FS = ["precision highp float;",
-    "uniform vec2 R,W;uniform float S,X,T,pw,ph,asp,nw,mk,sd,tr,se,kd;uniform vec3 c1,c2,ed,s1,s2,ac;uniform sampler2D tx;",
+    "uniform vec2 R,W;uniform float S,X,T,pw,ph,asp,nw,mk,sd,tr,se;uniform vec4 dc[5];uniform vec3 c1,c2,ln,s1,s2,ac;uniform sampler2D tx;",
     "const float P=" + P + ".,C=" + T.cut + ".,N=" + T.notch + ".,VH=" + T.vHalf + ".,VD=" + T.vDepth + ".,B=" + T.border + ".,G=" + T.glow + ".;",
     "float shape(vec2 p){vec2 h=W*.5,q=abs(p-h);float d=max(max(q.x-h.x,q.y-h.y),(q.x+q.y-h.x-h.y+C)*.70711);",   // 깎인 모서리 상자
     " d=max(d,N-length(vec2(q.x-h.x,q.y)));",                              // 양옆 반원 홈
@@ -1370,34 +1368,23 @@ window.DixGL = (function () {
     " float z=(X-p.x)+(W.y-p.y);c=mix(c,ac,cov((z-38.)*.707));",
     " float bt=cov(W.y-11.-p.y),n=(X-p.x)+(W.y-p.y)*.75;c=mix(c,ac,bt*(band(n,56.,65.)+band(n,71.,77.)+band(n,83.,86.)));",
     " c+=vec3(.10)*(1.-smoothstep(0.,.5,u.y));",
-    " if(pw>1.){float f2=max(max((xl+22.-p.x)*.97,p.x-X+8.),max(8.-p.y,p.y-W.y+8.));c*=1.-.55*exp(-max(f2,0.)/3.2);}return c;}",   // 사진 둘레 그늘
-    // 오른쪽 칸 무늬 8가지 (kd): 0 물결 고리 · 1 햇살 · 2 비눗방울 · 3 색종이 · 4 파도 · 5 하트 · 6 십자 · 7 지그재그 → 공지 번호로 정해져서 늘 같은 무늬
-    "float ht(vec2 p){p=vec2(abs(p.x),.56-p.y);if(p.x+p.y>1.)return length(p-vec2(.25,.75))-.35355;vec2 m=p-.5*max(p.x+p.y,0.);return min(length(p-vec2(0.,1.)),length(m))*sign(p.x-p.y);}",
-    "vec2 rt(vec2 p,float a){float s=sin(a),c=cos(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}",
-    "vec2 deco(vec2 q,vec2 e){vec2 m=q-vec2(e.x*.5,83.);float r=length(m);",   // [흰색, 포인트 색] 진하기
-    " if(kd<.5){float v=abs(fract((r-T*7.)/15.)-.5)*15.;return vec2(cov(v-1.2)*.34*smoothstep(26.,44.,r),0.);}",
-    " if(kd<1.5){float a=atan(m.y,m.x)+T*.12,k=abs(fract(a*12./6.28319)-.5)/12.*6.28319*r;return vec2(cov(k-r*.13)*.20*smoothstep(20.,40.,r),0.);}",
-    " if(kd>3.5&&kd<4.5){float y=q.y+3.2*sin(q.x*.16+T*1.1)+se,v=abs(fract(y/13.)-.5)*13.;return vec2(cov(v-1.3)*.30,0.);}",
-    " if(kd>6.5){float y=q.y+abs(fract(q.x/12.)-.5)*12.-T*4.,v=abs(fract(y/17.)-.5)*17.;return vec2(cov(v-1.5)*.28,0.);}",
-    " float cl=kd<2.5?25.:kd<3.5?19.:kd<5.5?24.:20.;vec2 g=q;g.y+=kd<2.5?T*5.:kd<3.5?-T*6.:kd<5.5?T*3.:0.;",
-    " vec2 i=floor(g/cl),f=fract(g/cl)-.5;float a=h1(i.x*7.3+i.y*3.1),b=h1(i.x*2.9-i.y*5.7+9.),z=mix(.55,1.,h1(i.x*4.1+i.y*8.3+3.));f=(f-(vec2(a,b)-.5)*.42)*cl;float ap=step(.62,h1(a*91.+b*37.)),k;",
-    " if(kd<2.5){float d=length(f)-6.2*z;k=cov(abs(d+.8)-.8)*.5+cov(d)*.10+cov(length(f+vec2(2.,2.2)*z)-1.1*z)*.6;return vec2(k,0.);}",
-    " if(kd<3.5){f=rt(f,a*6.28+T*(b-.5)*2.);k=cov(max(abs(f.x)-3.6*z,abs(f.y)-1.9*z));return vec2(k*(1.-ap)*.55,k*ap*.95);}",
-    " if(kd<5.5){f=rt(f,(a-.5)*.8);k=clamp(.5-ht(f/(8.5*z))*8.5*z*S,0.,1.);return vec2(k*(1.-ap)*.42,k*ap*.8);}",
-    " f=rt(f,a*1.57+T*(b-.5)*.8);k=cov(min(max(abs(f.x)-4.2*z,abs(f.y)-1.3*z),max(abs(f.y)-4.2*z,abs(f.x)-1.3*z)));return vec2(k*(1.-ap)*.45,k*ap*.8);}",
+    " if(pw>1.){float f2=max(max((xl+16.-p.x)*.97,p.x-X+8.),max(8.-p.y,p.y-W.y+8.));c*=1.-.55*exp(-max(f2,0.)/3.2);}return c;}",   // 사진 둘레 그늘
+    // 오른쪽 칸의 작은 장식: [x, y, 크기, 종류] 다섯 개 (자리는 decoOf 가 공지마다 무작위로 정함) · 종류 0 둥근 십자 · 1 고리 · 2 점 · 3 둥근 마름모
+    "float deco(vec2 q){float m=0.;for(int i=0;i<5;i++){vec4 k=dc[i];float tw=.78+.22*sin(T*(1.9+.27*float(i))+float(i)*1.9),r=k.z*tw,d;vec2 p=q-k.xy,a=abs(p);",
+    "  if(k.w<.5)d=min(length(vec2(max(a.x-r,0.),a.y)),length(vec2(a.x,max(a.y-r,0.))))-r*.30;",
+    "  else if(k.w<1.5)d=abs(length(p)-r*.86)-r*.24;else if(k.w<2.5)d=length(p)-r*.62;else d=(a.x+a.y-r*.95)*.7071-r*.18;",
+    "  m=max(m,cov(d)*(.62+.38*tw));}return m;}",
     "vec3 stubFill(vec2 p){vec2 q=vec2(p.x-X,p.y),e=vec2(W.x-X,W.y);vec3 c=mix(s1,s2,clamp(q.x/e.x*.35+q.y/e.y*.75,0.,1.));",
     " float u=q.x+q.y*.6;c+=vec3(.06)*band(u,34.,74.)+vec3(.05)*band(u,84.,96.);",
     " float z=(e.x-q.x)+(e.y-q.y);c=mix(c,ac,cov((z-31.)*.707));c=mix(c,ac,band(z,38.,42.));",
     " float w=q.x+(e.y-q.y);c=mix(c,ac,cov((w-24.)*.707)*.9);",
-    " vec2 dk=deco(q,e);c=mix(c,vec3(1.),dk.x*.8);c=mix(c,ac,dk.y);",
+    " c=mix(c,vec3(1.),deco(q)*.88);",
     " c+=vec3(.09)*(1.-smoothstep(0.,.45,q.y/e.y));return c;}",
     "void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/S-P;float d=shape(p),a=cov(d);vec4 o=vec4(0.);",
-    " vec3 dk=vec3(.075,.012,.068);o=vec4(dk,1.)*.62*cov(shape(p-vec2(0.,5.))-2.);",   // 아래 두툼한 그림자
-    " float so=exp(-max(d,0.)/4.2)*.5;o=o+vec4(dk,1.)*so*(1.-o.a);",      // 둘레 그늘: 배경 조명 위에서도 티켓이 떠 보이게
-    " o=mix(o,vec4(dk,1.),cov(d-2.));",                                   // 어두운 바깥선
-    " if(nw>.5){float s=fract(T/2.6-per(p)),I=s<.34?pow(1.-s/.34,1.6)*smoothstep(0.,.012,s):0.;",   // 안 읽음: 밝은 테 + 둘레를 도는 빛줄기
-    "  float nk=step(N-2.,length(vec2(abs(p.x-W.x*.5)-W.x*.5,p.y-W.y*.5)));I*=nk;float r=cov(abs(d-3.2)-1.2)*nk;o=mix(o,vec4(mix(mix(ed,vec3(1.),.62),vec3(1.),I),1.),r*(.88+.12*I));float h=exp(-max(d-4.4,0.)/2.4)*.6*I*step(4.4,d);o+=vec4(h)*(1.-o.a);}",
-    " if(a>0.){vec3 bc=mix(ed,s1,smoothstep(.1,.95,p.x/W.x)*.75);bc=mix(bc,ac,max(smoothstep(52.,34.,p.x+p.y),smoothstep(74.,44.,W.x-p.x+W.y-p.y)));bc=mix(bc,vec3(1.),.14+.22*(1.-smoothstep(0.,W.y*.7,p.y)));",
+    " o=vec4(vec3(.1,.016,.085),1.)*.5*cov(shape(p-vec2(0.,5.)));",       // 아래 두툼한 그림자
+    " if(nw>.5){float s=fract(T/2.6-per(p)),I=s<.34?pow(1.-s/.34,1.6)*smoothstep(0.,.012,s):0.;",   // 안 읽음: 흰 테 + 둘레를 도는 빛줄기
+    "  float r=cov(d-G)*(.42+.58*I);o=mix(o,vec4(1.),r);float h=exp(-max(d-G,0.)/2.6)*.5*I*step(0.,d);o+=vec4(h)*(1.-o.a);}",
+    " if(a>0.){vec3 bc=mix(ln,ln*.78,smoothstep(0.,W.y,p.y));",          // 획: 티켓 색을 어둡게 한 색 (--ln) → 안쪽 바탕과 또렷이 구분
     "  if(mk>.5)bc=rain(atan(p.x-W.x*.5,W.y*.5-p.y)/6.28319-T/3.6);",     // 즐겨찾기: 도는 무지개
     "  vec3 c=(sd<.5?p.x<X:sd<1.5)?mainFill(p):stubFill(p);",
     "  if(nw>.5){float q=fract(T/3.6)*2.9,v=(p.x-p.y*.25)/W.x-q+.3;c+=vec3(.42)*exp(-v*v*130.);}",   // 안 읽음: 쓱 지나가는 빛
@@ -1499,10 +1486,10 @@ window.DixGL = (function () {
     gl.uniform2f(u.R, cw, ch); gl.uniform2f(u.W, W, H); gl.uniform1f(u.S, s); gl.uniform1f(u.X, X); gl.uniform1f(u.T, q || !moving(el) ? .9 : ((now - t00) / 1000) % 936);   // 936초 = 2.6 · 3.6 이 함께 나누어지는 때 (숫자가 커져 떨리지 않게 되감음) · 멈춰 있는 티켓은 늘 같은 그림
     var pe = el.querySelector(".ph"); gl.uniform1f(u.pw, pe ? pe.offsetWidth : 0);
     gl.uniform1f(u.ph, fade); gl.uniform1f(u.asp, tx ? tx.asp : 1.78); gl.uniform1f(u.nw, el.classList.contains("unread") ? 1 : 0); gl.uniform1f(u.mk, el.classList.contains("mk") ? 1 : 0);
-    [["c1", "--c1"], ["c2", "--c2"], ["ed", "--edge"], ["s1", "--s1"], ["s2", "--s2"], ["ac", "--acc"]].forEach(function (k) { var c = rgb(st.getPropertyValue(k[1]).trim()); gl.uniform3f(u[k[0]], c[0], c[1], c[2]); });
+    [["c1", "--c1"], ["c2", "--c2"], ["ln", "--ln"], ["s1", "--s1"], ["s2", "--s2"], ["ac", "--acc"]].forEach(function (k) { var c = rgb(st.getPropertyValue(k[1]).trim()); gl.uniform3f(u[k[0]], c[0], c[1], c[2]); });
     if (tx && tx.id) gl.bindTexture(gl.TEXTURE_2D, tx.id);
     var id = +el.getAttribute("data-id") || 1, tr = el._tr || 0, E = tr > 0 ? Math.ceil(9 * s) : 0;               // E = 찢긴 단면이 떼는 선을 넘어 삐져나오는 자리
-    gl.uniform1f(u.tr, tr); gl.uniform1f(u.se, id % 97); gl.uniform1f(u.kd, [3, 0, 5, 7, 2, 1, 6, 4][id % 8]);   // 번호가 이어진 공지끼리는 늘 다른 무늬
+    gl.uniform1f(u.tr, tr); gl.uniform1f(u.se, id % 97); gl.uniform4fv(u["dc[0]"] || u.dc, decoOf(id));
     var both = [[cm, 0, xs + (E || ov)], [cs, xs - E, cw - xs + E]];
     for (var i = 0; i < 2; i++) {
       if (!i || tr > 0) { gl.uniform1f(u.sd, tr > 0 ? i + 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); if (gl.isContextLost()) return false; }   // 평소엔 한 번에 통째로 · 찢을 때만 조각마다
@@ -1534,6 +1521,23 @@ window.DixGL = (function () {
     if (!document.body.classList.contains("locked")) all().forEach(function (el) { if (!moving(el)) return; if (el.classList.contains("idle")) return; go = true; paint(el, now); });
     gauge(now, performance.now() - t1);
     if (go) raf = requestAnimationFrame(frame);
+  }
+  // 오른쪽 칸 장식의 자리 · 크기 · 종류: 공지 번호로 섞은 무작위 → 공지마다 다르고, 같은 공지는 늘 같음 · 얼굴 · 말풍선 · NEW · 홈 · 모서리 조각은 피함
+  var decos = {};
+  function decoOf(id) {
+    if (decos[id]) return decos[id];
+    var sd = (id * 2654435761) >>> 0, r = function () { sd = (sd + 0x6D2B79F5) >>> 0; var t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    var W = T.stub, H = T.h, out = [], pts = [], big = 0;
+    for (var n = 0; pts.length < 5 && n < 900; n++) {
+      var z = pts.length < 2 ? 4.4 + r() * 1.6 : 2 + r() * 1.5, x = 10 + r() * (W - 20), y = 44 + r() * (H - 56);
+      if (Math.hypot(x - W / 2, y - 86) < 41 + z * .6 || (y < 64 + z && x > 26 - z && x < 82 + z) || (y < 52 + z && x < 60)) continue;                                        // 얼굴 · 더듬이 · 말풍선
+      if (Math.hypot(x - W, y - H / 2) < T.notch + 7 + z || x + (H - y) < 34 + z * 1.5 || (W - x) + (H - y) < 50 + z * 1.5) continue;   // 홈 · 아래 모서리 조각과 빗금
+      if (pts.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < 13 + (n > 500 ? -5 : 0); })) continue;
+      pts.push([x, y, z, Math.floor(r() * 4)]);
+    }
+    while (pts.length < 5) pts.push([-50, -50, 1, 2]);
+    pts.forEach(function (p) { out.push(p[0], p[1], p[2], p[3]); });
+    return (decos[id] = new Float32Array(out));
   }
   // 점선에서 이어진 자리 (위 · 아래 끝 포함): 개수 N · m 개가 끊겼을 때의 찢긴 정도 at(m)
   var BR = (function () { var L = T.h - 2 * (T.vDepth + 4), k = Math.floor((L + 5) / 11), st = (L + 5) / k; return { N: k + 1, at: function (m) { return m <= 0 ? 0 : m > k ? 1 : (4 + (m - 1) * st + (st - 5) / 2) / (T.h - 2 * T.vDepth); } }; })();
@@ -1601,11 +1605,11 @@ window.DixGL = (function () {
 // =============================================================
 // DixHolo: 공지 사진의 홀로그램 포일 (WebGL)
 //  · 사진은 그대로 두고, 그 위에 '빛만 그린 투명 캔버스'를 screen 으로 얹음 → 사진이 어두워지지 않음 · WebGL 이 안 되면 사진만 보임
-//  · 공지 창의 사진 · 크게 보기(#hv) 중 보고 있는 것 하나에만 그림 (화면 하나를 옮겨 씀)
-//  · 조절: 전체 세기 POWER · 무지개 띠 .5 * s · 마름모 번쩍임 fc * .34 · 마름모 크기 34.
+//  · 공지 창이 열려 있을 때만 그림 · 사진 자체는 움직이지 않음
+//  · 조절: 전체 세기 POWER · 무지개 띠 .5 * s
 // =============================================================
 window.DixHolo = (function () {
-  var POWER = .85, root = document.documentElement, cv = document.createElement("canvas"), gl = null, pr = null, u = {}, tex = null, cur = null, raf = 0, prev = 0, cap = 2, slow = 0, n = 0, sum = 0, off = false;
+  var POWER = .5, root = document.documentElement, cv = document.createElement("canvas"), gl = null, pr = null, u = {}, tex = null, cur = null, raf = 0, prev = 0, cap = 2, slow = 0, n = 0, sum = 0, off = false;
   cv.className = "holo"; cv.setAttribute("aria-hidden", "true");
   var FS = ["precision highp float;uniform vec2 R,M,G;uniform float K,T,I;uniform sampler2D P;",
     "float h1(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}",
@@ -1618,14 +1622,10 @@ window.DixHolo = (function () {
     " float tl=M.x*.95+M.y*.6,d=dot(p,vec2(.86,.51)),wv=fbm(p/90.)*.35;",
     " vec3 c1=rb(d/230.+tl*1.1+wv);",                                     // 무지개색
     " float s=pow(.5+.5*cos(6.2832*(d/400.-tl*.75+wv*.4)),6.);",          // 훑고 지나가는 띠
-    " vec2 q=vec2(p.x+p.y,p.x-p.y)/34.,id=floor(q),f=fract(q)-.5;float n=h1(id);",
-    " float fc=pow(max(0.,cos(6.2832*(n+tl*1.3))),14.)*(.55+.45*f.x+.45*f.y);",   // 마름모 면마다 따로 번쩍
-    " float ln=smoothstep(.46,.5,max(abs(f.x),abs(f.y)));",               // 마름모 선
     " float gr=.82+.18*sin(dot(p,vec2(-.51,.86))*2.4);",                  // 포일의 가는 결
     " float g=length((p-G)/vec2(1.,1.15)),gl=exp(-g*g/15000.);",          // 손가락 쪽 반사광
     " float lit=.42+.58*l;",                                              // 사진의 밝은 곳일수록 더 빛남
     " vec3 c=c1*(.07+.5*s+.16*gl)*gr*lit;",
-    " c+=mix(vec3(1.,.86,.42),c1,.45)*(fc*.34+ln*(.05+.2*s+.16*gl))*lit;",
     " c+=vec3(1.,.96,.84)*gl*.2;",
     " c+=vec3(1.,.94,.74)*(spark(p,23.,tl*1.4+T*.06)+.8*spark(p+41.,37.,tl+T*.09+.3))*(.45+.55*l);",
     " c=min(c*I,1.);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}"].join("\n");
@@ -1646,14 +1646,14 @@ window.DixHolo = (function () {
   var ok = null;                                                          // 처음 공지를 열 때 만듦 (목록만 볼 땐 안 만듦)
   function calm() { return off || (!root.classList.contains("pc") && !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ok = false; stop(); cv.remove(); });   // 끊김: 사진만
-  cv.addEventListener("webglcontextrestored", function () { ok = init(); if (cur) { var c = cur; cur = null; attach(c.box, c.im, c.card, c.amp); } });
-  // 사진(im) 위에 빛을 얹음 · box = 손가락 · 마우스를 따라갈 칸 · card = 같이 기울일 카드 · amp = 기울기 세기
-  function attach(box, im, card, amp) {
+  cv.addEventListener("webglcontextrestored", function () { ok = init(); if (cur) { var c = cur; cur = null; attach(c.box, c.im); } });
+  // 사진(im) 위에 빛을 얹음 · box = 손가락 · 마우스를 따라갈 칸
+  function attach(box, im) {
     detach();
-    if (!im.complete || !im.naturalWidth) { im.addEventListener("load", function () { if (im.isConnected) attach(box, im, card, amp); }, { once: true }); return; }
+    if (!im.complete || !im.naturalWidth) { im.addEventListener("load", function () { if (im.isConnected) attach(box, im); }, { once: true }); return; }
     if (ok === null) ok = init();
     if (!ok || calm()) return;
-    cur = { box: box, im: im, card: card, amp: amp, t0: performance.now(), x: 0, y: 0, tx: 0, ty: 0, at: -1e4 };
+    cur = { box: box, im: im, t0: performance.now(), x: 0, y: 0, tx: 0, ty: 0, at: -1e4 };
     try {                                                                 // 밝기 참고용: 긴 변 256px
       var k = 256 / Math.max(im.naturalWidth, im.naturalHeight), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
@@ -1664,7 +1664,7 @@ window.DixHolo = (function () {
   }
   function detach() {
     if (!cur) return; var c = cur; cur = null; stop(); cv.remove();
-    c.box.removeEventListener("pointermove", move); c.box.removeEventListener("pointerdown", move); if (c.card) c.card.style.transform = "";
+    c.box.removeEventListener("pointermove", move); c.box.removeEventListener("pointerdown", move);
   }
   function move(e) {
     if (!cur) return; var r = cur.im.getBoundingClientRect(); if (!r.width) return;
@@ -1688,40 +1688,12 @@ window.DixHolo = (function () {
     var age = t - cur.t0, ease = function (a, b) { var q = Math.max(0, Math.min(1, (age - a) / b)); return q * q * (3 - 2 * q); };
     gl.uniform2f(u.R, cw, ch); gl.uniform2f(u.M, cur.x, cur.y); gl.uniform2f(u.G, (cur.x * .5 + .5) * w, (cur.y * .5 + .5) * h); gl.uniform1f(u.K, s); gl.uniform1f(u.T, T % 1000); gl.uniform1f(u.I, POWER * ease(180, 500));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (cur.card) { var a = cur.amp * ease(400, 600); cur.card.style.transform = "perspective(900px) rotateX(" + (cur.y * 4.5 * a).toFixed(2) + "deg) rotateY(" + (cur.x * 6 * a).toFixed(2) + "deg)"; }
   }
   function play() { if (!raf && cur && ok) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   document.addEventListener("visibilitychange", play);
 
-  // ---------- 크게 보기: 누른 사진 자리에서 커지며 열리고, 닫으면 그 자리로 줄어듦 ----------
-  var hv = document.getElementById("hv"), hc = hv.querySelector(".hvC"), ht = hv.querySelector(".hvT"), hi = hv.querySelector("img"), from = null, busy = 0;
-  function flip(el) { var a = el.getBoundingClientRect(), b = hi.getBoundingClientRect(), c = hc.getBoundingClientRect(), k = a.width / (b.width || 1); return "translate(" + (a.left + a.width / 2 - (c.left + c.width / 2) - (b.left + b.width / 2 - c.left - c.width / 2) * k).toFixed(1) + "px," + (a.top + a.height / 2 - (c.top + c.height / 2) - (b.top + b.height / 2 - c.top - c.height / 2) * k).toFixed(1) + "px) scale(" + k.toFixed(4) + ")"; }
-  function open(im, title, cap2) {
-    if (!hv.hidden || !im.naturalWidth) return; from = im; detach();
-    hi.src = im.src; hi.alt = title; hv.style.setProperty("--ar", im.naturalWidth / im.naturalHeight);
-    hv.querySelector("b").textContent = title; var s = hv.querySelector(".hvN span"); s.textContent = cap2 || ""; s.hidden = !cap2;
-    hv.hidden = false; hv.classList.remove("out"); void hv.offsetWidth; hv.classList.add("in"); document.body.classList.add("hvOn");
-    var go = function () { if (hv.hidden || hv.classList.contains("out")) return; if (hc.animate) hc.animate([{ transform: flip(im) }, { transform: "none" }], { duration: 360, easing: "cubic-bezier(.2, .8, .2, 1)" }); im.style.visibility = "hidden"; attach(hv.querySelector(".hvP"), hi, ht, 1); };
-    if (hi.complete) go(); else hi.onload = function () { hi.onload = null; go(); };
-    hv.querySelector("button").focus({ preventScroll: true });
-  }
-  function close(now) {
-    if (hv.hidden || hv.classList.contains("out")) { if (now) done(); return; }
-    var im = from; hv.classList.add("out"); hv.classList.remove("in"); stop(); ht.style.transition = "transform .12s"; ht.style.transform = "";
-    if (now || !im || !im.isConnected || !hc.animate) { done(); return; }
-    var id = ++busy; hc.animate([{ transform: "none" }, { transform: flip(im) }], { duration: 300, delay: 90, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" }).onfinish = function () { if (id === busy) done(); this.cancel(); };
-  }
-  function done() {
-    if (hv.hidden) return; busy++; detach(); hv.hidden = true; hv.classList.remove("in", "out"); ht.style.transition = ht.style.transform = ""; document.body.classList.remove("hvOn");
-    var im = from; from = null; hi.removeAttribute("src");
-    if (im) { im.style.visibility = ""; if (im.isConnected && document.getElementById("actbg").classList.contains("open")) { attach(im.parentNode, im, im.parentNode, .55); im.focus({ preventScroll: true }); } }
-  }
-  hv.addEventListener("click", function (e) { if (!e.target.closest(".hvT") || e.target.closest("button")) close(); });
-  document.addEventListener("keydown", function (e) {                     // 크게 보는 중: Esc = 이것만 닫힘 · Tab 은 닫기 버튼에 머묾
-    if (hv.hidden || (e.key !== "Escape" && e.key !== "Tab")) return; e.stopPropagation(); e.preventDefault(); if (e.key === "Escape") close();
-  }, true);
-  return { attach: attach, detach: detach, open: open, close: close, isOpen: function () { return !hv.hidden; }, running: function () { return !!cur; } };
+  return { attach: attach, detach: detach, running: function () { return !!cur; } };
 })();
 </script>
 <script>
@@ -1933,6 +1905,10 @@ window.DixHolo = (function () {
   // 포인트 색 (모서리 조각 · 빗금) = 티켓 색의 보색 (색상환 반대쪽)
   //  · 정확한 반대색은 형광처럼 튀는 색이 많아서, 12가지 색마다 반대쪽에서 앱과 어울리는 밝은 색으로 다듬어 둠 (0° 빨강부터 30° 간격)
   var ACC = ["#62e3d6", "#74c8ff", "#a995ff", "#d08cff", "#ff82c0", "#ff8aa6", "#ff9580", "#ffb85e", "#ffe070", "#d3ee6c", "#86ee9c", "#74efc2"];
+  function lineOf(hex) {                                                  // 테두리 획: 티켓의 짙은 색을 한 번 더 어둡게 (회색 티켓은 아주 짙은 자주)
+    var m = /^#(..)(..)(..)$/.exec(hex); if (!m) return "#22101f";
+    return "#" + [1, 2, 3].map(function (i) { return ("0" + Math.round(parseInt(m[i], 16) * .62).toString(16)).slice(-2); }).join("");
+  }
   function accOf(hex) {
     var m = /^#(..)(..)(..)$/.exec(hex); if (!m) return "#ff82c0";         // 회색 (사진 없음 · 받는 중): 앱의 분홍
     var r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
@@ -1944,7 +1920,7 @@ window.DixHolo = (function () {
     var ps = photoSrc(n), p = n.photo;
     var c = n.color ? colorSet(n.color) : !ps || !(p in photoCol) ? GRAY : photoCol[p] || TK[(Math.abs(n.id) - 1) % TK.length];
     var pin = c === GRAY ? ["#d9cfdc", "#b9adbd"] : [c[0], c[1]];          // 사진 색을 기다리는 동안(투명 회색): 핀은 옅은 회색 (투명해서 안 보이지 않게)
-    return "--acc:" + accOf(c[0]) + ";--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4] + ";--pin1:" + pin[0] + ";--pin2:" + pin[1];
+    return "--acc:" + accOf(c[0]) + ";--ln:" + lineOf(c[1]) + ";--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4] + ";--pin1:" + pin[0] + ";--pin2:" + pin[1];
   }
 
   // ---------- 사진 색 따라가기 ----------
@@ -2431,7 +2407,7 @@ window.DixHolo = (function () {
   function detailHtml(n) {
     var ps = photoSrc(n), ms = left(n), txt = n.body || n.sum, chk = n.photo && imgAsked[n.photo];
     var led = n.cap ? '<i class="ledscan"></i><div class="led" role="marquee" aria-label="' + esc(n.cap) + '"><span class="lt"><b class="au" aria-hidden="true">' + esc(n.cap) + '</b><span class="tx">' + esc(n.cap) + "</span></span></div>" : "";   // C 3줄: 사진 왼쪽 위 전광판 글자 + 훑는 빛
-    return (ps ? '<div class="dv-ph' + (led ? " hasled" : "") + '"><img src="' + esc(ps) + '" alt="" tabindex="0" role="button" aria-label="사진 크게 보기">' + led + '<i class="zm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></i></div>'
+    return (ps ? '<div class="dv-ph' + (led ? " hasled" : "") + '"><img src="' + esc(ps) + '" alt="">' + led + "</div>"
         : ps === "" || (ps === null && chk) ? '<div class="dv-ph ld" aria-label="섬네일을 불러오고 있습니다"><i class="sweep"></i><span>섬네일을 불러오고 있습니다…</span></div>'   // 받는 중 · 있는지 확인 중: 자리를 미리 잡고 흰 선이 위에서 아래로
         : n.photo ? '<div class="dv-ph none' + (led ? " hasled" : "") + '"><span>' + ICON_NOPH + (ps === false ? "섬네일을 불러오지 못했습니다" : "섬네일이 없습니다") + "</span>" + led + "</div>" : "") +   // 파일 없음 · 못 받음: 빈 칸
       '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
@@ -2573,10 +2549,7 @@ window.DixHolo = (function () {
     var fs = b.querySelector(".dv-fold span"); if (fs) fs.textContent = foldMap[id] ? "접기" : "전체";
     t.scrollTop = 0; requestAnimationFrame(function () { dvTChk(t); }); sbarWatch(t, function () { dvTChk(t); });
   }
-  function photoOpen(im) { var n = state.act != null && find(state.act); if (n) { memoClose(); $("acPick").hidden = true; $("acAi").hidden = true; DixHolo.open(im, n.title, n.cap); } }
-  $("acCard").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".dv-ph > img")) { e.preventDefault(); photoOpen(e.target); } });
   $("acCard").addEventListener("click", function (e) {
-    if (e.target.matches(".dv-ph > img")) { photoOpen(e.target); return; }
     var f = e.target.closest(".dv-fold"); if (!f) return;
     var b = f.closest(".dv-b"), t = b.querySelector(".dv-t"), dvIn = document.querySelector("#acSheet .dvIn");
     if (b.classList.contains("fold")) {                                   // 펼치기: 지금 높이에서 끝까지 스르륵
@@ -2652,7 +2625,7 @@ window.DixHolo = (function () {
   function closeBg(id) {
     $(id).classList.remove("open", "calm"); memoClose();
     if (id === "actbg") {
-      var shut = state.act; DixHolo.close(true); DixHolo.detach();
+      var shut = state.act; DixHolo.detach();
       state.act = null;
       if ($("acSheet").classList.contains("wait")) { $("acSheet").classList.remove("wait"); window.DIX_OPEN = 0; cleanOpenUrl(); }   // 기다리다 닫으면 나중에 열지 않음
       if (shut != null) swayHint(shut, 480);
@@ -2712,9 +2685,9 @@ window.DixHolo = (function () {
     var d = atOf(n);
     $("acSheet").setAttribute("style", vars(n));
     $("acTitle").textContent = n.title; dvThSet();
-    DixHolo.close(true); DixHolo.detach();
+    DixHolo.detach();
     $("acCard").innerHTML = detailHtml(n);
-    var hp = $("acCard").querySelector(".dv-ph > img"); if (hp) DixHolo.attach(hp.parentNode, hp, hp.parentNode, .55);   // 사진 위 홀로그램 빛
+    var hp = $("acCard").querySelector(".dv-ph > img"); if (hp) DixHolo.attach(hp.parentNode, hp);   // 사진 위 홀로그램 빛
     bodyFold(n.id);
     Array.prototype.forEach.call($("acCard").querySelectorAll("img"), function (im) { im.addEventListener("load", dvMoreSet); });
     requestAnimationFrame(dvMoreSet); setTimeout(dvMoreSet, 400);
@@ -3438,11 +3411,11 @@ window.DixHolo = (function () {
   (function () {
     var tp = new Map(), el = null, d0 = 0, done = false;
     function parts() { return el ? [el.querySelector(".main"), el.querySelector(".stub")] : []; }
-    // k = 벌어진 정도 (px) · p = 찢긴 정도 (0 ~ 1): 점선의 이어진 자리가 위에서부터 하나씩 톡톡 끊기고, 끊긴 만큼만 벌어짐
+    // k = 벌어진 정도 (px) · p = 찢긴 정도 (0 ~ 1): 점선의 이어진 자리가 위에서부터 하나씩 톡톡 끊김 · 도는 축 = 점선 맨 아래 → 아래쪽이 서로 겹치지 않고 위에서부터 벌어짐
     function cutAt(t, ps, m, rest) {
-      var T = TICKET, B = DixGL.bridges, q = B.at(m), y = (T.vDepth + (T.h - 2 * T.vDepth) * q).toFixed(1) + "px", a = 3 * Math.pow(m / B.N, 1.7) + .25 * (rest || 0), was = t._m || 0;
-      if (ps[0]) { ps[0].style.transformOrigin = "100% " + y; ps[0].style.transform = "rotate(" + (-a).toFixed(2) + "deg)"; }
-      if (ps[1]) { ps[1].style.transformOrigin = "0 " + y; ps[1].style.transform = "rotate(" + (a * 1.15).toFixed(2) + "deg)"; }
+      var T = TICKET, B = DixGL.bridges, q = B.at(m), y = (T.h - T.vDepth) + "px", sh = (2.2 * Math.pow(m / B.N, 3)).toFixed(2), a = 3 * Math.pow(m / B.N, 1.7) + .25 * (rest || 0), was = t._m || 0;
+      if (ps[0]) { ps[0].style.transformOrigin = "100% " + y; ps[0].style.transform = "translateX(-" + sh + "px) rotate(" + (-a).toFixed(2) + "deg)"; }
+      if (ps[1]) { ps[1].style.transformOrigin = "0 " + y; ps[1].style.transform = "translateX(" + sh + "px) rotate(" + (a * 1.15).toFixed(2) + "deg)"; }
       t._m = m; DixGL.tear(t, q, true);
       if (m > was) {                                                      // 톡: 아주 짧은 떨림 + 작은 부스러기 하나
         if (navigator.vibrate) try { navigator.vibrate(6); } catch (x) {}
@@ -3761,7 +3734,7 @@ window.DixHolo = (function () {
     var installed = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
     function want() {
       var d = ($("actbg").classList.contains("open") || $("instbg").classList.contains("open")) ? 1 : 0;
-      return d && (!$("acPick").hidden || !$("acAi").hidden || !$("acMemo").hidden || !$("hv").hidden) ? 2 : d;     // 꾸미기 · AI 댓글 · 메모 말풍선 · 사진 크게 보기가 열려 있으면 한 겹 더
+      return d && (!$("acPick").hidden || !$("acAi").hidden || !$("acMemo").hidden) ? 2 : d;     // 꾸미기 · AI 댓글 · 메모 말풍선이 열려 있으면 한 겹 더
     }
     function sync() {
       syncQ = false;
@@ -3776,13 +3749,12 @@ window.DixHolo = (function () {
     mo.observe($("actbg"), { attributes: true, attributeFilter: ["class"] });
     mo.observe($("instbg"), { attributes: true, attributeFilter: ["class"] });
     mo.observe($("acPick"), { attributes: true, attributeFilter: ["hidden"] });
-    ["acAi", "acMemo", "hv"].forEach(function (k) { mo.observe($(k), { attributes: true, attributeFilter: ["hidden"] }); });
+    ["acAi", "acMemo"].forEach(function (k) { mo.observe($(k), { attributes: true, attributeFilter: ["hidden"] }); });
     window.addEventListener("popstate", function () {
       if (skip) { skip = false; sync(); return; }
       if (depth > 0) {
         depth--;
         if ($("updbg").classList.contains("open")) { later(); return; }
-        if (!$("hv").hidden) { DixHolo.close(); return; }
         if (!$("acMemo").hidden) { memoClose(); later(); return; }
         if (!$("acPick").hidden || !$("acAi").hidden) { $("acPick").hidden = true; $("acAi").hidden = true; later(); return; }   // 뒤로 = 말풍선만 닫힘
         if ($("instbg").classList.contains("open")) closeBg("instbg");
