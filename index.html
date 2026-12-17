@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.17l";</script>
+<script>var APP_VERSION = "2026.12.17m";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -810,7 +810,7 @@
   .sheet.dv { padding: 0; background: none; box-shadow: none; overflow: visible; max-height: none; border-radius: 0; }
   .dvIn { position: relative; z-index: 1; max-height: calc(92vh - 48px); max-height: calc(92dvh - 48px); overflow: auto; overscroll-behavior: contain; border-radius: 22px 22px 0 0;
     box-shadow: inset 0 0 0 2px var(--panelEdge); }   /* 바탕색은 뒤의 .dvBgx */
-  /* 창 바탕: 분홍 연기가 뭉게뭉게 피어오름 (WebGL · DixSmoke) · WebGL 이 안 되면 은은한 색 번짐만 (그림 한 장) */
+  /* 창 바탕: 창이 열릴 때 오른쪽 아래에서 분홍 연기가 훅 퍼졌다가 흩어짐 (WebGL · DixSmoke) · WebGL 이 안 되면 은은한 색 번짐만 (그림 한 장) */
   .dvBgx { position: absolute; z-index: 1; inset: 0; overflow: hidden; border-radius: 22px 22px 0 0; pointer-events: none; contain: strict; background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%); }
   .dvBgx::before { content: ''; position: absolute; inset: 0; background: radial-gradient(90% 40% at 85% 30%, rgba(255, 130, 195, .16), transparent), radial-gradient(90% 45% at 10% 75%, rgba(170, 120, 255, .16), transparent); }
   .dvBgx.gl::before { display: none; }
@@ -1573,7 +1573,7 @@ window.DixGL = (function () {
     var sd = (id * 2654435761) >>> 0, r = function () { sd = (sd + 0x6D2B79F5) >>> 0; var t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     var W = T.stub, H = T.h, out = [], pts = [], big = 0;
     for (var n = 0; pts.length < 5 && n < 1500; n++) {
-      var i = pts.length, kind = i === 0 ? 0 : i === 1 ? (r() < .55 ? 0 : 1) : 1 + Math.floor(r() * 3), z = kind === 0 ? 6.4 + r() * 1.6 : i < 2 ? 4.2 + r() * 1.2 : 1.9 + r() * 1.5;   // 발바닥은 하나 또는 둘 · 나머지는 작은 고리 · 점 · 마름모
+      var i = pts.length, kind = i === 0 ? 0 : i === 1 ? (r() < .55 ? 0 : 1) : 1 + Math.floor(r() * 3), z = kind === 0 ? 5.1 + r() * 1.3 : i < 2 ? 3.3 + r() * 1 : 1.5 + r() * 1.2;   // 발바닥은 하나 또는 둘 · 나머지는 작은 고리 · 점 · 마름모
       var x = 8 + z + r() * (W - 16 - 2 * z), y = 40 + r() * (H - 48 - z);
       if (Math.hypot(x - W / 2, y - 82) < 36 + z * (kind ? .8 : 1) || (y < 60 + z && x > 28 - z && x < 80 + z) || y < 46 + z || (x > W - 66 - z && y > H - 39 - z)) continue;   // 얼굴 · 더듬이 · 말풍선 · NEW
       if (Math.hypot(x - W, y - H / 2) < T.notch + T.border + 2 + z || x + (H - y) < 22 + z * 1.45 || (W - x) + (H - y) < 34 + z * 1.45 || (H - y < 13 + z && W - x < 68)) continue;   // 홈 · 아래 모서리
@@ -1649,11 +1649,11 @@ window.DixGL = (function () {
 <script>
 // =============================================================
 // DixSmoke: 공지 창 바탕의 분홍 연기 (WebGL)
-//  · 뭉게뭉게 피어오르는 연기 (입체 연기 속을 20걸음 들어가며 쌓음 · 오른쪽 위에서 빛을 비춘 그늘) · 부드러운 그림이라 화면의 0.42배 크기로 그려 늘림 (가벼움 · 느린 기기는 더 작게)
-//  · 공지 창이 열려 있을 때만 1초에 24번 · 동작 줄이기: 멈춘 그림 한 장 · 느린 기기: 저절로 멈춘 그림으로
+//  · 창이 열리면 오른쪽 아래 모서리에서 훅 퍼졌다가 흩어지는 연기 (입체 연기 속을 20걸음 들어가며 쌓음 · 오른쪽 위에서 빛을 비춘 그늘) · 부드러운 그림이라 화면의 0.45배 크기로 그려 늘림 (가벼움 · 느린 기기는 더 작게)
+//  · 공지 창을 열고 9초 동안만 1초에 24번 · 동작 줄이기 · 아주 느린 기기: 연기 없음
 // =============================================================
 window.DixSmoke = (function () {
-  var POWER = .72, SPEED = 1.3, FPS = 24, SCALE = .42;                                     // 세기 · 빠르기 · 1초에 그리는 횟수
+  var POWER = .74, SPEED = 2.2, FPS = 24, SCALE = .45, END = 9.5, age = 0;                                     // 세기 · 빠르기 · 1초에 그리는 횟수
   var box = null, cv = document.createElement("canvas"), gl = null, ok = null, u = {}, raf = 0, prev = 0, on = false, T = Math.random() * 90 + 10, still = false, slow = 0, root = document.documentElement;
   // 연기 덩어리 무늬: 48×48×48 입체를 얇게 썰어 한 장에 늘어놓음 (사방이 이어짐) · 빨강 = 크게 일렁이는 짙기 · 초록 = 동글동글한 뭉게구름
   //  · 한 번만 계산 (앱이 한가할 때 미리 · 한 번에 8ms 씩 나눠서 → 화면이 안 끊김) → 그릴 땐 읽기만 해서 가벼움
@@ -1695,19 +1695,22 @@ window.DixSmoke = (function () {
     }
   }
   (window.requestIdleCallback || function (f) { setTimeout(f, 2500); })(function () { setTimeout(bake, 1500); });
-  var FS = ["precision highp float;uniform vec2 R;uniform float T,I;uniform sampler2D N;",
+  // A = 창이 열린 뒤 지난 시간(초): 오른쪽 아래 모서리에서 훅 퍼져 나왔다가 → 흩어져 사라짐 (약 9초 · 다 사라지면 그리기도 멈춤 → 글을 읽는 동안엔 전혀 안 무거움)
+  var FS = ["precision highp float;uniform vec2 R;uniform float T,I,A;uniform sampler2D N;",
     "float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}",
     "vec2 sl(vec2 p,float z){return texture2D(N,(vec2(mod(z,8.),floor(z/8.))*50.+1.+p)/vec2(400.,300.)).xy;}",
     "vec2 V(vec3 p){p=fract(p)*48.;float z=p.z-.5;if(z<0.)z+=48.;float i=floor(z);return mix(sl(p.xy,i),sl(p.xy,mod(i+1.,48.)),z-i);}",
     "const mat3 M=mat3(.36,.48,-.80,-.80,.60,0.,.48,.64,.60);",
-    "float BI=0.;vec3 Q;",                                                       // 왼쪽 아래는 늘 짙고 · 오른쪽 위는 성기게 (연기가 한꺼번에 사라지거나 꽉 차지 않게)
-    "float den(vec3 p){float t=T*.016;vec3 w=vec3(V(p*.21+vec3(t,0.,t*.7)).x,V(p*.21+vec3(.5,t,.3-t)).x,.5)-.5;Q=w*.95+vec3(-t*1.6,-t*1.1,0.);vec3 q=p+Q;",   // 천천히 휘감기며 흘러감
-    " float b=V(q*.17+vec3(0.,0.,t*.8)).x,g=V(q*.36+vec3(0.,-t*.8,t)).y,f=V(M*q*.93+vec3(t,-t*1.6,0.)).y;return b*1.2+g*.85+f*.30-1.28+BI-abs(p.z-.6)*.40;}",
+    "float BI=0.;vec3 Q;",                                                 // BI = 그 자리의 짙기 (퍼진 만큼만 짙음)
+    "float den(vec3 p){float t=T*.016;vec3 w=vec3(V(p*.21+vec3(t,0.,t*.7)).x,V(p*.21+vec3(.5,t,.3-t)).x,.5)-.5;Q=w*.95+vec3(t*.6,-t*1.2,0.);vec3 q=p+Q;",
+    " float b=V(q*.17+vec3(0.,0.,t*.8)).x,g=V(q*.36+vec3(0.,-t*.8,t)).y,f=V(M*q*.93+vec3(t,-t*1.6,0.)).y,e=V(M*q.yzx*2.1+vec3(-t,t*2.,0.)).y;return b*1.2+g*.85+f*.34+e*.16-1.36+BI-abs(p.z-.6)*.40;}",
     "float lit(vec3 p){float t=T*.016;vec3 q=p+Q;return V(q*.17+vec3(0.,0.,t*.8)).x*1.2+V(q*.36+vec3(0.,-t*.8,t)).y*.85-1.13+BI-abs(p.z-.6)*.40;}",   // 그늘 계산용 (잔무늬를 뺀 가벼운 짙기)
-    "void main(){vec2 u=gl_FragCoord.xy/R.x;BI=.27-.46*(u.x*.5+gl_FragCoord.y/R.y*.5);vec3 p=vec3(u*1.75,0.);float z=h(gl_FragCoord.xy)*.022,a=0.;vec3 c=vec3(0.),L=normalize(vec3(.50,.72,-.60));",
-    " for(int i=0;i<20;i++){p.z=z;float d=den(p);if(d>0.){float s=lit(p+L*.12),s2=lit(p+L*.36),sh=exp(-max(s,0.)*5.2-max(s2,0.)*3.),k=1.-exp(-d*4.2);",
-    "   vec3 q=mix(vec3(.15,.02,.085),vec3(.76,.27,.43),sh);c+=q*k*(1.-a);a+=k*(1.-a);if(a>.97)break;}z+=.06;}",
-    " a*=I;c*=I;c+=vec3(.13,.02,.11)*.35*(1.-a);a+=.35*(1.-a);c+=(h(gl_FragCoord.xy+fract(T))-.5)/200.;gl_FragColor=vec4(max(c,0.),a);}"].join("\n");
+    "void main(){vec2 u=gl_FragCoord.xy/R.x-vec2(1.,0.);float r=length(u*vec2(1.,.82)),F=1.*(1.-exp(-max(A,0.)*.80));",   // u = 오른쪽 아래 모서리에서 잰 자리 · F = 지금까지 퍼진 반지름
+    " BI=clamp((F-r)*1.9,-2.,.46)-min(.17*max(A-1.9,0.),1.05)+.52*(1.-smoothstep(.0,.55,r))*smoothstep(0.,1.,A)*.9;if(BI<-1.15){gl_FragColor=vec4(0.);return;}",
+    " vec3 p=vec3(u/(.34+.66*F)*1.9+4.,0.);float z=h(gl_FragCoord.xy)*.022,a=0.;vec3 c=vec3(0.),L=normalize(vec3(-.45,.80,-.50));",   // 퍼질수록 덩어리도 같이 커짐
+    " for(int i=0;i<20;i++){p.z=z;float d=den(p);if(d>0.){float s=lit(p+L*.12),s2=lit(p+L*.36),sh=exp(-max(s,0.)*3.4-max(s2,0.)*1.5),k=1.-exp(-d*3.2);",
+    "   vec3 q=mix(vec3(.42,.07,.30),vec3(1.,.38,.70),sh);c+=q*k*(1.-a);a+=k*(1.-a);if(a>.97)break;}z+=.06;}",
+    " float o=I*mix(1.,.5,smoothstep(2.6,7.5,A));a*=o;c*=o;c+=(h(gl_FragCoord.xy+fract(T))-.5)/200.*a;gl_FragColor=vec4(max(c,0.),a);}"].join("\n");
   function init() {
     try {
       gl = gl || cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: !window.DIX_GL_FORCE });
@@ -1715,7 +1718,7 @@ window.DixSmoke = (function () {
       var pr = gl.createProgram();
       [[gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"], [gl.FRAGMENT_SHADER, FS]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); gl.attachShader(pr, s); });
       gl.bindAttribLocation(pr, 0, "a"); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-      gl.useProgram(pr); ["R", "T", "I"].forEach(function (k) { u[k] = gl.getUniformLocation(pr, k); });
+      gl.useProgram(pr); ["R", "T", "I", "A"].forEach(function (k) { u[k] = gl.getUniformLocation(pr, k); });
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 400, 300, 0, gl.RGBA, gl.UNSIGNED_BYTE, vol);
       [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1724,17 +1727,18 @@ window.DixSmoke = (function () {
   }
   function calm() { return still || (!root.classList.contains("pc") && !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function size() { var w = Math.max(8, Math.round(box.offsetWidth * SCALE)), h = Math.max(8, Math.round(box.offsetHeight * SCALE)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); return true; } }
-  function draw() { gl.uniform2f(u.R, cv.width, cv.height); gl.uniform1f(u.T, T); gl.uniform1f(u.I, POWER); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  function draw() { gl.uniform2f(u.R, cv.width, cv.height); gl.uniform1f(u.T, T); gl.uniform1f(u.I, POWER); gl.uniform1f(u.A, calm() ? 14 : age); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function frame(t) {
     raf = 0; if (!on || !ok || document.hidden) return;
     raf = requestAnimationFrame(frame); var d = t - prev; if (d < 1000 / FPS - 4) return; prev = t;
-    if (d < 400) { slow = d > 75 ? slow + 1 : Math.max(0, slow - .5); if (slow > 10) { slow = 0; if (SCALE > .25) { SCALE *= .7; size(); } else { still = true; stop(); return; } } T += d / 1000 * SPEED; }
+    if (d < 400) { slow = d > 75 ? slow + 1 : Math.max(0, slow - .5); if (slow > 10) { slow = 0; if (SCALE > .25) { SCALE *= .7; size(); } else { still = true; stop(); draw(); return; } } T += d / 1000 * SPEED; age += d / 1000; }
+    if (age > END) { draw(); stop(); return; }
     draw();
   }
-  function wake() { if (on && ok && !raf && !calm() && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
+  function wake() { if (on && ok && !raf && age <= END && !calm() && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
   function start() {
-    box = box || document.getElementById("acBgx"); if (!box) return; on = true; if (!vol) { bake(); return; }
+    box = box || document.getElementById("acBgx"); if (!box) return; if (!on) age = -.25; on = true; if (!vol) { bake(); return; }
     if (ok === null) { ok = init(); if (ok) { box.appendChild(cv); box.classList.add("gl"); if (window.ResizeObserver) new ResizeObserver(function () { if (ok && on && size()) draw(); }).observe(box); } }
     if (ok) { size(); draw(); wake(); }
   }
