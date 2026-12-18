@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.19a";</script>
+<script>var APP_VERSION = "2026.12.19b";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -25,7 +25,7 @@
   })(document.documentElement);
   // 뼈대 목록 (NEWS 제목 + 티켓 2장): 진짜 티켓과 같은 칸 · 같은 모양 · 제목 · 부제목 · 남은 시간 · 얼굴 자리만 회색 (.tks 가 아니라 .skl 안 → 티켓용 스크립트가 건드리지 않음)
   window.dixSkel = function () {
-    var one = '<div class="tk sk" style="--c1:#5b2c56;--c2:#4a2246;--edge:#6f3a68;--s1:#5b2c56;--s2:#4a2246;--acc:#6f3a68"><div class="main"><span class="tbg"><b></b></span><i class="sk1"></i><i class="sk2"></i><i class="skc"></i></div>' +
+    var one = '<div class="tk sk" style="--c1:#5b2c56;--c2:#4a2246;--edge:#6f3a68;--s1:#5b2c56;--s2:#4a2246;--acc:#6f3a68;--acL:#6f3a68;--acB:#6f3a68"><div class="main"><span class="tbg"><b></b></span><i class="sk1"></i><i class="sk2"></i><i class="skc"></i></div>' +
       '<div class="stub"><span class="tbg"><b></b></span><i class="skf fc"></i></div></div>';
     return '<div class="sec"><span class="st chunky">NEWS<b class="skb"></b></span></div><div class="skl" aria-label="공지를 불러오는 중" role="status">' + one + one + "</div>";
   };
@@ -374,9 +374,9 @@
   .tk .tbg b { position: absolute; inset: 0; display: block; overflow: hidden; background: linear-gradient(115deg, var(--c1), var(--c2)), var(--bg); }
   .tk .main > .tbg b { -webkit-clip-path: var(--tmi); clip-path: var(--tmi); }
   .tk .stub > .tbg b { -webkit-clip-path: var(--tsi); clip-path: var(--tsi); background: linear-gradient(160deg, var(--s1), var(--s2)), var(--bg); }
-  .tk .main > .tbg b::before { content: ''; position: absolute; left: 0; top: 0; width: 130px; height: 46px; background: var(--acc, #ff6fa8); z-index: 2; -webkit-clip-path: var(--ttl); clip-path: var(--ttl);
+  .tk .main > .tbg b::before { content: ''; position: absolute; left: 0; top: 0; width: 130px; height: 46px; background: var(--acL, #ffd0e6); z-index: 2; -webkit-clip-path: var(--ttl); clip-path: var(--ttl);
     --ttl: polygon(0 0, 74.6px 0, 67.1px 11px, 16.4px 11px, 11px 16.4px, 11px 30.3px, 0 37.8px, 0 0, 79.4px 0, 85.8px 0, 78.3px 11px, 71.9px 11px, 79.4px 0, 90.6px 0, 95.4px 0, 87.9px 11px, 83.1px 11px, 90.6px 0, 100.2px 0, 103.4px 0, 95.9px 11px, 92.7px 11px, 100.2px 0); }   /* 왼쪽 위: 테두리를 따라 두툼하게 이어지다 빗금 셋으로 흩어짐 */
-  .tk .stub > .tbg b::before { content: ''; position: absolute; right: 0; bottom: 0; width: 70px; height: 32px; background: var(--acc, #ff6fa8); -webkit-clip-path: var(--tbr); clip-path: var(--tbr);
+  .tk .stub > .tbg b::before { content: ''; position: absolute; right: 0; bottom: 0; width: 70px; height: 32px; background: var(--acB, #ff82c0); -webkit-clip-path: var(--tbr); clip-path: var(--tbr);
     --tbr: polygon(70px 32px, 35.4px 32px, 41.4px 23px, 54.5px 23px, 61px 16.5px, 61px 13px, 70px 7px, 70px 32px, 32.4px 32px, 28.4px 32px, 34.4px 23px, 38.4px 23px, 32.4px 32px, 25.5px 32px, 22.5px 32px, 28.5px 23px, 31.5px 23px, 25.5px 32px, 19.6px 32px, 17.6px 32px, 23.6px 23px, 25.6px 23px, 19.6px 32px); }   /* 오른쪽 아래: 작게 */
   .tk .main > .tbg b::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--c2) 17%, transparent 72%); opacity: .875; }
   .tk .tbg img { position: absolute; left: -8%; top: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(7px) saturate(1.1) brightness(.6); opacity: .62; }   /* 어둡게 + 아래 티켓 색이 비쳐 덧씌운 느낌 */
@@ -398,7 +398,7 @@
   .tk .tack .hd { fill: var(--pin1, #ff6fae); transition: fill .4s; }   /* 핀 머리 = 티켓 색 */
   .tk .tack .hl { stroke: var(--pin2, #e2468a); transition: stroke .4s; }
   /* 원본 사진: 왼쪽 변 = 수평으로 딱 꺾이는 번개 + 떨어져 나온 조각 + 위쪽 경계선 (모양은 맨 위 TICKET 에서 계산)
-     · 선 = 티켓 색의 반대색(--acc) → 배경 · 티켓 테두리와 겹쳐 보이지 않음 · 사진 둘레 어두운 그늘은 WebGL 이 그림
+     · 선 = 티켓 색을 어둡게(--acc) → 배경 · 티켓 테두리와 겹쳐 보이지 않음 · 사진 둘레 어두운 그늘은 WebGL 이 그림
      · 16:9 유지: 폭(--pw)은 글자 자리를 남긴 만큼 (최대 = 꽉 찬 높이의 16:9) · 높이 = 폭 × 9/16 · 위아래 가운데 (티켓 높이는 그대로) */
   .tk .main { --pw: min((var(--tk-h) - 2 * var(--tk-in)) * 16 / 9, max(72px, 100cqw - var(--tk-stub) - 122px)); }
   .tk .ph { position: absolute; z-index: 1; right: var(--tk-inr); top: var(--tk-in); bottom: var(--tk-in); width: var(--pw); height: min(100% - 2 * var(--tk-in), var(--pw) * 9 / 16); margin: auto 0; background: var(--acc, #ff82c0);
@@ -429,7 +429,7 @@
   .tk { --tto: #2a0822; --tdash: rgba(255, 228, 242, .7); }
   @supports (color: color-mix(in srgb, red, blue)) { .tk { --tto: color-mix(in srgb, var(--c2, #2a0822) 40%, #12020e); --tdash: color-mix(in srgb, color-mix(in srgb, var(--edge, #ffdeee) 75%, #fff) 80%, transparent); } }
   .tk .tt, html.ios .tk .tt { font-family: var(--font-title); font-weight: 700; -webkit-text-stroke: 0; paint-order: normal; letter-spacing: .2px;
-    text-shadow: 2px 2px 0 var(--tto), 1px 4px 7px rgba(15, 2, 12, .35); }   /* 테두리 없이: 자간 촘촘 + 오른쪽 아래 딱딱한 그림자(티켓 색 어둡게) + 은은한 번짐 */
+    text-shadow: 2px 2px 0 var(--tto), 1px 4px 7px rgba(15, 2, 12, .35), 0 0 10px rgba(15, 2, 12, .55), 0 0 18px rgba(15, 2, 12, .35); }   /* 끝 두 개 = 뒤에 깔린 어두운 번짐 → 사진 위에서도 또렷   /* 테두리 없이: 자간 촘촘 + 오른쪽 아래 딱딱한 그림자(티켓 색 어둡게) + 은은한 번짐 */
   /* 제목 · 부제목: 제목은 줄여 쓰지 않고 끝까지 보여 줌 → 길면 줄을 나누고 글자를 조금씩 작게 (크기는 fitText 가 정함) */
   .tk .txt { position: absolute; left: 18px; top: 18px; right: 12px; }                  /* 제목 · 부제목은 줄을 안 바꾸고 사진 위로 쭉 지나감 */
   .tk .tt { position: relative; padding: 2px 4px 7px 2px; font-size: var(--tf, 19px); line-height: 1.22; white-space: nowrap; }
@@ -437,7 +437,7 @@
   .tk .tt > span, .tk .ex { position: relative; z-index: 2; }              /* 글자는 사진 앞 · 아래 점선은 사진 뒤 (.txt 에 z-index 를 주면 안 됨) */
   .tk .tt::after { content: ''; position: absolute; z-index: 0; left: 3px; bottom: 0; width: min(153px, calc(100% - 8px)); height: 1.5px; background: linear-gradient(90deg, var(--tdash) 0 3px, transparent 3px) 0 0 / 6px 100% space; }   /* 점선: 한 칸 3px · 간격 약 3px · 153px(26칸) · 칸이 끝에서 잘리지 않게 (좁으면 간격만 살짝 조절) */
   .tk .ex { margin: 4px 0 0 2px; font: 600 12.5px/1.5 var(--font-body);   /* 늘 한 줄 · 길면 사진 위까지 끝까지 이어지고, 떼는 선 앞에서만 … */
-    display: block; white-space: nowrap; color: rgba(255, 255, 255, .94); text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 4px rgba(0, 0, 0, .45);
+    display: block; white-space: nowrap; color: rgba(255, 255, 255, .94); text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 4px rgba(0, 0, 0, .45), 0 0 9px rgba(15, 2, 12, .6), 0 0 16px rgba(15, 2, 12, .4);
     overflow: hidden; text-overflow: ellipsis; }
   .tk .chip { position: absolute; z-index: 2; left: 15px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 4px; border-radius: 999px;
     background: rgba(34, 7, 29, .74); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font: 800 12px var(--font-num); color: #fff; white-space: nowrap; letter-spacing: .2px;
@@ -856,7 +856,9 @@
   .dv-ph { position: relative; margin: 12px 0 0; border-radius: 18px; overflow: hidden; background: var(--deep); container-type: inline-size; }
   .dv-ph::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;      /* 안으로 파인 듯한 그림자 */
     box-shadow: inset 0 4px 10px rgba(20, 2, 18, .65), inset 0 -2px 6px rgba(20, 2, 18, .35), inset 0 0 0 2px rgba(30, 4, 26, .55); }
-  .dv-ph img { display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
+  .dv-ph:not(.ld):not(.none) { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; }   /* 상자는 늘 16:9 · 사진은 비율 그대로 안에 쏙 */
+  .dv-ph img { position: relative; z-index: 1; display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
+  .dv-ph .bk { position: absolute; inset: -12%; background: center / cover no-repeat; filter: blur(14px) brightness(.55) saturate(1.15); }   /* 남는 곳: 같은 사진을 흐리고 어둡게 */
   .holoG { position: absolute; z-index: 0; pointer-events: none; background: #808080; mix-blend-mode: saturation; opacity: .6; }   /* 처음에 사진 색을 살짝 빼 두는 막 */
   .holo { position: absolute; z-index: 0; pointer-events: none; mix-blend-mode: screen; }   /* 공지 사진 위의 은은한 홀로그램 빛 (DixHolo) */
   /* 사진 받는 중: 16:9 자리 + 흰 선이 위에서 아래로 스르륵 + 안내 글 */
@@ -1379,7 +1381,7 @@ window.DixGL = (function () {
   var T = window.TICKET, P = 12, root = document.documentElement, cv = document.createElement("canvas"), gl = null, pT, pF, quad, pbuf, texs = {}, raf = 0, last = 0, t00 = performance.now();
   var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
   var FS = ["precision highp float;",
-    "uniform vec2 R,W;uniform float S,X,T,pw,phh,ph,asp,nw,mk,sd,tr,se;uniform vec4 dc[5];uniform vec3 c1,c2,ln,ed,s1,s2,ac;uniform sampler2D tx;",
+    "uniform vec2 R,W;uniform float S,X,T,pw,phh,ph,asp,nw,mk,sd,tr,se;uniform vec4 dc[5];uniform vec3 c1,c2,ln,ed,s1,s2,aL,aB;uniform sampler2D tx;",
     "const float P=" + P + ".,C=" + T.cut + ".,N=" + T.notch + ".,VH=" + T.vHalf + ".,VD=" + T.vDepth + ".,VR=" + T.vr.toFixed(2) + ",DS=" + T.dash + ".,RD=" + T.round.toFixed(2) + ",B=" + T.border + ".,LI=" + T.line.toFixed(2) + ",IN=" + T.inset + ".,IR=" + T.insetR.toFixed(2) + ",G=" + T.glow + ".;",
     "float fil(float a,float b,float r,float c){a+=r;b+=r;return a>b*c&&b>a*c?sqrt((a*a+b*b-2.*a*b*c)/(1.-c*c))-r:max(a,b)-r;}",   // 두 변이 만나는 모서리를 반지름 r 로 둥글게 (c = 두 변 방향의 코사인)
     "float body(vec2 p){vec2 h=W*.5,q=abs(p-h);float d=max(max(q.x-h.x,q.y-h.y),(q.x+q.y-h.x-h.y+C)*.70711);",   // 깎인 모서리 상자
@@ -1424,7 +1426,8 @@ window.DixGL = (function () {
     "  float hd=halo(p)-G,r=cov(hd)*(.42+.58*I);o=mix(o,vec4(1.),r);float h=exp(-max(hd,0.)/2.6)*.5*I*(1.-smoothstep(0.,2.5,N-abs(p.y-W.y*.5))*(1.-smoothstep(0.,5.,abs(p.x-W.x*.5)-W.x*.5)));o+=vec4(h)*(1.-o.a);}",   // 번지는 빛은 홈 안에는 넣지 않음
     " if(a>0.){float ey=smoothstep(0.,W.y,p.y);vec3 bc=mix(mix(ln,s1,.30),ln,ey);",   // 획: 바깥 2px 는 티켓 색을 어둡게 한 색 (배경과 구분) · 안쪽 1px 는 밝은 선 (안쪽 바탕과 구분)
     "  vec3 rb=rain(atan(p.x-W.x*.5,W.y*.5-p.y)/6.28319-T/3.6);if(mk>.5)bc=rb*rb*.55+rb*.27;",     // 즐겨찾기: 바깥 획 = 짙은 무지개 · 안쪽 얇은 획 = 선명하게 도는 무지개 (다른 티켓과 같은 두께로 보이게)
-    "  vec3 c=(sd<.5?p.x<X:sd<1.5)?mainFill(p):stubFill(p);vec2 zn=zone(p);c=mix(c,ac,max(zn.x*cov(-(d+B+6.)),zn.y*cov(-(d+B+4.))));",
+    "  vec3 c=(sd<.5?p.x<X:sd<1.5)?mainFill(p):stubFill(p);vec2 zn=zone(p);c=mix(c,aL,zn.x*cov(-(d+B+6.)));c=mix(c,aB,zn.y*cov(-(d+B+4.)));",   // 왼쪽 위 = 밝게 · 오른쪽 아래 = 반대색
+    "",
     "  if(nw>.5){float q=fract(T/3.6)*2.9,v=(p.x-p.y*.25)/W.x-q+.3;c+=vec3(.42)*exp(-v*v*130.);}",   // 안 읽음: 쓱 지나가는 빛
     "  bc=mix(bc,mk>.5?mix(rb,vec3(1.),.14):mix(ed,s1,.15+.45*ey),cov(d+B-LI));c=mix(bc,c,cov(d+B));o=mix(o,vec4(c,1.),a);}",
     " float tk=0.;if(sd>.5){float yb=p.y-DS,Lb=W.y-2.*DS,sb=(Lb+5.)/floor((Lb+5.)/11.),br=cov(-(abs(mod(yb,sb)-(sb-5.)*.5)-(sb-5.)*.5));",   // 찢는 중 · 찢긴 뒤: 조각마다 따로 그림 (sd 1 = 왼쪽 · 2 = 오른쪽) · br = 점선 사이 이어진 자리
@@ -1516,7 +1519,7 @@ window.DixGL = (function () {
     var keys = Object.keys(texs); if (keys.length > 60) { keys.sort(function (a, b) { return texs[a].use - texs[b].use; }); var k = keys[0]; if (texs[k].id) gl.deleteTexture(texs[k].id); delete texs[k]; }   // 오래 안 쓴 것부터 비움
     return t;
   }
-  var PAL = [["c1", "--c1"], ["c2", "--c2"], ["ln", "--ln"], ["ed", "--edge"], ["s1", "--s1"], ["s2", "--s2"], ["ac", "--acc"]];
+  var PAL = [["c1", "--c1"], ["c2", "--c2"], ["ln", "--ln"], ["ed", "--edge"], ["s1", "--s1"], ["s2", "--s2"], ["aL", "--acL"], ["aB", "--acB"]];
   // 티켓 한 장 그리기 (한 번에 통째로 그린 뒤 왼쪽 · 오른쪽 캔버스로 나눔 → 이음새 · 찢기가 맞음)
   function paint(el, now) {
     var ma = el.querySelector(".main"), cm = el.querySelector(".main > .gc"), cs = el.querySelector(".stub > .gc"); if (!ma || !cm || !cs) return false;
@@ -1706,7 +1709,7 @@ window.DixHolo = (function () {
     if (!im.complete || !im.naturalWidth) { im.addEventListener("load", function () { if (im.isConnected) attach(box, im); }, { once: true }); return; }
     if (ok === null) ok = init();
     if (!ok || calm()) return;
-    cur = { box: box, im: im, f: [0, 1, 2, 3].map(function () { return [0, 0, -1e4, 0]; }), k: 1, dn: null, nf: performance.now() + 900, t0: performance.now(), x: 0, y: 0, tx: 0, ty: 0, at: -1e4 };
+    cur = { box: box, im: im, f: [0, 1, 2, 3].map(function () { return [0, 0, -1e4, 0]; }), k: 1, dn: null, nf: performance.now() + 150, t0: performance.now(), x: 0, y: 0, tx: 0, ty: 0, at: -1e4 };
     try {                                                                 // 밝기 참고용: 긴 변 256px
       var k = 256 / Math.max(im.naturalWidth, im.naturalHeight), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
@@ -1970,12 +1973,24 @@ window.DixHolo = (function () {
   //  · 사진이 없는 소식 · 사진을 받는 중 · 색을 아직 못 뽑았을 때는 투명한 회색 (엉뚱한 기본색을 잠깐 보였다가 바뀌지 않게)
   // 포인트 색 (모서리 조각 · 빗금) = 티켓 색의 보색 (색상환 반대쪽)
   //  · 정확한 반대색은 형광처럼 튀는 색이 많아서, 12가지 색마다 반대쪽에서 앱과 어울리는 밝은 색으로 다듬어 둠 (0° 빨강부터 30° 간격)
+  var ACC = ["#62e3d6", "#74c8ff", "#a995ff", "#d08cff", "#ff82c0", "#ff8aa6", "#ff9580", "#ffb85e", "#ffe070", "#d3ee6c", "#86ee9c", "#74efc2"];   // 오른쪽 아래 장식: 티켓 색의 반대색 (12가지)
+  function compOf(hex) {
+    var m = /^#(..)(..)(..)$/.exec(hex); if (!m) return "#ff82c0";         // 회색 (사진 없음 · 받는 중): 앱의 분홍
+    var r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+    if (!mx || d / mx < .16) return "#ff82c0";                              // 거의 회색
+    var h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return ACC[Math.round(h * 2) % 12];
+  }
+  function liteOf(hex) {                                                    // 왼쪽 위 장식: 티켓 색에 흰색 30%
+    var m = /^#(..)(..)(..)$/.exec(hex); if (!m) return "#ffd0e6";
+    return "#" + [1, 2, 3].map(function (i) { var v = Math.round(parseInt(m[i], 16) * .7 + 255 * .3); return (v < 16 ? "0" : "") + v.toString(16); }).join("");
+  }
   var ACC_DK = .66;                                                         // 얼마나 어둡게 (1 = 그대로)
   function lineOf(hex) {                                                  // 테두리 획: 티켓의 짙은 색을 한 번 더 어둡게 (회색 티켓은 아주 짙은 자주)
     var m = /^#(..)(..)(..)$/.exec(hex); if (!m) return "#22101f";
     return "#" + [1, 2, 3].map(function (i) { return ("0" + Math.round(parseInt(m[i], 16) * .62).toString(16)).slice(-2); }).join("");
   }
-  // 왼쪽 위 · 오른쪽 아래 장식 · 사진 테두리 색 = 티켓 색(c1)을 어둡게 (채도는 살짝 올림)
+  // 사진 테두리 색 = 티켓 색(c1)을 어둡게 (채도는 살짝 올림)
   function accOf(hex) {
     var m = /^#(..)(..)(..)$/.exec(hex); if (!m) return "#6f3a68";
     var c = [1, 2, 3].map(function (i) { return parseInt(m[i], 16); }), a = (c[0] + c[1] + c[2]) / 3;
@@ -1985,7 +2000,7 @@ window.DixHolo = (function () {
     var ps = photoSrc(n), p = n.photo;
     var c = n.color ? colorSet(n.color) : !ps || !(p in photoCol) ? GRAY : photoCol[p] || TK[(Math.abs(n.id) - 1) % TK.length];
     var pin = c === GRAY ? ["#d9cfdc", "#b9adbd"] : [c[0], c[1]];          // 사진 색을 기다리는 동안(투명 회색): 핀은 옅은 회색 (투명해서 안 보이지 않게)
-    return "--acc:" + accOf(c[0]) + ";--ln:" + lineOf(c[1]) + ";--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4] + ";--pin1:" + pin[0] + ";--pin2:" + pin[1];
+    return "--acc:" + accOf(c[0]) + ";--acL:" + liteOf(c[0]) + ";--acB:" + compOf(c[0]) + ";--ln:" + lineOf(c[1]) + ";--c1:" + c[0] + ";--c2:" + c[1] + ";--edge:" + c[2] + ";--s1:" + c[3] + ";--s2:" + c[4] + ";--pin1:" + pin[0] + ";--pin2:" + pin[1];
   }
 
   // ---------- 사진 색 따라가기 ----------
@@ -2488,7 +2503,7 @@ window.DixHolo = (function () {
   function detailHtml(n) {
     var ps = photoSrc(n), ms = left(n), txt = n.body || n.sum, chk = n.photo && imgAsked[n.photo];
     var led = n.cap ? '<div class="led" role="marquee" aria-label="' + esc(n.cap) + '"><span class="lt"><b class="au" aria-hidden="true">' + esc(n.cap) + '</b><span class="tx">' + esc(n.cap) + "</span></span></div>" : "";   // C 3줄: 사진 왼쪽 위 전광판 글자
-    return (ps ? '<div class="dv-ph' + (led ? " hasled" : "") + '"><img src="' + esc(ps) + '" alt="">' + led + "</div>"
+    return (ps ? '<div class="dv-ph' + (led ? " hasled" : "") + '"><i class="bk" style="background-image:url(&quot;' + esc(ps) + '&quot;)"></i><img src="' + esc(ps) + '" alt="">' + led + "</div>"
         : ps === "" || (ps === null && chk) ? '<div class="dv-ph ld" aria-label="섬네일을 불러오고 있습니다"><i class="sweep"></i><span>섬네일을 불러오고 있습니다…</span></div>'   // 받는 중 · 있는지 확인 중: 자리를 미리 잡고 흰 선이 위에서 아래로
         : n.photo ? '<div class="dv-ph none' + (led ? " hasled" : "") + '"><span>' + ICON_NOPH + (ps === false ? "섬네일을 불러오지 못했습니다" : "섬네일이 없습니다") + "</span>" + led + "</div>" : "") +   // 파일 없음 · 못 받음: 빈 칸
       '<div class="dv-row">' + (ms >= 0 ? '<span class="dv-tm' + (ms < 3600000 ? " soon" : "") + '"><i>' + ICON_CLOCK + '</i><span class="cd">' + fmtLeft(ms) + "</span></span>"
