@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.19f";</script>
+<script>var APP_VERSION = "2026.12.19g";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -458,8 +458,8 @@
   .chip i svg .st, .dv-tm i svg .st { transform: scale(.7); transform-box: view-box; transform-origin: 12px 10.9px; animation: hgTop 2.2s linear infinite; }
   .chip i svg .sb, .dv-tm i svg .sb { transform: scale(.55); transform-box: view-box; transform-origin: 12px 18.9px; animation: hgBot 2.2s linear infinite; }
   @keyframes hgFlip { 0%, 74% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .3, 1.4); } 100% { transform: rotate(180deg); } }
-  @keyframes hgTop { 0% { transform: none; } 72%, 100% { transform: scale(.15); } }
-  @keyframes hgBot { 0% { transform: scale(.15); } 72%, 100% { transform: none; } }
+  @keyframes hgTop { 0% { transform: none; } 18% { transform: scale(.87); } 36% { transform: scale(.71); } 54% { transform: scale(.51); } 72%, 100% { transform: scale(.15); } }   /* 모래 양(넓이)이 고르게 줄도록 → 처음에 확 빠지지 않음 */
+  @keyframes hgBot { 0% { transform: scale(.15); } 18% { transform: scale(.52); } 36% { transform: scale(.72); } 54% { transform: scale(.87); } 72%, 100% { transform: none; } }
   /* 1시간 안 남으면 (59:59 부터): 남은 시간 글자가 1.3초마다 살짝 부들부들 (아주 작게 → 눈 안 아프게) */
   .chip.soon .cd, .dv-tm.soon .cd { display: inline-block; animation: tmShake 1.3s ease-in-out infinite; }
   @keyframes tmShake { 0%, 64%, 100% { transform: none; } 70% { transform: translateX(-.8px) rotate(-1.4deg); } 76% { transform: translateX(.8px) rotate(1.4deg); } 82% { transform: translateX(-.6px) rotate(-.8deg); } 88% { transform: translateX(.3px) rotate(.4deg); } }
