@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.19c";</script>
+<script>var APP_VERSION = "2026.12.19d";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -408,8 +408,10 @@
   .tk .ph .pi { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .14) 0 2px, transparent 2px 7px), linear-gradient(rgba(10, 0, 8, .45), rgba(10, 0, 8, .45)), var(--acc, #6f3a68);
     -webkit-clip-path: var(--zi); clip-path: var(--zi); }
-  .tk .ph .pi > img { position: relative; width: auto; height: auto; max-width: 100%; max-height: 100%; display: block; box-shadow: 0 0 0 1px rgba(10, 0, 8, .5), 0 0 6px rgba(10, 0, 8, .45); -webkit-user-drag: none; pointer-events: none; }
+  .tk .ph .pi > img { position: relative; width: auto; height: auto; max-width: 100%; max-height: 100%; display: block; object-fit: fill; box-shadow: 0 0 0 1px rgba(10, 0, 8, .5), 0 0 6px rgba(10, 0, 8, .45); -webkit-user-drag: none; pointer-events: none; }
   /* 사진 받는 중: 흰 테두리 스티커 딕스 + 머리 위 빙글 로딩 · 못 받음: 시무룩 회색 */
+  /* 사진 비율(--pr)을 알면: 맞춰 넣은 크기에서 남는 쪽으로 1.2배까지 늘림 (액자를 넘지 않음) → 위아래(세로 사진은 좌우) 빗금이 줄어듦 */
+  .tk .ph .pi > img { width: min(100%, (var(--tk-h) - 2 * var(--tk-in)) * var(--pr) * 1.2); height: min(100%, var(--pw) / var(--pr) * 1.2); }
   .tk .ph.ph0 .pi { display: flex; align-items: center; justify-content: center; background: rgba(70, 28, 64, .55); }
   .tk .ph0 .ldc { position: relative; height: min(74px, 76%); aspect-ratio: 1; margin-top: 8%; }
   .tk .ph0 .ldc img { width: 100%; height: 100%;
@@ -451,8 +453,8 @@
   /* PC만: '5일 7시간 · 1시간 13분'(한글 글자)이 아래로 살짝 처져 보여서 1px 위로 (모바일 · 27:04는 그대로) */
   /* 모래시계: 위 모래가 줄고 아래 모래가 쌓이다가(3.4초) 다 내려오면 휙 뒤집힘 (뒤집힌 모습 = 처음 모습 → 끊김 없이 되풀이) */
   .chip i svg.hg, .dv-tm i svg.hg { transform-origin: 50% 50%; animation: hgFlip 4s infinite; }
-  .chip i svg .st, .dv-tm i svg .st { transform: scale(.7); transform-box: view-box; transform-origin: 12px 11px; animation: hgTop 4s linear infinite; }
-  .chip i svg .sb, .dv-tm i svg .sb { transform: scale(.55); transform-box: view-box; transform-origin: 12px 19px; animation: hgBot 4s linear infinite; }
+  .chip i svg .st, .dv-tm i svg .st { transform: scale(.7); transform-box: view-box; transform-origin: 12px 11.2px; animation: hgTop 4s linear infinite; }
+  .chip i svg .sb, .dv-tm i svg .sb { transform: scale(.55); transform-box: view-box; transform-origin: 12px 19.2px; animation: hgBot 4s linear infinite; }
   @keyframes hgFlip { 0%, 85% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .3, 1.4); } 100% { transform: rotate(180deg); } }
   @keyframes hgTop { 0% { transform: none; } 85%, 100% { transform: scale(.15); } }
   @keyframes hgBot { 0% { transform: scale(.15); } 85%, 100% { transform: none; } }
@@ -462,7 +464,7 @@
   .cd small { font-size: .8em; font-weight: 700; opacity: .85; }
   .cd .x { font-family: var(--font-exo); font-weight: 800; font-size: 1.08em; letter-spacing: .3px; font-variant-numeric: tabular-nums; }   /* 분:초 (숫자 폭 고정 → 안 흔들림) */
   .tk .chip i { width: 19px; height: 19px; border-radius: 50%; background: #fff4fa; color: #6a2160; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 #e8c3da; }
-  .tk .chip i svg { width: 12px; height: 12px; }
+  .tk .chip i svg { width: 13px; height: 13px; }
   .tk .chip.soon { background: rgba(120, 0, 30, .6); }
   .tk .chip.soon i { color: #d4204a; }
   /* 떼는 칸: 위 메모 말풍선 → 아래 딕스 얼굴 (딕스가 말하는 모양) */
@@ -2233,8 +2235,8 @@ window.DixHolo = (function () {
   var ICON_RCHK = '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6c1.7.8 3 2.1 4.3 4 2-4.2 5-7.6 9.7-10.1"/></svg>';   // 새로고침 끝 표시 (✓)
   var ICON_REFRESH = '<svg class="rr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
   var ICON_OK = '<svg class="ok" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  var ICON_CLOCK = '<svg class="hg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11M6.5 20.5h11M8 3.5c0 4.6 4 5.6 4 8.5s-4 3.9-4 8.5M16 3.5c0 4.6-4 5.6-4 8.5s4 3.9 4 8.5"/>' +   // 남은 시간 = 모래시계
-    '<path class="st" d="M9.7 7.6h4.6L12 11z" fill="currentColor" stroke="none"/><path class="sb" d="M8.9 19h6.2L12 15.2z" fill="currentColor" stroke="none"/></svg>';
+  var ICON_CLOCK = '<svg class="hg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.3h14M5 20.7h14M7 3.3c0 5.2 5 5.6 5 8.7s-5 3.5-5 8.7M17 3.3c0 5.2-5 5.6-5 8.7s5 3.5 5 8.7"/>' +   // 통통한 모래시계   // 남은 시간 = 모래시계
+    '<path class="st" d="M8.6 6.6h6.8L12 11.2z" fill="currentColor" stroke="none" stroke-linejoin="round"/><path class="sb" d="M7.9 19.2h8.2L12 14.4z" fill="currentColor" stroke="none"/></svg>';
   var ICON_INF = '<svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7c-2.3-2.9-4.2-4.6-6.5-4.6a4.6 4.6 0 0 0 0 9.2c2.3 0 4.2-1.7 6.5-4.6s4.2-4.6 6.5-4.6a4.6 4.6 0 0 1 0 9.2c-2.3 0-4.2-1.7-6.5-4.6z"/></svg>';
   var ICON_STAR = '<svg viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z"/></svg>';
   var ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="la" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path class="lb" d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/><path class="sk" stroke-width="1.8" d="M12 6.2v-2M17.8 12h2M12 17.8v2M6.2 12h-2"/></svg>';   // 고리 두 동강(la · lb) + 끊어질 때 튀는 선(sk)
@@ -2349,8 +2351,8 @@ window.DixHolo = (function () {
   var RATIO_KEY = "notice_ratio_v1", imgRatio = {};
   try { imgRatio = JSON.parse(localStorage.getItem(RATIO_KEY) || "{}") || {}; } catch (e) {}
   function phN(r) { return Math.round((TICKET.h - 2 * TICKET.inset) * r) + "px"; }       // 사진 칸 높이(티켓 높이 − 위아래 inset) × 비율
-  function phW(p) { var r = imgRatio[p]; return r ? ' style="--pn:' + phN(r) + '"' : ""; }
-  function phFit(ma, r) { if (!ma) return; ma.style.setProperty("--pn", phN(r)); fitText(ma.parentNode); DixGL.paint(ma.parentNode); }   // 처음 받은 사진: 다시 그리지 않고 같은 폭으로 바로 맞춤
+  function phW(p) { var r = imgRatio[p]; return r ? ' style="--pn:' + phN(r) + ";--pr:" + r + '"' : ""; }
+  function phFit(ma, r) { if (!ma) return; ma.style.setProperty("--pn", phN(r)); ma.style.setProperty("--pr", r); fitText(ma.parentNode); DixGL.paint(ma.parentNode); }   // 처음 받은 사진: 다시 그리지 않고 같은 폭으로 바로 맞춤
   document.addEventListener("load", function (e) {
     var im = e.target; if (!im || im.tagName !== "IMG" || !im.getAttribute("data-p") || !im.naturalHeight) return;
     var p = im.getAttribute("data-p"), r = Math.round(im.naturalWidth / im.naturalHeight * 1000) / 1000;
