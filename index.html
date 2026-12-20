@@ -61,6 +61,9 @@
     }
     var V = { "--tk-h": H + "px", "--tk-stub": T.stub + "px",
       "--tmo": poly(0, false), "--tmi": poly(T.border, false), "--tso": poly(0, true), "--tsi": poly(T.border, true), "--tml": poly(T.border - T.line, false), "--tsl": poly(T.border - T.line, true), "--tk-in": T.inset + "px", "--tk-inr": T.insetR + "px" };
+    // 떼는 점선 (CSS 대체 화면): WebGL hole() 과 같은 계산 · 1배율 픽셀로 맞춤 → 구멍 n 개가 위아래 끝 모두 온전한 칸으로 끝남 (끝에 잘린 토막 없음)
+    (function () { var L = H - 2 * T.dash, n = Math.floor((L + 5) / 11), st = (L + 5) / n, pd = Math.round(st), hd = Math.round(st - 5), sp = (n - 1) * pd + hd;
+      V["--tdt"] = (T.dash + Math.round((L - sp) / 2)) + "px"; V["--tdh"] = sp + "px"; V["--tdo"] = hd + "px"; V["--tdp"] = pd + "px"; })();
     // 사진 모양: 네 모서리가 티켓처럼 깎이고 둥근 사각형 · 획은 모든 변을 안쪽으로 똑같이 line2 만큼 들여서 만듦 → 어디서나 같은 두께 · 모서리도 티켓(round)처럼 둥글림
     (function () {
       var h = 1000, W = 1000, line2 = 1.5, c = 9, r = T.round * c / T.cut;   // 네 모서리 모두 같은 모양 (위 · 오른쪽 끝에서 잰 값은 100% 기준) → 높이가 바뀌어도 그대로   // m 기울기 · jog 가로로 꺾인 길이 (정확히 수평) · r2 꺾인 곳 둥글기 · bold 번개 윗부분 세로선 두께 · B = 위 x · 꺾이는 끝 (x, y) · 꺾여 들어간 곳 (x, y) · c 오른쪽 모서리 · r 둥글기
@@ -381,7 +384,7 @@
     --tbr: polygon(54px 35px, 0.79px 35px, 7.54px 26px, 9.53px 26px, 2.78px 35px, 5.75px 35px, 12.5px 26px, 15.48px 26px, 8.73px 35px, 11.71px 35px, 18.46px 26px, 22.42px 26px, 15.67px 35px, 18.65px 35px, 25.4px 26px, 36.27px 26px, 45px 17.27px, 45px 13.63px, 54px 1.63px); }   /* 오른쪽 아래 */
   .tk .main > .tbg b::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--c2) 17%, transparent 72%); opacity: .875; }
   .tk .tbg img { position: absolute; left: -8%; top: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(7px) saturate(1.1) brightness(.6); opacity: .62; }   /* 어둡게 + 아래 티켓 색이 비쳐 덧씌운 느낌 */
-  .tk .stub > .tbg::after { content: ''; position: absolute; left: 0; top: 20px; bottom: 20px; width: 1.5px; background: repeating-linear-gradient(var(--bg) 0 5px, transparent 5px 10px); }
+  .tk .stub > .tbg::after { content: ''; position: absolute; left: 0; top: var(--tdt, 21px); height: var(--tdh, 91px); width: 1.5px; background: repeating-linear-gradient(var(--bg) 0 var(--tdo, 7px), transparent var(--tdo, 7px) var(--tdp, 12px)); }   /* 떼는 점선: WebGL 과 같은 칸 · 간격 · 길이 (맨 위 · 맨 아래 칸이 잘리지 않음) */
   html:not(.wgl) .tks .tk.unread { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff); }
   /* MARK(즐겨찾기) 티켓: 테두리 = 분홍 · 노랑 · 보라가 티켓 한가운데를 축으로 계속 돎 (두 칸이 같은 중심) */
   @property --mkA { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
