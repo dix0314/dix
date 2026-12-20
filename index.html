@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.19i";</script>
+<script>var APP_VERSION = "2026.12.20a";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -1406,8 +1406,9 @@ window.DixGL = (function () {
     "vec3 rain(float a){a=fract(a)*3.;vec3 A=vec3(1.,.435,.659),D=vec3(1.,.824,.29),E=vec3(.69,.42,1.);return a<1.?mix(A,D,a):a<2.?mix(D,E,a-1.):mix(E,A,a-2.);}",
     "vec3 blurTex(vec2 u){vec3 c=vec3(0.);float w=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec2 o=vec2(float(i),float(j));float k=exp(-dot(o,o)*.28);c+=k*texture2D(tx,u+o*vec2(.0165,.02925)).rgb;w+=k;}return c/w;}",
     "float band(float u,float a,float b){return cov(a-u)*cov(u-b);}",
+    "float hole(float y,float L){float n=floor((L+5.)/11.),st=(L+5.)/n,pd=floor(st*S+.5),hd=floor((st-5.)*S+.5),sp=(n-1.)*pd+hd,i=floor(y*S)-floor((L*S-sp)*.5+.5);return step(0.,i)*step(i,sp-.5)*step(mod(i,pd),hd-.5);}",   // 떼는 점선 구멍 (1 = 구멍): 칸 · 간격을 화면 픽셀 단위로 맞춤 → PC 처럼 배율이 애매해도 모든 칸이 같은 길이 · 같은 선명함
     // 모서리 장식이 들어갈 구간: x = 왼쪽 위 (크게) · y = 오른쪽 아래 (작게) · 테두리를 따라가다 빗금으로 흩어짐
-    "float arm(vec2 q,float a,float b,float k){float m=q.x+q.y*.75;return q.y<q.x?max(cov((m-a)*.8),max(band(m,a+6.*k,a+14.*k),max(band(m,a+20.*k,a+26.*k),band(m,a+32.*k,a+36.*k)))):cov((q.y+q.x*.75-b)*.8);}",
+    "float arm(vec2 q,float a,float b,float k){float m=q.x+q.y*.75;return q.y<q.x?max(cov((m-a)*.8),max(band(m,a+6.*k,a+14.*k),max(band(m,a+20.*k,a+26.*k),band(m,a+32.*k,a+36.*k)))):cov((q.y-b)*.8);}",   // 세로로 뻗는 끝: 수평으로 반듯하게 자름 (비스듬히 자르면 얇은 쪽에서 뾰족한 가시처럼 보임)
     "vec2 zone(vec2 p){vec2 b=vec2(B);return vec2(arm(b+(p-b)*1.25,92.,46.,1.),arm(b+(W-p-b)*1.25,42.,30.,.62));}",   // 80% 크기
     "float h1(float n){return fract(sin(n*12.9898+se*3.17)*43758.5453);}",
     "float no(float y){float i=floor(y),f=fract(y);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}",
@@ -1441,13 +1442,13 @@ window.DixGL = (function () {
     "",
     "  if(nw>.5){float q=fract(T/3.6)*2.9,v=(p.x-p.y*.25)/W.x-q+.3;c+=vec3(.42)*exp(-v*v*130.);}",   // 안 읽음: 쓱 지나가는 빛
     "  bc=mix(bc,mk>.5?mix(rb,vec3(1.),.14):mix(ed,s1,.15+.45*ey),cov(d+B-LI));c=mix(bc,c,cov(d+B));o=mix(o,vec4(c,1.),a);}",
-    " float tk=0.;if(sd>.5){float yb=p.y-DS,Lb=W.y-2.*DS,sb=(Lb+5.)/floor((Lb+5.)/11.),br=cov(-(abs(mod(yb,sb)-(sb-5.)*.5)-(sb-5.)*.5));",   // 찢는 중 · 찢긴 뒤: 조각마다 따로 그림 (sd 1 = 왼쪽 · 2 = 오른쪽) · br = 점선 사이 이어진 자리
+    " float tk=0.;if(sd>.5){float yb=p.y-DS,Lb=W.y-2.*DS,br=1.-hole(yb,Lb);",   // 찢는 중 · 찢긴 뒤: 조각마다 따로 그림 (sd 1 = 왼쪽 · 2 = 오른쪽) · br = 점선 사이 이어진 자리
     "  if(yb<0.||yb>Lb)br=1.;float fr=VD+(W.y-2.*VD)*tr;tk=tr>=1.?1.:cov(p.y-fr);",   // 위에서부터 이어진 자리가 하나씩 끊김
     "  float J=(no(p.y*1.5)-.5)*1.5*br*tk,fb=br*(.55+no(p.y*1.1+30.)*1.15),x=p.x-X-J;vec3 pc=vec3(1.,.97,.98);",   // 끊긴 자리만 작게 뜯긴 자국
     "  if(sd<1.5){o.rgb=mix(o.rgb,pc*o.a,cov(-x)*tk);o*=cov(x-mix(1.,fb,tk));}",
     "  else{o.rgb=mix(o.rgb,pc*o.a,cov(x)*tk);o*=cov(-x-fb*tk);}}",
-    " float y=p.y-DS,L=W.y-2.*DS,n=floor((L+5.)/11.),st=(L+5.)/n;float ds=abs(mod(y,st)-(st-5.)*.5)-(st-5.)*.5;",   // 떼는 점선: 뒤 배경이 비치는 구멍
-    " float ho=cov(abs(p.x-X)-1.4)*cov(ds)*step(0.,y)*step(y,L);o*=1.-ho;gl_FragColor=o;}"].join("\n");
+    " float y=p.y-DS,L=W.y-2.*DS;",   // 떼는 점선: 뒤 배경이 비치는 구멍
+    " float ho=cov(abs(p.x-X)-1.4)*hole(y,L);o*=1.-ho;gl_FragColor=o;}"].join("\n");
   // 튀어 오르는 하트 · 눈물 · 별 (점 하나 = 그림 하나)
   var PV = "attribute vec4 a;attribute vec4 b;uniform vec2 R;varying vec4 v;varying float z,fl;void main(){fl=b.w;gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0.,1.);gl_PointSize=a.z*1.5;z=a.z;v=vec4(a.w,b.x,b.y,b.z);}";
   var PF = ["precision highp float;varying vec4 v;varying float z,fl;",
