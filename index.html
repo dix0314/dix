@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.20a";</script>
+<script>var APP_VERSION = "2026.12.20b";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -76,7 +76,7 @@
         });
         out.push(out[0]); return out.map(function (q) { return (q[0] > W / 2 ? "calc(100% - " + n2(W - q[0]) + "px)" : n2(q[0]) + "px") + " " + (q[1] > h / 2 ? "calc(100% - " + n2(h - q[1]) + "px)" : n2(q[1]) + "px"); }).join(", ");
       }
-      V["--zz"] = "polygon(" + path(0) + ")"; V["--zi"] = "polygon(" + path(.6) + ")"; V["--zr"] = "polygon(evenodd, " + path(0) + ", " + path(line2) + ")";   // --zr = 사진 위에 얹는 분홍 획 (고리 모양)
+      V["--zz"] = "polygon(" + path(0) + ")"; V["--zi"] = "polygon(" + path(.6) + ")"; V["--zr"] = "polygon(evenodd, " + path(0) + ", " + path(line2) + ")"; V["--zrp"] = "polygon(evenodd, " + path(0) + ", " + path(2.3) + ")";   // --zrp = PC 용 조금 두꺼운 획   // --zr = 사진 위에 얹는 분홍 획 (고리 모양)
     })();
     for (var k in V) document.documentElement.style.setProperty(k, V[k]);
   })(TICKET);
@@ -404,7 +404,8 @@
   .tk .main { --pw: min((var(--tk-h) - 2 * var(--tk-in)) * 16 / 9, max(72px, 100cqw - var(--tk-stub) - 122px)); }
   .tk .ph { position: absolute; z-index: 1; right: var(--tk-inr); top: var(--tk-in); bottom: var(--tk-in); width: var(--pw); background: var(--acc, #ff82c0);
     -webkit-clip-path: var(--zz); clip-path: var(--zz); }
-  .tk .ph::after { content: ''; position: absolute; z-index: 2; inset: 0; background: var(--acc, #ff82c0); -webkit-clip-path: var(--zr); clip-path: var(--zr); pointer-events: none; }   /* 획은 사진 위에 얹음 → 사진 가장자리의 계단 현상이 획 밑에 숨음 */
+  .tk .ph::after { content: ''; position: absolute; z-index: 2; inset: 0; background: var(--acc, #ff82c0); -webkit-clip-path: var(--zr); clip-path: var(--zr); pointer-events: none; }
+  html.pc .tk .ph::after { -webkit-clip-path: var(--zrp); clip-path: var(--zrp); }   /* PC: 사진 획 살짝 두껍게 */   /* 획은 사진 위에 얹음 → 사진 가장자리의 계단 현상이 획 밑에 숨음 */
   .tk .ph .pi { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .14) 0 2px, transparent 2px 7px), linear-gradient(rgba(10, 0, 8, .45), rgba(10, 0, 8, .45)), var(--acc, #6f3a68);
     -webkit-clip-path: var(--zi); clip-path: var(--zi); }
@@ -1408,7 +1409,7 @@ window.DixGL = (function () {
     "float band(float u,float a,float b){return cov(a-u)*cov(u-b);}",
     "float hole(float y,float L){float n=floor((L+5.)/11.),st=(L+5.)/n,pd=floor(st*S+.5),hd=floor((st-5.)*S+.5),sp=(n-1.)*pd+hd,i=floor(y*S)-floor((L*S-sp)*.5+.5);return step(0.,i)*step(i,sp-.5)*step(mod(i,pd),hd-.5);}",   // 떼는 점선 구멍 (1 = 구멍): 칸 · 간격을 화면 픽셀 단위로 맞춤 → PC 처럼 배율이 애매해도 모든 칸이 같은 길이 · 같은 선명함
     // 모서리 장식이 들어갈 구간: x = 왼쪽 위 (크게) · y = 오른쪽 아래 (작게) · 테두리를 따라가다 빗금으로 흩어짐
-    "float arm(vec2 q,float a,float b,float k){float m=q.x+q.y*.75;return q.y<q.x?max(cov((m-a)*.8),max(band(m,a+6.*k,a+14.*k),max(band(m,a+20.*k,a+26.*k),band(m,a+32.*k,a+36.*k)))):cov((q.y-b)*.8);}",   // 세로로 뻗는 끝: 수평으로 반듯하게 자름 (비스듬히 자르면 얇은 쪽에서 뾰족한 가시처럼 보임)
+    "float arm(vec2 q,float a,float b,float k){float m=q.x+q.y*.75;return q.y<q.x?max(cov((m-a)*.8),max(band(m,a+6.*k,a+14.*k),max(band(m,a+20.*k,a+26.*k),band(m,a+32.*k,a+36.*k)))):cov((q.y+q.x-b)*.8);}",   // 세로로 뻗는 끝: 45° 로 비스듬히 자름 (80% 로 줄어든 두께에서도 비스듬한 끝이 또렷하게)
     "vec2 zone(vec2 p){vec2 b=vec2(B);return vec2(arm(b+(p-b)*1.25,92.,46.,1.),arm(b+(W-p-b)*1.25,42.,30.,.62));}",   // 80% 크기
     "float h1(float n){return fract(sin(n*12.9898+se*3.17)*43758.5453);}",
     "float no(float y){float i=floor(y),f=fract(y);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}",
@@ -1448,7 +1449,7 @@ window.DixGL = (function () {
     "  if(sd<1.5){o.rgb=mix(o.rgb,pc*o.a,cov(-x)*tk);o*=cov(x-mix(1.,fb,tk));}",
     "  else{o.rgb=mix(o.rgb,pc*o.a,cov(x)*tk);o*=cov(-x-fb*tk);}}",
     " float y=p.y-DS,L=W.y-2.*DS;",   // 떼는 점선: 뒤 배경이 비치는 구멍
-    " float ho=cov(abs(p.x-X)-1.4)*hole(y,L);o*=1.-ho;gl_FragColor=o;}"].join("\n");
+    " float hw=floor(2.8*S+.5),hx=floor(p.x*S)-floor(X*S-hw*.5+.5),ho=step(0.,hx)*step(hx,hw-.5)*hole(y,L);o*=1.-ho;gl_FragColor=o;}"].join("\n");
   // 튀어 오르는 하트 · 눈물 · 별 (점 하나 = 그림 하나)
   var PV = "attribute vec4 a;attribute vec4 b;uniform vec2 R;varying vec4 v;varying float z,fl;void main(){fl=b.w;gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0.,1.);gl_PointSize=a.z*1.5;z=a.z;v=vec4(a.w,b.x,b.y,b.z);}";
   var PF = ["precision highp float;varying vec4 v;varying float z,fl;",
