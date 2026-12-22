@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23e";</script>
+<script>var APP_VERSION = "2026.12.23f";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -64,7 +64,7 @@
     (function () { var L = H - 2 * T.dash, n = Math.floor((L + 5) / 11), st = (L + 5) / n, pd = Math.round(st), hd = Math.round(st - 5), sp = (n - 1) * pd + hd;
       V["--tdt"] = (T.dash + Math.round((L - sp) / 2)) + "px"; V["--tdh"] = sp + "px"; V["--tdo"] = hd + "px"; V["--tdp"] = pd + "px"; })();
     // 사진 모양: 네 모서리가 티켓처럼 깎이고 둥근 사각형 · 획은 모든 변을 안쪽으로 똑같이 line2 만큼 들여서 만듦 → 어디서나 같은 두께 · 모서리도 티켓(round)처럼 둥글림
-    [[9, "--z"], [16, "--dz"]].forEach(function (o) {                      // [깎인 크기, 이름] · --z 티켓 사진 · --dz 공지 창 큰 사진
+    [[9, "--z"], [16, "--dz"], [7, "--c7"], [10, "--c10"], [12, "--c12"]].forEach(function (o) {                      // [깎인 크기, 이름] · --z 티켓 사진 · --dz 공지 창 큰 사진 · --c7 · --c10 · --c12 작은 칸 · 알림 · 버튼 (끝 글자 z = 채움 · r / rp = 얇은 / 두꺼운 획)
       var h = 1000, W = 1000, line2 = 1.5, c = o[0], r = T.round * c / T.cut;   // 네 모서리 모두 같은 모양 (위 · 오른쪽 끝에서 잰 값은 100% 기준) → 높이가 바뀌어도 그대로   // m 기울기 · jog 가로로 꺾인 길이 (정확히 수평) · r2 꺾인 곳 둥글기 · bold 번개 윗부분 세로선 두께 · B = 위 x · 꺾이는 끝 (x, y) · 꺾여 들어간 곳 (x, y) · c 오른쪽 모서리 · r 둥글기
       var P = [[c, 0, r], [W - c, 0, r], [W, c, r], [W, h - c, r], [W - c, h, r], [c, h, r], [0, h - c, r], [0, c, r]];   // [x, y, 둥글기] 시계 방향 (x 가 500 보다 크면 오른쪽 끝에서 잰 값)
       function path(o) {
@@ -1072,6 +1072,47 @@
   .dv.wait .dvBar .bpill > *, .dv.wait .dvBar .bq .bi > *, .dv.wait .dvBar .bq .bt * { visibility: hidden; }
   .dv.wait .dvBar .bq .bi { border-radius: 10px; }
   .dv.wait .dvBar .bq .bt { color: transparent; border-radius: 5px; min-width: 34px; }
+  /* =============================================================
+     각진 모양: 틀(칸 · 알림 · 버튼 · T.T 카드)은 모두 티켓처럼 네 모서리를 깎음 · 딕스와 관련된 것(말풍선 · 얼굴 · NEW)은 둥글게 그대로
+     · 깎인 모양은 맨 위 TICKET 스크립트가 만든 변수 (--c7z …) · 잘리면 box-shadow 테두리가 모서리에서 끊기므로 획은 ::after 로 따로 얹음
+     ============================================================= */
+  .tk .chip, .dv-tm, .pile .allback, .dv-fold, #updNote, .inst .go { border-radius: 0; -webkit-clip-path: var(--c7z); clip-path: var(--c7z); }
+  .dvTop button, .dvTop .bq.fav { border-radius: 0; -webkit-clip-path: var(--c10z); clip-path: var(--c10z); }
+  .actions button, .sns a span.b, .bpill { border-radius: 0; -webkit-clip-path: var(--c12z); clip-path: var(--c12z); }
+  .tk .chip, .dv-tm, .pile .allback, .dv-fold, .dvTop button { box-shadow: none; }
+  .dv-tm { position: relative; }
+  .tk .chip::after, .dv-tm::after, .pile .allback::after, .dv-fold::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 255, 255, .2); -webkit-clip-path: var(--c7r); clip-path: var(--c7r); }
+  .dv-fold::after, .pile .allback::after { background: #a4639a; }
+  .dvTop button::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 255, 255, .28); -webkit-clip-path: var(--c10r); clip-path: var(--c10r); }
+  .dv-fold .dv-fi { border-radius: 0; -webkit-clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); }
+  /* 본문 칸: '전체' 버튼이 테두리 밖으로 걸치므로 칸 자체는 자르지 않고 바탕 · 획만 깎음 */
+  .dv-b { position: relative; isolation: isolate; border-radius: 0; background: none; box-shadow: none; }
+  .dv-b::before, .dv-b::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .dv-b::before { background: rgba(40, 8, 34, .45); -webkit-clip-path: var(--c12z); clip-path: var(--c12z); }
+  .dv-b::after { background: var(--panelEdge); -webkit-clip-path: var(--c12r); clip-path: var(--c12r); }
+  /* 알림 */
+  .tst { isolation: isolate; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; filter: drop-shadow(0 7px 9px rgba(20, 10, 30, .4)); }
+  .tst::before, .tst::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .tst::before { background: linear-gradient(180deg, rgba(58, 58, 72, .96), rgba(36, 36, 46, .96)); -webkit-clip-path: var(--c10z); clip-path: var(--c10z); }
+  .tst::after { background: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .1)); -webkit-clip-path: var(--c10r); clip-path: var(--c10r); }
+  .tst .tn { border-radius: 0; -webkit-clip-path: var(--c7z); clip-path: var(--c7z); }
+  /* 입체 버튼: 아래 받침을 안쪽 그림자로 */
+  .sns a span.b { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -4px 0 rgba(30, 4, 26, .32); }
+  .actions button { padding: 0 0 4px; } .b-save { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), inset 0 -4px 0 #a02462; } .b-cancel { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -4px 0 #3e1539; }
+  .inst .go, .inst .go:active { box-shadow: inset 0 -3px 0 #b36d00; }
+  .bmid { filter: drop-shadow(0 6px 7px rgba(20, 2, 18, .35)); }
+  .bpill { height: 55px; transform: none; filter: none; } .bpill:active { transform: translateY(2px); } .dvBtns { margin-top: 9px; }
+  .bln, .bsh { box-sizing: border-box; border-radius: 0; padding-bottom: 5px; }
+  .bln { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .35), inset 0 -5px 0 #a02462; } .bln.off { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .25), inset 0 -5px 0 #5f4c59; }
+  .bsh { box-shadow: inset 1.5px 0 0 rgba(140, 20, 72, .35), inset 0 1.5px 0 rgba(255, 255, 255, .35), inset 0 -5px 0 #a02462; }
+  .dv.wait .dvBar .bpill { border-radius: 0; } .dv.wait .dvBar .bmid { filter: none; }
+  /* T.T 카드 */
+  .pile button:not(.allback) { filter: drop-shadow(0 3px 0 rgba(30, 6, 26, .5)); }
+  .pile button span.b { border-radius: 0; box-shadow: none; -webkit-clip-path: var(--c7z); clip-path: var(--c7z); }
+  .pile span.b::after { box-shadow: none; background: rgba(255, 244, 250, .94); -webkit-clip-path: var(--c7rp); clip-path: var(--c7rp); }
+  .pile span.b::before { border-radius: 0; }
+  /* 키보드로 고른 표시: 잘리지 않게 안쪽에 */
+  html.kbd :is(.dvTop button, .actions button, .bln, .bsh, .dv-fold, .allback, .inst .go):focus-visible { outline: 2.5px solid #fff; outline-offset: -5px; }
 </style>
 </head>
 <body>
@@ -3926,7 +3967,7 @@ window.DixHolo = (function () {
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = ["26. 12. 23", "티켓을 맑은 유리 느낌으로 변경", "공지 창 버튼 정리", "알림 위치 변경"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
+  var UPD_NOTE = ["26. 12. 23", "티켓을 맑은 유리 느낌으로 변경", "공지 창 버튼 정리", "알림 위치 변경", "칸과 버튼을 티켓 모양으로 통일"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
   var VER_KEY = "notice_ver", bg = document.getElementById("updbg"), mode = "", told = false;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
