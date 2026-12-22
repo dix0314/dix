@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23g";</script>
+<script>var APP_VERSION = "2026.12.23h";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -373,12 +373,12 @@
   .tk .stub > .tbg { -webkit-clip-path: var(--tso); clip-path: var(--tso); }
   .tk .tbg::before { content: ''; position: absolute; inset: 0; -webkit-clip-path: var(--tml); clip-path: var(--tml); background: linear-gradient(var(--edge), var(--s1)), var(--bg); }   /* 안쪽 밝은 획 (WebGL 과 같은 두께) */
   .tk .stub > .tbg::before { -webkit-clip-path: var(--tsl); clip-path: var(--tsl); }
-  .tk .tbg b { position: absolute; inset: 0; display: block; overflow: hidden; background: linear-gradient(115deg, var(--c1), var(--c2)), var(--bg); }
+  .tk .tbg b { position: absolute; inset: 0; display: block; overflow: hidden; background: linear-gradient(115deg, var(--c1), color-mix(in srgb, var(--c1) 55%, var(--c2))), var(--bg); }
   .tk .main > .tbg b { -webkit-clip-path: var(--tmi); clip-path: var(--tmi); }
-  .tk .stub > .tbg b { -webkit-clip-path: var(--tsi); clip-path: var(--tsi); background: linear-gradient(160deg, var(--s1), var(--s2)), var(--bg); }
-  .tk .tbg b::after { content: ''; position: absolute; inset: 0 0 50% 0; background: linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .05)); }   /* 유리 반사광 */
-  .tk .main > .tbg::after, .tk .stub > .tbg::after { content: ''; position: absolute; top: var(--tdt, 21px); height: var(--tdh, 91px); width: 1.125px; background: repeating-linear-gradient(var(--bg) 0 var(--tdo, 7px), transparent var(--tdo, 7px) var(--tdp, 12px)); }   /* 떼는 점선: 굵기 2.25px · 두 칸 경계에 반씩 (왼쪽 칸 오른쪽 끝 + 오른쪽 칸 왼쪽 끝) → 가운데 정렬 · 칸 · 간격 · 길이는 WebGL 과 같음 (맨 위 · 맨 아래 칸이 잘리지 않음) */
-  .tk .main > .tbg::after { right: 0; } .tk .stub > .tbg::after { left: 0; }
+  .tk .stub > .tbg b { -webkit-clip-path: var(--tsi); clip-path: var(--tsi); background: linear-gradient(160deg, var(--s1), color-mix(in srgb, var(--s1) 50%, var(--s2))), var(--bg); }
+  .tk .tbg b { filter: saturate(1.08); }
+  .tk .tbg b::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(226, 248, 255, .26), rgba(255, 255, 255, .06) 55%, rgba(255, 255, 255, .1)); }   /* 왼쪽 위에서 들어오는 시원한 빛 */
+  html:not(.wgl) .tk .stub::before { content: ''; position: absolute; z-index: 1; left: -1.2px; top: var(--tdt, 21px); height: var(--tdh, 91px); width: 2.4px; background: repeating-linear-gradient(var(--bg) 0 var(--tdo, 7px), transparent var(--tdo, 7px) var(--tdp, 12px)); }   /* 떼는 점선: 한 줄로 (두 칸에 반씩 그리면 배율에 따라 두 줄로 어긋남) · 칸 · 간격은 WebGL 과 같음 */
   html:not(.wgl) .tks .tk.unread { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff); }
   /* MARK(즐겨찾기) 티켓: 테두리 = 분홍 · 노랑 · 보라가 티켓 한가운데를 축으로 계속 돎 (두 칸이 같은 중심) */
   @property --mkA { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
@@ -935,11 +935,11 @@
     background: linear-gradient(180deg, rgba(58, 58, 72, .94), rgba(36, 36, 46, .94)); color: #fff; border-radius: 999px; padding: 12px 26px;
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 24px -10px rgba(20, 20, 40, .55);
-    font: 500 14px var(--font-body); letter-spacing: .1px; opacity: 0; transform: translateY(12px) scale(calc(var(--s, 1) * .97)); transform-origin: 50% 100%;
-    transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.2), translate .25s; }
-  .tst.show { opacity: 1; transform: scale(var(--s, 1)); }   /* 사라질 땐 몇 번째든 같은 효과 (제 크기 그대로 살짝 아래로 + 흐려짐) · 예전 알림은 새 알림 뒤 층 */
-  .tst.old1 { --s: .93; } .tst.show.old1 { opacity: .8; }                                    /* 바로 전 알림 */
-  .tst.old2 { --s: .84; translate: 0 7%; } .tst.show.old2 { opacity: .45; }                                    /* 그 전 알림 · 7% = 앞 알림이 .93 으로 줄며 생긴 틈만큼 내려서 간격을 똑같이 */
+    font: 500 14px var(--font-body); letter-spacing: .1px; opacity: 0; transform: translateY(12px) scale(.97); transform-origin: 50% 100%;
+    transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.2), min-width .25s; }
+  .tst.show { opacity: 1; transform: none; }   /* 사라질 땐 몇 번째든 같은 효과 (제 크기 그대로 살짝 아래로 + 흐려짐) · 예전 알림은 새 알림 뒤 층 */
+  .tst.old1 { min-width: min(72vw, 278px); } .tst.show.old1 { opacity: .85; }               /* 바로 전 알림 · 높이는 그대로 두고 폭만 좁힘 → 알림 사이 간격이 어디서나 똑같이 10px */
+  .tst.old2 { min-width: min(66vw, 256px); } .tst.show.old2 { opacity: .62; }                /* 그 전 알림 */
   .tst.cnt { padding-left: 50px; padding-right: 50px; }                                    /* ×숫자가 붙으면 양쪽을 똑같이 띄움 → 글자는 그대로 가운데 */
   .tst .tn { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 999px;
     background: rgba(255, 255, 255, .13); color: rgba(255, 255, 255, .8); font: 400 11px/1 'Bungee', var(--font-num); letter-spacing: .5px; }   /* ×숫자: 오른쪽 끝 · Bungee 글꼴 · 무채색 */
@@ -1095,6 +1095,8 @@
   .bpill::before { background: rgba(140, 22, 78, .82); -webkit-clip-path: polygon(0 calc(100% - 17px), 12px calc(100% - 5px), calc(100% - 12px) calc(100% - 5px), 100% calc(100% - 17px), 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px)); clip-path: polygon(0 calc(100% - 17px), 12px calc(100% - 5px), calc(100% - 12px) calc(100% - 5px), 100% calc(100% - 17px), 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px)); }
   .inst .go::before { background: #b36d00; -webkit-clip-path: polygon(0 calc(100% - 10px), 7px calc(100% - 3px), calc(100% - 7px) calc(100% - 3px), 100% calc(100% - 10px), 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px)); clip-path: polygon(0 calc(100% - 10px), 7px calc(100% - 3px), calc(100% - 7px) calc(100% - 3px), 100% calc(100% - 10px), 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px)); }
   .bmid { filter: drop-shadow(0 6px 7px rgba(20, 2, 18, .35)); }
+  .bln.off { background: linear-gradient(180deg, #7d5577, #64415f); color: #dcbcd2; }   /* 링크 없음: 회색 대신 창과 같은 톤으로 가라앉힘 · 받침도 링크 쪽만 같은 톤 */
+  .bpill:has(.bln.off)::before { background: linear-gradient(90deg, rgba(48, 20, 44, .62) calc(100% - 50px), rgba(140, 22, 78, .82) 0); } .bpill:has(.bln.off) .bsh { border-left-color: rgba(48, 20, 44, .5); }
   .bpill { position: relative; height: 55px; transform: none; filter: none; } .bpill:active { transform: translateY(2px); } .dvBtns { margin-top: 9px; }
   .bln, .bsh { box-sizing: border-box; border-radius: 0; padding-bottom: 5px; } .bsh { border-left: 1.5px solid rgba(140, 20, 72, .4); }
   .dv.wait .dvBar .bpill { border-radius: 0; } .dv.wait .dvBar .bpill::before { content: none; } .dv.wait .dvBar .bmid { filter: none; }
@@ -1408,7 +1410,7 @@ window.DixStage = (function () {
 //  · WebGL 이 안 되거나 도중에 끊기면 html.wgl 이 빠지고 CSS 모양으로 돌아감
 // =============================================================
 window.DixGL = (function () {
-  var T = window.TICKET, P = 12, root = document.documentElement, cv = document.createElement("canvas"), gl = null, pT, pF, quad, pbuf, raf = 0, last = 0, t00 = performance.now();
+  var T = window.TICKET, P = 12, root = document.documentElement, cv = document.createElement("canvas"), gl = null, pT, pF, quad, pbuf, soft = false, raf = 0, last = 0, t00 = performance.now();
   var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
   var FS = ["precision highp float;",
     "uniform vec2 R,W;uniform float S,X,T,pw,phh,nw,mk,sd,tr,se;uniform vec4 dc[5];uniform vec3 c1,c2,ln,ed,s1,s2;",
@@ -1427,13 +1429,14 @@ window.DixGL = (function () {
     "float hole(float y,float L){float n=floor((L+5.)/11.),st=(L+5.)/n,pd=floor(st*S+.5),hd=floor((st-5.)*S+.5),sp=(n-1.)*pd+hd,i=floor(y*S)-floor((L*S-sp)*.5+.5);return step(0.,i)*step(i,sp-.5)*step(mod(i,pd),hd-.5);}",   // 떼는 점선 구멍 (1 = 구멍): 칸 · 간격을 화면 픽셀 단위로 맞춤 → PC 처럼 배율이 애매해도 모든 칸이 같은 길이 · 같은 선명함
     "float h1(float n){return fract(sin(n*12.9898+se*3.17)*43758.5453);}",
     "float no(float y){float i=floor(y),f=fract(y);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}",
-    // 유리: 맑은 색 + 위쪽 반을 덮는 둥근 반사광 (두 칸에 이어짐) + 아래로 모이는 빛 · 뒤 조명이 살짝 비침 (GA = 진하기)
-    "const float GA=.88;",
+    // 맑은 유리: 선명한 색 + 왼쪽 위에서 들어오는 시원한 빛 + 아래로 모이는 빛 · 뒤 조명이 비침 (GA = 진하기: 낮을수록 투명) · 선이나 무늬 없음
+    "const float GA=.84;",
     "vec3 ice(vec3 c,float k){return clamp(mix(vec3(dot(c,vec3(.3,.59,.11))),c,k),0.,1.);}",
-    "vec3 glass(vec3 c,vec2 p){float x=p.x/W.x,y=p.y/W.y,e=.60-.30*x+.10*sin(x*3.1416),g=smoothstep(.012,-.012,y-e);",
-    " c*=1.+.30*smoothstep(.45,1.,y);c+=vec3(1.)*g*mix(.21,.045,clamp(y/e,0.,1.));return c;}",
+    "vec3 glass(vec3 c,vec2 p){vec2 u=p/W;c=ice(c,1.22);c=mix(c,vec3(1.),.09);",
+    " c+=vec3(.15,.19,.21)*(1.-smoothstep(0.,.95,u.y+u.x*.10));c*=1.+.22*smoothstep(.45,1.,u.y);",
+    " return min(c+(fract(sin(dot(floor(p*2.),vec2(12.9898,78.233)))*43758.5453)-.5)*.016,1.);}",   // 아주 옅은 알갱이 = 성에
     "vec3 mainFill(vec2 p){vec2 u=p/vec2(X,W.y);",
-    " vec3 c=glass(ice(mix(c1,c2,clamp(.10+.34*u.x+.42*u.y,0.,1.)),1.04),p);",
+    " vec3 c=glass(ice(mix(c1,c2,clamp(.02+.22*u.x+.26*u.y,0.,1.)),1.),p);",
     " if(pw>1.){float hh=phh;vec2 b=p-vec2(IL,(W.y-hh)*.5);",   // 사진 둘레 그늘: 모서리 깎인 사각형을 따라 얇게
     "  float mx=min(b.x,pw-b.x),my=min(b.y,hh-b.y),dm=max(-min(mx,my),(9.-mx-my)*.707);c*=1.-.38*exp(-max(dm,0.)/1.7);}return c;}",
     // 오른쪽 칸의 작은 장식: [x, y, 크기, 종류] 다섯 개 (자리는 decoOf 가 공지마다 무작위로 정함) · 종류 0 강아지 발바닥 · 1 고리 · 2 점 · 3 둥근 마름모
@@ -1442,7 +1445,7 @@ window.DixGL = (function () {
     "   d=(length((f-vec2(0.,.34))/vec2(.62,.48))-1.)*.48;d=min(d,length(vec2(f.x*.9,f.y-.62))-.30);d=min(d,min((length((h-vec2(.30,-.60))/vec2(.215,.29))-1.)*.215,(length((h-vec2(.78,-.14))/vec2(.20,.26))-1.)*.20))*r;}",
     "  else if(k.w<1.5)d=abs(length(p)-r*.86)-r*.24;else if(k.w<2.5)d=length(p)-r*.62;else d=(a.x+a.y-r*.95)*.7071-r*.18;",
     "  m=max(m,cov(d)*(.62+.38*tw));}return m;}",
-    "vec3 stubFill(vec2 p){vec2 q=vec2(p.x-X,p.y),e=vec2(W.x-X,W.y);vec3 c=glass(ice(mix(s1,s2,clamp(q.x/e.x*.30+q.y/e.y*.70,0.,1.)),1.04),p);",
+    "vec3 stubFill(vec2 p){vec2 q=vec2(p.x-X,p.y),e=vec2(W.x-X,W.y);vec3 c=glass(ice(mix(s1,s2,clamp(q.x/e.x*.18+q.y/e.y*.45,0.,1.)),1.),p);",
     " c=mix(c,vec3(1.),deco(q)*.88);",
     " return c;}",
     "void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/S-P;float d=shape(p),a=cov(d);vec4 o=vec4(0.);",
@@ -1452,10 +1455,9 @@ window.DixGL = (function () {
     " if(a>0.){float ey=smoothstep(0.,W.y,p.y);vec3 bc=ice(mix(mix(ln,s1,.30),ln,ey),1.);",   // 획: 바깥 2px 는 티켓 색을 어둡게 한 색 (배경과 구분) · 안쪽 1px 는 밝은 선 (안쪽 바탕과 구분)
     "  vec3 rb=rain(atan(p.x-W.x*.5,W.y*.5-p.y)/6.28319-T/3.6);if(mk>.5)bc=rb*rb*.55+rb*.27;",     // 즐겨찾기: 바깥 획 = 짙은 무지개 · 안쪽 얇은 획 = 선명하게 도는 무지개 (다른 티켓과 같은 두께로 보이게)
     "  vec3 c=(sd<.5?p.x<X:sd<1.5)?mainFill(p):stubFill(p);",
-    "  float fd=-(d+B);if(fd<5.){vec2 e=vec2(.5,0.),n=normalize(vec2(shape(p+e)-shape(p-e),shape(p+e.yx)-shape(p-e.yx))+1e-5);float l=dot(n,vec2(-.45,-.89)),b=cov(fd-3.4);c=c*(1.+b*(l>0.?.10:.30)*l)+vec3(.17)*b*max(l,0.);}",   // 유리 깎인 면: 가장자리 3.4px 띠가 빛 받는 쪽은 밝게 · 반대쪽은 짙게 (번짐 없이 또렷)
     "",
     "  if(nw>.5){float q=fract(T/3.6)*2.9,v=(p.x-p.y*.25)/W.x-q+.3;c+=vec3(.42)*exp(-v*v*130.);}",   // 안 읽음: 쓱 지나가는 빛
-    "  bc=mix(bc,mk>.5?mix(rb,vec3(1.),.14):ed,cov(d+B-LI));c=mix(bc,c,cov(d+B));float al=mix(1.,GA,cov(d+B));o=mix(o*(1.-a),vec4(c*al,al),a);}",
+    "  bc=mix(bc,mk>.5?mix(rb,vec3(1.),.14):mix(ed,vec3(1.),.5),cov(d+B-LI)*(mk>.5?1.:.85));c=mix(bc,c,cov(d+B));float al=mix(1.,GA,cov(d+B));o=mix(o*(1.-a),vec4(c*al,al),a);}",
     " float tk=0.;if(sd>.5){float yb=p.y-DS,Lb=W.y-2.*DS,br=1.-hole(yb,Lb);",   // 찢는 중 · 찢긴 뒤: 조각마다 따로 그림 (sd 1 = 왼쪽 · 2 = 오른쪽) · br = 점선 사이 이어진 자리
     "  if(yb<0.||yb>Lb)br=1.;float fr=VD+(W.y-2.*VD)*tr;tk=tr>=1.?1.:cov(p.y-fr);",   // 위에서부터 이어진 자리가 하나씩 끊김
     "  float J=(no(p.y*1.5)-.5)*1.5*br*tk,fb=br*(.55+no(p.y*1.1+30.)*1.15),x=p.x-X-J;vec3 pc=vec3(1.,.97,.98);",   // 끊긴 자리만 작게 뜯긴 자국
@@ -1487,7 +1489,9 @@ window.DixGL = (function () {
   }
   function init() {
     try {
-      gl = gl || cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: !window.DIX_GL_FORCE });
+      [!window.DIX_GL_FORCE, false].forEach(function (strict, i) {             // 두 번째 = 그래픽 가속이 꺼진 PC: 느린 방식이라도 받아서 멈춘 그림으로 (한 장씩 한 번만 그림)
+        if (!gl) { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: strict }); soft = !!gl && i === 1; }
+      });
       if (!gl || gl.isContextLost()) return false;
       var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return false;
       pT = prog(VS, FS); pF = prog(PV, PF);
@@ -1504,7 +1508,7 @@ window.DixGL = (function () {
   // 자동 조절: 그리는 속도를 재다가 두 번 이어서 느리면 한 단계 낮춤 (앱을 다시 열면 처음부터)
   //  · 0 그대로 → 1 조금 덜 촘촘하게 → 2 더 덜 촘촘하게 + 1초 20번 → 3 늘 도는 움직임은 멈춤 (모양 · 찢기 효과는 그대로)
   //  · 배터리 절약 모드(화면이 1초 30번)는 느린 게 아니라서 안 낮춤
-  var lv = 0, gap = [], cost = 0, prevF = 0, slow = 0, okAt = performance.now() + 2500, CAP = [3, 2, 1.5, 1.5], STEP = [30, 30, 46, 46];
+  var lv = soft ? 3 : 0, gap = [], cost = 0, prevF = 0, slow = 0, okAt = performance.now() + 2500, CAP = [3, 2, 1.5, soft ? 2.5 : 1.5], STEP = [30, 30, 46, 46];
   function gauge(now, ms) {
     var d = now - prevF; prevF = now;
     if (now < okAt || d > 400 || lv >= 3) { gap = []; cost = 0; return; }
@@ -1537,7 +1541,7 @@ window.DixGL = (function () {
     size(cw, ch); tw = cw; th = ch;
     gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.useProgram(pT.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, quad); var la = pT.a.a; gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(u.R, cw, ch); gl.uniform2f(u.W, W, H); gl.uniform1f(u.S, s); gl.uniform1f(u.X, X); gl.uniform1f(u.T, q || !moving(el) ? .9 : ((now - t00) / 1000) % 936);   // 936초 = 2.6 · 3.6 이 함께 나누어지는 때 (숫자가 커져 떨리지 않게 되감음) · 멈춰 있는 티켓은 늘 같은 그림
+    gl.uniform2f(u.R, cw, ch); gl.uniform2f(u.W, W, H); gl.uniform1f(u.S, s); gl.uniform1f(u.X, X); gl.uniform1f(u.T, q || !moving(el) ? 3.3 : ((now - t00) / 1000) % 936);   // 936초 = 2.6 · 3.6 이 함께 나누어지는 때 (숫자가 커져 떨리지 않게 되감음) · 멈춰 있는 티켓은 늘 같은 그림
     var pe = el.querySelector(".ph"); gl.uniform1f(u.pw, pe ? pe.offsetWidth : 0); gl.uniform1f(u.phh, pe ? pe.offsetHeight : 0);
     gl.uniform1f(u.nw, el.classList.contains("unread") ? 1 : 0); gl.uniform1f(u.mk, el.classList.contains("mk") ? 1 : 0);
     var pal = el._pal || (el._pal = PAL.map(function (k) { return [k[0], rgb(el.style.getPropertyValue(k[1]).trim())]; }));   // 티켓 색: 처음 한 번만 읽음 (색이 바뀌면 티켓을 새로 만듦)
