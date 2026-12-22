@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23q";</script>
+<script>var APP_VERSION = "2026.12.23r";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -36,7 +36,7 @@
   //  · 테두리 · 깎인 모서리 · 오른쪽 홈 · 떼는 선 V 홈 · 점선 모양을 이 숫자로 계산함 (WebGL 과 CSS 대체 화면이 같은 숫자를 씀)
   //  · h 티켓 높이 · border 테두리 획 전체 두께 (정수) · line 그중 안쪽 밝은 획 · cut 깎인 모서리 크기 · round 그 모서리를 둥글리는 정도 (0 각지게 ~ 23.9 완전히 둥글게) · notch / notchH 오른쪽 넓은 홈 깊이 (0 = 없음 · 일자) / 끝에서 잰 반높이 (45도로 깎임) · vHalf / vDepth 떼는 선 위아래 V 홈 반폭 / 깊이 (45도 · 바깥 모서리는 대각선 양 끝이 둥글어 짧아 보이므로, 눈에 보이는 대각선 길이가 같아지게 cut 보다 조금 작게) · vr 그 홈의 양쪽 어깨 둥글기 (모서리 round 와 같게 · 가운데 꼭짓점은 뾰족) · dash 떼는 점선이 시작하는 자리 (위아래 끝에서 · 테두리와 겹치지 않게)
   //    inset 사진 칸이 티켓 위아래 끝에서 떨어진 거리 · insetL 왼쪽 끝에서 떨어진 거리 (위 · 아래와 같게) · bl 왼쪽 아래 모서리 둥글기 (0 = 다른 모서리처럼 깎음) · br 오른쪽 아래 모서리 둥글기 (얼굴 심볼 자리) · ns / nf 오른쪽 홈의 바깥 / 안쪽 모서리 둥글기 · glow 안 읽음 흰 테 두께 (정수) · stub 떼는 칸 폭 (px 고정: 기기 · 화면 비율이 달라도 늘 같은 폭)
-  var TICKET = { h: 124, border: 5, line: 1.8, cut: 14, round: 9, notch: 0, notchH: 23, vHalf: 10, vDepth: 10, vr: 5, dash: 20, glow: 3, stub: 95, inset: 9, insetL: 9, ns: 9, nf: 7, bl: 0, br: 10 };
+  var TICKET = { h: 124, border: 5, line: 1.8, cut: 14, round: 9, notch: 0, notchH: 23, vHalf: 10, vDepth: 10, vr: 5, dash: 20, glow: 3, stub: 95, inset: 9, insetL: 9, ns: 9, nf: 7, bl: 0, br: 4 };
   (function (T) {
     var H = T.h, L = Math.sqrt(T.vHalf * T.vHalf + T.vDepth * T.vDepth);
     function n2(v) { return String(Math.round(v * 100) / 100); }
@@ -120,7 +120,7 @@
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff') format('woff'); font-weight: 800 900; font-display: swap; size-adjust: 93%; }
   @font-face { font-family: 'SebangGothic'; src: url('SebangGothic2-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'SebangGothic'; src: url('SebangGothic2-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-  @font-face { font-family: 'Galmuri9'; src: url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri9.woff2') format('woff2'); font-weight: 400; font-display: swap; }   /* 갈무리9: 티켓 말풍선 (OFL) */
+  @font-face { font-family: 'Ownglyph corncorn'; src: url('Ownglyph_corncorn.ttf') format('truetype'); font-weight: 400; font-display: swap; }   /* 온글잎 콘콘체 © 2022 VoyagerX, inc. & KIM JI HYUN: 티켓 말풍선 (파일은 원본 그대로) */
   @font-face { font-family: 'KkuBulLim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-1@1.0/BMkkubulimTTF-Regular.woff2') format('woff2'); font-weight: normal; font-display: swap; }   /* 우아한형제들 꾸불림체: T.T '와르르' */
 
   /* =============================================================
@@ -381,10 +381,10 @@
   /* CSS 대체 화면 (WebGL 이 안 되는 기기 · 처음 뼈대) */
   .tk .tbg, .tk .tbg b { position: absolute; z-index: 0; inset: 0; display: block; }
   .tk .main > .tbg b { -webkit-clip-path: var(--tmo); clip-path: var(--tmo); --g: var(--c1); --gx: 90deg; } .tk .stub > .tbg b { -webkit-clip-path: var(--tso); clip-path: var(--tso); --g: var(--s1); --gx: 270deg; }
-  .tk .tbg b { background: linear-gradient(var(--g), transparent 14px), linear-gradient(0deg, var(--g), transparent 20px), linear-gradient(var(--gx), var(--g), transparent 13px), linear-gradient(color-mix(in srgb, var(--g) 44%, rgba(51, 22, 51, .93)), color-mix(in srgb, var(--g) 58%, rgba(51, 22, 51, .93))); }   /* 색은 가장자리에 · 가운데는 투명 */
+  .tk .tbg b { background: linear-gradient(var(--g), transparent 14px), linear-gradient(0deg, var(--g), transparent 20px), linear-gradient(var(--gx), var(--g), transparent 13px), linear-gradient(color-mix(in srgb, var(--g) 36%, rgba(51, 22, 51, .93)), color-mix(in srgb, var(--g) 48%, rgba(51, 22, 51, .93))); }   /* 색은 가장자리에 · 가운데는 투명 */
   .tk .tbg::before { content: ''; position: absolute; z-index: 1; inset: 0; background: color-mix(in srgb, var(--edge) 40%, #fff); }   /* 바깥 얇은 밝은 선 */
   .tk .main > .tbg::before { -webkit-clip-path: var(--tmr); clip-path: var(--tmr); } .tk .stub > .tbg::before { -webkit-clip-path: var(--tsr); clip-path: var(--tsr); }
-  .tk .tbg b::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 124' preserveAspectRatio='none' fill='none' stroke='%23fff' stroke-opacity='.17' stroke-width='1.3'%3E%3Cpath d='M-5 88C40 60 62 118 110 92S150 20 205 34S250 108 300 84S340 30 366 40'/%3E%3Cpath d='M60 -4C80 30 130 18 140 52S110 104 150 128M236 -4C222 26 262 40 280 60S262 110 292 128'/%3E%3C/svg%3E") 0 0 / 100% 100%, radial-gradient(ellipse 34% 95% at 68% 0, rgba(204, 140, 255, .36), transparent), radial-gradient(ellipse 26% 85% at 45% 0, rgba(120, 255, 226, .2), transparent), radial-gradient(ellipse 30% 70% at 92% 100%, rgba(190, 120, 255, .2), transparent); }   /* 멈춘 오로라 + 물감 결 (WebGL 이 안 되는 PC 등) */
+  .tk .tbg b::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 124' preserveAspectRatio='none' fill='none' stroke='%23fff' stroke-opacity='.17' stroke-width='1.3'%3E%3Cpath d='M-5 88C40 60 62 118 110 92S150 20 205 34S250 108 300 84S340 30 366 40'/%3E%3Cpath d='M60 -4C80 30 130 18 140 52S110 104 150 128M236 -4C222 26 262 40 280 60S262 110 292 128'/%3E%3C/svg%3E") 0 0 / 100% 100%, radial-gradient(ellipse 34% 95% at 68% 0, rgba(190, 120, 255, .24), transparent), radial-gradient(ellipse 26% 85% at 45% 0, rgba(110, 240, 214, .13), transparent), radial-gradient(ellipse 30% 70% at 92% 100%, rgba(180, 110, 255, .13), transparent); }   /* 멈춘 오로라 + 물감 결 (WebGL 이 안 되는 PC 등) */
   html:not(.wgl) .tk .stub::before { content: ''; position: absolute; z-index: 1; left: -1.2px; top: var(--tdt, 21px); height: var(--tdh, 91px); width: 2.4px; background: repeating-linear-gradient(var(--bg) 0 var(--tdo, 7px), transparent var(--tdo, 7px) var(--tdp, 12px)); }   /* 떼는 점선: 한 줄로 (두 칸에 반씩 그리면 배율에 따라 두 줄로 어긋남) · 칸 · 간격은 WebGL 과 같음 */
   html:not(.wgl) .tks .tk.unread .tbg::before { background: #fff; }   /* 안 읽음: 흰 선 (티켓이 투명해서 그림자로 번지게 하면 안쪽까지 하얘짐) */
   /* MARK(즐겨찾기) 티켓: 테두리 = 분홍 · 노랑 · 보라가 티켓 한가운데를 축으로 계속 돎 (두 칸이 같은 중심) */
@@ -485,9 +485,10 @@
   @keyframes faceSad { 0% { transform: none; } 15% { transform: translateY(-10px) scale(1.25) rotate(-10deg); } 30% { transform: translateY(-6px) scale(1.18) rotate(12deg); } 45% { transform: translateY(-8px) scale(1.22) rotate(-12deg); } 60% { transform: translateY(-5px) scale(1.18) rotate(10deg); } 100% { transform: translateY(-4px) scale(1.15) rotate(-6deg); } }   /* 깜짝 커지며 도리도리 */
   .tk .fc { position: absolute; z-index: 2; left: calc(50% - 26.8px); top: 49px; width: 53px; height: 53px; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .45)); -webkit-user-drag: none; }
   .mm { position: absolute; z-index: 3; left: calc(50% - 1px); top: 14px; transform: translateX(-50%); height: 25px; min-width: 44px; max-width: 87px; padding: 0 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 10px;
-    background: #fff; color: #4a1a44; white-space: nowrap; font: 400 11px/1 'Galmuri9', var(--font-body); box-shadow: 0 2px 0 rgba(40, 6, 34, .35); pointer-events: none; }
+    background: #fff; color: #4a1a44; white-space: nowrap; font: 400 11px/1 var(--mmf, var(--font-body)), var(--font-body); box-shadow: 0 2px 0 rgba(40, 6, 34, .35); pointer-events: none; }
   .mm::after { content: ''; position: absolute; left: calc(50% - 5px); top: 100%; margin-top: -1px; border: solid transparent; border-width: 7px 5px 0; border-top-color: #fff; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .3)); }
-  .mm > span { position: relative; top: 0; }
+  html.hw .mm { --mmf: 'Ownglyph corncorn'; }   /* 글꼴(1.6MB)은 첫 화면이 다 뜬 뒤에 받아서 바꿔 끼움 */
+  .mm > span { position: relative; top: 0; } html.hw .mm > span { top: 1.4px; }
   .mm.aah { color: #e6007e; animation: mmAah .13s linear infinite; } .mm.aah > span { font-size: 14px !important; }   /* 떨어지는 동안: 마젠타 '으아악' + 부들부들 */
   @keyframes mmAah { 0%, 100% { translate: -.8px 0; } 50% { translate: .8px -.6px; } }
   @media (prefers-reduced-motion: reduce) { .mm.aah { animation: none; } }
@@ -1462,13 +1463,13 @@ window.DixGL = (function () {
     "  float hd=halo(p)-G,r=cov(hd)*mix(.75,.42+.58*I,mv);o=mix(o,vec4(1.),r);float h=exp(-max(hd,0.)/2.6)*.5*I*mv;o+=vec4(h)*(1.-o.a);}",
     " if(a>0.){vec3 rb=rain(atan(p.x-W.x*.5,W.y*.5-p.y)/6.28319-T/3.6),c=(sd<.5?p.x<X:sd<1.5)?mainFill(p):stubFill(p);",   // rb = 즐겨찾기: 가장자리에 도는 무지개
     "  float y=p.y/W.y,eg=exp(min(d,0.)/5.6),al=clamp(.46+.46*eg+.12*smoothstep(.55,1.,y),0.,.95);",   // eg = 가장자리에 가까울수록 1
-    "  if(mk>.5)c=mix(c,rb,eg*.85);c=c*(.82+.30*eg)+vec3(.15)*eg+vec3(.07)*(1.-smoothstep(0.,.55,y));c=mix(vec3(.2,.085,.2),min(c,1.),al);al=max(al,.93);",   // 짙은 자주 바탕을 유리 밑에 깔아서 밝기는 그대로 · 뒤 배경만 덜 비치게
+    "  if(mk>.5)c=mix(c,rb,eg*.85);c=c*(.80+.25*eg)+vec3(.10)*eg+vec3(.04)*(1.-smoothstep(0.,.55,y));c=mix(vec3(.2,.085,.2),min(c,1.),al);al=max(al,.93);",   // 짙은 자주 바탕을 유리 밑에 깔아서 밝기는 그대로 · 뒤 배경만 덜 비치게
     "  if(nw>.5){float q=fract(T/3.6)*2.9,v=(p.x-p.y*.25)/W.x-q+.3,k=mv*exp(-v*v*130.);c+=vec3(.42)*k;al=max(al,.55*k);}",   // 안 읽음: 쓱 지나가는 빛
     "  c=mix(c,vec3(1.),DA);al=max(al,DA);",
     // 물감 번짐 + 오로라: q = 물에 풀린 물감처럼 휘저은 자리 → 넓게 번진 색(n) · 얇은 결(v) / 같은 흐름을 따라 위에서 내려오는 청록 · 보랏빛 커튼(a · b) · 멈춘 화면(느린 기기 · PC)에선 멈춘 채로 보임
     "  {vec2 q=p/34.;for(int i=0;i<4;i++){float k=float(i);q+=.72*sin(q.yx*1.25+vec2(T*.27+k*1.7+se*.07,k*2.3-T*.21));}float n=.5+.5*sin(q.x*1.1+q.y*.9),v=pow(1.-abs(2.*n-1.),5.);",
     "   float x=p.x+16.*sin(p.y/34.+T*.5)+22.*sin(p.x/70.-T*.35)+9.*q.y,f=smoothstep(1.3,.05,y),a=pow(.5+.5*sin(x/27.+T*.3+se),4.),b=pow(.5+.5*sin(x/41.-T*.24+2.+se),3.);",
-    "   c=mix(c,mix(ed,vec3(.75,.45,1.),.5),n*n*.2);c+=(vec3(.45,1.,.88)*a*.22+vec3(.8,.5,1.)*b*.26)*f+vec3(v*.12);}",
+    "   c=mix(c,mix(ed,vec3(.75,.45,1.),.5)*.85,n*n*.17);c=c*.94+(vec3(.4,.95,.85)*a*.13+vec3(.72,.42,1.)*b*.15)*f+vec3(v*.085);}",
     "  float lm=cov(-(d+1.7));c=mix(c,mk>.5?mix(rb,vec3(1.),.25):mix(ed,vec3(1.),.62),lm);al=mix(al,.96,lm);",   // 바깥 얇은 밝은 선
     "  o=mix(o*(1.-a),vec4(min(c,1.)*al,al),a);}",
     " float tk=0.;if(sd>.5){float fr=VD+(W.y-2.*VD)*tr,tp=tr>=1.?1.:smoothstep(1.,20.,fr-p.y),x=p.x-X-zz(p.y)*tp,s=sd<1.5?x:-x;tk=tr>=1.?1.:cov(p.y-fr);",   // 뜯는 중 · 뜯긴 뒤: 조각마다 따로 그림 (sd 1 = 왼쪽 · 2 = 오른쪽) · 위에서부터 금 간 곳까지 톱니 단면
@@ -2363,10 +2364,10 @@ window.DixHolo = (function () {
     if (chip._x == null) { chip.style.width = ""; chip._x = chip.offsetWidth - cd.offsetWidth; }
     chip.style.width = (cd.offsetWidth + chip._x) + "px";
   }
-  function fitMemo(el) {                                                  // 말풍선 글자 (갈무리9 = 도트 글꼴): 도트 하나가 화면 픽셀에 딱 맞는 크기(10px 의 배수) 중에서 · 한 줄(71px)에 들어가는 가장 큰 것
+  function fitMemo(el) {                                                  // 말풍선 글자: 손글씨체 13px (글꼴을 받기 전엔 10.5px) · 한 줄(71px)에 안 들어가면 들어갈 만큼만 작게
     var t = el.querySelector(".mm > span"); if (!t) return;
-    var u = 10 / ((window.devicePixelRatio || 1) * zoomOf(el)), z = Math.floor(12 / u) * u; if (z < 9.5) z = 11; t.style.fontSize = z + "px";
-    var w = t.offsetWidth; if (w > 71) { var m = z * 71 / w; z = Math.floor(m / u) * u; t.style.fontSize = Math.max(7.5, z < m * .85 ? m : z).toFixed(3) + "px"; }
+    var z = document.documentElement.classList.contains("hw") ? 13 : 10.5; t.style.fontSize = z + "px";
+    var w = t.offsetWidth; if (w > 71) t.style.fontSize = Math.max(7.5, z * 71 / w).toFixed(2) + "px";
   }
   function fitText(el) {
     fitMemo(el);
@@ -2626,9 +2627,9 @@ window.DixHolo = (function () {
     var sh = scH(sc), over = sh - sc.clientHeight > 4 && sc.clientHeight > 0;
     if (!bar) { if (!over) return; bar = document.createElement("i"); bar.className = "sbar"; bar.innerHTML = "<b></b>"; host.appendChild(bar); }
     bar.classList.toggle("on", over); if (!over) return;
-    var h = sc.clientHeight, th = Math.max(22, h * h / sh), mx = sh - h;
-    bar.style.top = (sc.offsetTop + 4) + "px"; bar.style.height = (h - 8) + "px";
-    var bh = bar.firstChild; bh.style.height = th + "px"; bh.style.transform = "translateY(" + ((h - 8 - th) * (mx > 0 ? sc.scrollTop / mx : 0)) + "px)";
+    var h = sc.clientHeight, th = Math.max(22, h * h / sh), mx = sh - h, pd = sc.classList.contains("dv-t") ? 28 : 8;   // pd = 막대 위아래로 비우는 길이 (내용 칸은 상자 끝까지 닿아 있어서 아래 깎인 모서리만큼 더 비움)
+    bar.style.top = (sc.offsetTop + 4) + "px"; bar.style.height = (h - pd) + "px";
+    var bh = bar.firstChild; bh.style.height = th + "px"; bh.style.transform = "translateY(" + ((h - pd - th) * (mx > 0 ? sc.scrollTop / mx : 0)) + "px)";
     if (bar._st === sc.scrollTop) return; bar._st = sc.scrollTop;          // 실제로 내렸을 때만 진하게
     bar.classList.add("go"); clearTimeout(bar._t); bar._t = setTimeout(function () { bar.classList.remove("go"); }, 700);
   }
@@ -3132,6 +3133,11 @@ window.DixHolo = (function () {
     dxFit();
   }
   if (document.fonts) {
+    var hwGo = function () {                                             // 티켓 말풍선 손글씨체: 화면이 다 뜬 뒤에 받음 (데이터 절약 모드면 안 받음)
+      if (navigator.connection && navigator.connection.saveData) return;
+      setTimeout(function () { document.fonts.load("15px 'Ownglyph corncorn'", "가").then(function (f) { if (f.length) { document.documentElement.classList.add("hw"); fontRefit(); } }).catch(function () {}); }, 600);
+    };
+    if (document.readyState === "complete") hwGo(); else window.addEventListener("load", hwGo);
     if (document.fonts.ready) document.fonts.ready.then(fontRefit);
     if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fontRefit);   // 나중에 쓰이기 시작한 글꼴(Exo 2 등)도
   }
