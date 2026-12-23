@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23t";</script>
+<script>var APP_VERSION = "2026.12.23u";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -1419,14 +1419,14 @@ window.DixStage = (function () {
 // DixGL: 티켓 배경 · 움직이는 효과를 WebGL 로 그림
 //  · WebGL 화면은 앱 전체에 하나만 만들고(기기마다 개수 제한이 있어서), 티켓마다 차례로 그려서 각 티켓의 캔버스(.gc)로 옮김
 //  · 글자 · 버튼 · 딕스 얼굴은 HTML 그대로 (또렷함 · 화면 읽기 · 찢기 · 흔들기 유지)
-//  · 안 읽음 빛줄기 · 즐겨찾기 무지개는 1초에 30번, 숨 쉬는 빛만 있는 티켓은 15번 · 화면 밖 / 공지 창 뒤 / 다른 앱을 볼 땐 멈춤
+//  · 안 읽음 빛줄기 · 즐겨찾기 무지개는 1초에 30번, 먼지만 떠오르는 티켓은 15번 · 화면 밖 / 공지 창 뒤 / 다른 앱을 볼 땐 멈춤
 //  · WebGL 이 안 되거나 도중에 끊기면 html.wgl 이 빠지고 CSS 모양으로 돌아감
 // =============================================================
 window.DixGL = (function () {
   var T = window.TICKET, P = 12, root = document.documentElement, cv = document.createElement("canvas"), gl = null, pT, pF, quad, pbuf, soft = false, raf = 0, last = 0, t00 = performance.now();
   var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
   var FS = ["precision highp float;",
-    "uniform vec2 R,W;uniform float S,X,T,mv,pw,phh,nw,mk,sd,tr,se;uniform vec4 dc[5];uniform vec2 br;uniform vec3 ga,gb;uniform vec3 c1,c2,ln,ed,s1,s2;",
+    "uniform vec2 R,W;uniform float S,X,T,mv,pw,phh,nw,mk,sd,tr,se;uniform vec4 dc[5],du[12];uniform vec2 br;uniform vec3 ga,gb;uniform vec3 c1,c2,ln,ed,s1,s2;",
     "const float P=" + P + ".,C=" + T.cut + ".,N=" + T.notch + ".,NH=" + T.notchH + ".,VH=" + T.vHalf + ".,VD=" + T.vDepth + ".,VR=" + T.vr.toFixed(2) + ",DS=" + T.dash + ".,RD=" + T.round.toFixed(2) + ",B=" + T.border + ".,LI=" + T.line.toFixed(2) + ",IN=" + T.inset + ".,IL=" + T.insetL.toFixed(2) + ",G=" + T.glow + ".;",
     "float fil(float a,float b,float r,float c){a+=r;b+=r;return a>b*c&&b>a*c?sqrt((a*a+b*b-2.*a*b*c)/(1.-c*c))-r:max(a,b)-r;}",   // 두 변이 만나는 모서리를 반지름 r 로 둥글게 (c = 두 변 방향의 코사인)
     "float body(vec2 p){vec2 h=W*.5,q=abs(p-h);float d=max(max(q.x-h.x,q.y-h.y),(q.x+q.y-h.x-h.y+C)*.70711);",   // 깎인 모서리 상자
@@ -1444,7 +1444,7 @@ window.DixGL = (function () {
     "float hole(float y,float L){float n=floor((L+5.)/11.),st=(L+5.)/n,pd=floor(st*S+.5),hd=floor((st-5.)*S+.5),sp=(n-1.)*pd+hd,i=floor(y*S)-floor((L*S-sp)*.5+.5);return step(0.,i)*step(i,sp-.5)*step(mod(i,pd),hd-.5);}",   // 떼는 점선 구멍 (1 = 구멍): 칸 · 간격을 화면 픽셀 단위로 맞춤 → PC 처럼 배율이 애매해도 모든 칸이 같은 길이 · 같은 선명함
     "float h1(float n){return fract(sin(n*12.9898+se*3.17)*43758.5453);}",
     "float no(float y){float i=floor(y),f=fract(y);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}",
-    // 티켓 배경 = 오로라 + 숨 쉬는 빛: 어두운 바탕에 티켓 색(c1) → 안쪽에서 천천히 섞이는 오로라 두 장(ga · gb) → 왼쪽 위와 오른쪽 아래에 고인 빛이 번갈아 부풀었다 잦아듦 (br = 두 빛의 세기) · ga · gb 는 티켓 색에서 색상만 돌린 색 (tgHue)
+    // 티켓 배경 = 오로라 + 고인 빛: 어두운 바탕에 티켓 색(c1) → 안쪽에서 천천히 섞이는 오로라 두 장(ga · gb) → 왼쪽 위와 오른쪽 아래에 은은하게 고인 빛 (br = 두 빛의 세기) · ga · gb 는 티켓 색에서 색상만 돌린 색 (tgHue)
     "float so(float x){return x*x*(3.-2.*x);}",
     "float el(vec2 p,vec2 c,vec2 r){return max(0.,1.-length((p-c)/r));}",
     "vec3 tb(vec2 p){vec3 c=mix(vec3(.165,.078,.2),c1,mix(0.38,0.27,clamp((p.x+p.y*.18)/W.x,0.,1.)));vec2 z=vec2(W.x*.29,W.y*.8);",
@@ -1463,11 +1463,11 @@ window.DixGL = (function () {
     "float crk(vec2 p,float fr){float d=9.,g=p.x<X?-1.:1.;for(int i=-1;i<2;i++){float n=floor(p.y/17.)+float(i),k=n+g*31.,y=(n+.2+.6*h1(k))*17.;if(y>fr-10.&&tr<1.)continue;",
     "  vec2 a=vec2(X+zz(y),y),b=a+vec2(g*(7.+9.*h1(k+3.)),(h1(k+5.)-.5)*16.),c=b+vec2(g*(5.+11.*h1(k+7.)),(h1(k+9.)-.5)*20.);d=min(d,min(seg(p,a,b),seg(p,b,c)+.3));d=min(d,seg(p,b,b+vec2(g*5.,(h1(k+11.)-.5)*22.))+.2);}return d;}",
     // 오른쪽 칸의 작은 장식: [x, y, 크기, 종류] 다섯 개 (자리는 decoOf 가 공지마다 무작위로 정함) · 종류 0 강아지 발바닥 · 1 고리 · 2 점 · 3 둥근 마름모
-    "float deco(vec2 q){float m=0.;for(int i=0;i<5;i++){vec4 k=dc[i];float tw=.78+.22*sin(T*(1.9+.27*float(i))+float(i)*1.9),r=k.z*tw,d;vec2 p=q-k.xy,a=abs(p);",
+    "float deco(vec2 q){float m=0.;for(int i=0;i<5;i++){vec4 k=dc[i];float r=k.z*.9,d;vec2 p=q-k.xy,a=abs(p);",
     "  if(k.w<.5){float g=(fract(k.x*1.73+k.y*.37)-.5)*1.1,s=sin(g),o=cos(g);vec2 f=vec2(o*p.x-s*p.y,s*p.x+o*p.y)/r,h=vec2(abs(f.x),f.y);",   // 큰 발볼록살 + 발가락 넷 (조금씩 다르게 기울어짐)
     "   d=(length((f-vec2(0.,.34))/vec2(.62,.48))-1.)*.48;d=min(d,length(vec2(f.x*.9,f.y-.62))-.30);d=min(d,min((length((h-vec2(.30,-.60))/vec2(.215,.29))-1.)*.215,(length((h-vec2(.78,-.14))/vec2(.20,.26))-1.)*.20))*r;}",
     "  else if(k.w<1.5)d=abs(length(p)-r*.86)-r*.24;else if(k.w<2.5)d=length(p)-r*.62;else d=(a.x+a.y-r*.95)*.7071-r*.18;",
-    "  m=max(m,cov(d)*(.62+.38*tw));}return m;}",
+    "  m=max(m,cov(d)*.88);}return m;}",
     "vec3 stubFill(vec2 p){vec2 q=vec2(p.x-X,p.y),e=vec2(W.x-X,W.y);vec3 c=tb(p);",
     " DA=deco(q)*.62;",
     " return c;}",
@@ -1480,6 +1480,7 @@ window.DixGL = (function () {
     "  if(mk>.5)c=mix(c,rb,eg*.8);",
     "  if(nw>.5){float q=fract(T/3.6)*2.9,v=(p.x-p.y*.25)/W.x-q+.3,k=mv*exp(-v*v*130.);c+=vec3(.3)*k;al=max(al,.55*k);}",   // 안 읽음: 쓱 지나가는 빛
     "  c=mix(c,vec3(1.),DA);al=max(al,DA);",
+    "  float dm=0.;for(int i=0;i<12;i++){vec4 k=du[i];float l=length(p-k.xy),g=max(0.,1.-l/(k.z*4.5));dm+=k.w*(smoothstep(k.z+.6,k.z-.4,l)+.38*g*g);}dm=min(dm,1.);c=mix(c,vec3(1.),dm*.9);",   // 티켓 속에서 떠오르는 먼지 (자리는 dustOf)
     "  float lm=cov(-(d+1.7));c=mix(c,mk>.5?mix(rb,vec3(1.),.25):mix(c,mix(vec3(1.),c1,.45),.8),lm);c+=vec3(.42)*lm*(br.x*so(el(p,vec2(0.),vec2(W.x*.5,W.y*1.1)))+br.y*so(el(p,W,vec2(W.x*.5,W.y*1.1))));al=mix(al,.97,lm);",   // 바깥 얇은 선 + 고인 빛 쪽 선이 같이 밝아짐
     "  o=mix(o*(1.-a),vec4(min(c,1.)*al,al),a);}",
     " float tk=0.;if(sd>.5){float fr=VD+(W.y-2.*VD)*tr,tp=tr>=1.?1.:smoothstep(1.,20.,fr-p.y),x=p.x-X-zz(p.y)*tp,s=sd<1.5?x:-x;tk=tr>=1.?1.:cov(p.y-fr);",   // 뜯는 중 · 뜯긴 뒤: 조각마다 따로 그림 (sd 1 = 왼쪽 · 2 = 오른쪽) · 위에서부터 금 간 곳까지 톱니 단면
@@ -1572,8 +1573,8 @@ window.DixGL = (function () {
     pal.forEach(function (k) { gl.uniform3fv(u[k[0]], k[1]); });
     var id = +el.getAttribute("data-id") || 1, tr = el._tr || 0, E = tr > 0 ? Math.ceil(9 * s) : 0;               // E = 찢긴 단면이 떼는 선을 넘어 삐져나오는 자리
     gl.uniform1f(u.tr, tr); gl.uniform1f(u.se, id % 97); gl.uniform4fv(u["dc[0]"] || u.dc, decoOf(id));
-    var bt = q ? .9 : (now - t00) / 1000 * .785 + id * 1.9, bs = .5 + .5 * Math.sin(bt);   // 8초에 한 번 숨 쉼 (티켓마다 박자가 다름) · 두 빛은 번갈아
-    gl.uniform2f(u.br, .35 + .65 * bs, 1 - .65 * bs);
+    gl.uniform2f(u.br, .68, .45);                                         // 왼쪽 위 · 오른쪽 아래에 고인 빛의 세기 (고정)
+    gl.uniform4fv(u["du[0]"] || u.du, dustOf(id, now, pe ? T.insetL + pe.offsetWidth + 4 : 6, W, H));
     var both = tr > 0 ? [[cm, 0, xs + E], [cs, xs - E, cw - xs + E]] : [[cm, 0, cw], [cs, 0, 1]];   // 평소엔 왼쪽 캔버스 한 장에 통째로 (두 장이 겹치면 떼는 선에 반투명한 흰 테가 진하게 보임) · 찢을 때만 나눔
     for (var i = 0; i < 2; i++) {
       if (!i || tr > 0) { gl.uniform1f(u.sd, tr > 0 ? i + 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); if (gl.isContextLost()) return false; }   // 평소엔 한 번에 통째로 · 찢을 때만 조각마다
@@ -1586,8 +1587,8 @@ window.DixGL = (function () {
     return true;
   }
   function all() { return Array.prototype.slice.call(document.querySelectorAll(".tks .tk")); }
-  function moving(el) { return el._trd || !still(); }                      // 숨 쉬는 빛 때문에 모든 티켓이 늘 움직임 (느린 기기 · 동작 줄이기는 멈춤)
-  function calm(el) { return !el._trd && !el.classList.contains("unread") && !el.classList.contains("mk"); }   // 숨 쉬는 빛만 있는 티켓: 두 번에 한 번만 그림 (배터리)
+  function moving(el) { return el._trd || !still(); }                      // 먼지 때문에 모든 티켓이 늘 움직임 (느린 기기 · 동작 줄이기는 멈춤)
+  function calm(el) { return !el._trd && !el.classList.contains("unread") && !el.classList.contains("mk"); }   // 먼지만 떠오르는 티켓: 두 번에 한 번만 그림 (배터리)
   function sync() {                                                       // 목록을 다시 그린 뒤 · 크기가 바뀐 뒤: 모두 한 번씩
     if (!ok) return;
     var now = performance.now(); all().forEach(function (el) { paint(el, now); if (ro) ro.observe(el); });
@@ -1606,6 +1607,18 @@ window.DixGL = (function () {
     if (!document.body.classList.contains("locked")) { tick++; all().forEach(function (el, i) { if (!moving(el)) return; if (el.classList.contains("idle")) return; go = true; if (calm(el) && (i + tick) % 2) return; paint(el, now); }); }
     gauge(now, performance.now() - t1);
     if (go) raf = requestAnimationFrame(frame);
+  }
+  // 티켓 속 먼지: 아래에서 위로 살랑살랑 떠오르며 나타났다 사라짐 · [x, y, 반지름, 진하기] · 멈춘 화면에선 안 그림
+  var DU = new Float32Array(48);
+  function dustOf(id, now, x0, W, H) {
+    if (still()) return DU.fill(0);
+    var t = (now - t00) / 1000 + 40;
+    for (var i = 0; i < 12; i++) {
+      var life = 6.5 + (i % 5) * .9, q = t / life + i * .377 + id * .13, n = Math.floor(q), k = q - n, r = function (m) { var v = Math.sin(id * 12.9898 + i * 78.233 + n * 37.719 + m * 4.581) * 43758.5453; return v - Math.floor(v); };
+      DU[i * 4] = x0 + 6 + (W - x0 - 14) * r(3) + Math.sin(k * 6 + r(1) * 6.28) * (2 + 3 * r(2)); DU[i * 4 + 1] = H - 4 - H * .25 * r(4) - (H * (.5 + .2 * r(7))) * k;
+      DU[i * 4 + 2] = .7 + r(5); DU[i * 4 + 3] = i > 8 ? 0 : Math.sin(Math.PI * k) * (.35 + .4 * r(6));   // 한 번에 아홉 알까지만
+    }
+    return DU;
   }
   // 오른쪽 칸 장식의 자리 · 크기 · 종류: 공지 번호로 섞은 무작위 → 공지마다 다르고, 같은 공지는 늘 같음 · 얼굴 · 말풍선 · NEW · 홈 · 모서리 조각은 피함
   var decos = {};
@@ -3437,8 +3450,8 @@ window.DixHolo = (function () {
       if (tearOn) { cur.el.classList.remove("grab"); cur = null; return; }   // 두 손가락 = 찢기 (각도는 찢기 쪽에서 멈춰 둠)
       var dx = e.clientX - cur.x, dy = e.clientY - cur.y;
       if (!cur.on) {
-        if (!cur.mouse && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { cur = null; return; }   // 위아래 = 스크롤 (손가락만 · 마우스는 끌어도 스크롤 안 됨)
-        if (Math.abs(dx) < (cur.mouse ? 3 : 7)) return;
+        if (!cur.mouse && Math.abs(dy) > 10 && !sideways(dx, dy)) { cur = null; return; }   // 위아래 = 스크롤 (손가락만 · 마우스는 끌어도 스크롤 안 됨)
+        if (Math.abs(dx) < (cur.mouse ? 3 : 5)) return;
         cur.on = true; var s0 = swingOf(cur.id); s0.drag = true; s0.base = s0.a; s0.v = 0;
         cur.el.classList.add("grab"); try { cur.el.setPointerCapture(e.pointerId); } catch (x) {}
       }
@@ -3459,6 +3472,13 @@ window.DixHolo = (function () {
       }
       e.preventDefault();
     });
+    // 손가락이 옆(비스듬한 것까지)으로 움직이면 화면 스크롤보다 티켓 흔들기가 먼저 · 한 번 잡으면 놓을 때까지 스크롤로 안 넘어감
+    function sideways(dx, dy) { return Math.abs(dx) > Math.abs(dy) * .75; }
+    $("main").addEventListener("touchmove", function (e) {
+      if (!cur || cur.mouse || editing || e.touches.length !== 1 || !e.cancelable) return;
+      var t = e.touches[0], dx = t.clientX - cur.x, dy = t.clientY - cur.y;
+      if (cur.on || (Math.abs(dx) >= 4 && sideways(dx, dy))) e.preventDefault();
+    }, { passive: false });
     // 압정 헐거워짐: 꺾은 횟수(1.6초 안)만큼 · 0.7초 동안 더 안 꺾으면 다시 쏙 들어감
     function loosen(c, n) {
       var lv = n >= 4 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : 0;                   // 2번 = 들썩 · 3번 = 쑥 · 4번 = 덜덜 · 5번 = 툭 (폰 흔들기와 같은 횟수)
@@ -3477,7 +3497,7 @@ window.DixHolo = (function () {
         var s = swingOf(cur.id), h = cur.hist, v = 0;
         if (h.length > 1) { var a0 = h[0], a1 = h[h.length - 1], dt = (a1.t - a0.t) / 1000; if (dt > 0) v = (a1.a - a0.a) / dt; }
         s.v = Math.max(-340, Math.min(340, v * .8)); s.drag = false; s.r = newRest();
-        if (Math.abs(tiltG) > 4) { s.v = 0; s.calm = performance.now() + 1600; }   // 폰을 기울인 채로 당겼다 놓으면: 출렁이지 않고 스르륵 제자리로
+        if (Math.abs(tiltG) > 16) { s.v = 0; s.calm = performance.now() + 1600; }   // 폰을 많이(18도쯤) 기울인 채로 당겼다 놓으면: 출렁이지 않고 스르륵 제자리로
         if (Math.abs(s.v) > 40) swayLearned();                              // 직접 흔들어 봤으니 힌트는 그만
         cur.el.classList.remove("grab");
         swingNoClick = Date.now() + 350;
@@ -4045,7 +4065,7 @@ window.DixHolo = (function () {
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = ["26. 12. 23", "티켓을 투명한 유리 느낌으로 변경", "티켓을 뜯으면 유리처럼 깨지는 효과", "티켓에 숨 쉬듯 번지는 오로라 빛", "티켓 말풍선 글꼴 변경", "공지 창 버튼 정리", "알림 위치 변경", "칸과 버튼을 티켓 모양으로 통일"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
+  var UPD_NOTE = ["26. 12. 23", "티켓을 투명한 유리 느낌으로 변경", "티켓을 뜯으면 유리처럼 깨지는 효과", "티켓 속에 떠오르는 먼지 효과", "티켓 말풍선 글꼴 변경", "공지 창 버튼 정리", "알림 위치 변경", "칸과 버튼을 티켓 모양으로 통일"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
   var VER_KEY = "notice_ver", bg = document.getElementById("updbg"), mode = "", told = false;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
