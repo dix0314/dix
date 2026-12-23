@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23z9";</script>
+<script>var APP_VERSION = "2026.12.23z10";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -503,13 +503,12 @@
      · 휴대폰 · 태블릿: 두 눈 중 한쪽(--ex)에서 바로 쭉 나와 왼쪽 위로 떠오르며 사라짐 · 방향 · 거리 · 크기 · 빠르기는 한 번 나올 때마다 무작위 (eyRnd)
      · PC · 동작 줄이기를 켠 폰(.fix): 렉이 없게 움직이지 않고, 모든 티켓에서 똑같이 유령 둘레에 동그랗게 고정 */
   .tk .ey b { position: absolute; left: calc(var(--ex, 10.7px) - var(--z) / 2); top: calc(9.9px - var(--z) / 2); width: var(--z); height: var(--z); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='2.4'/%3E%3C/filter%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='.75'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.3' stroke-linejoin='round'%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23g)' opacity='.7'/%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23s)'/%3E%3C/g%3E%3C/svg%3E") 50% / contain no-repeat; }
-  .tk .ey.fix b { --ex: 11px; --z: 10.5px; opacity: .55; transform: translate(var(--fx), var(--fy)) rotate(var(--fr)); }   /* 움직임 없을 때: 유령 둘레를 동그랗게 감쌈 (별 꼭지가 바깥을 봄) */
+  .tk .ey.fix b { --ex: 11px; --z: 11.5px; opacity: .42; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='2.4'/%3E%3C/filter%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.05'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.3' stroke-linejoin='round'%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23g)' opacity='.9'/%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23s)'/%3E%3C/g%3E%3C/svg%3E"); transform: translate(var(--fx), var(--fy)) rotate(var(--fr)); }   /* 움직임 없을 때: 유령 둘레를 동그랗게 감쌈 (별 꼭지가 바깥을 봄) */
   .tk .ey.fix b:nth-of-type(1) { --fx: -16.1px; --fy: 8.1px; --fr: -113deg; }
-  .tk .ey.fix b:nth-of-type(2) { --fx: -17.4px; --fy: -0.5px; --fr: -84deg; }
-  .tk .ey.fix b:nth-of-type(3) { --fx: -14.3px; --fy: -8.7px; --fr: -55deg; }
-  .tk .ey.fix b:nth-of-type(4) { --fx: -7.7px; --fy: -14.4px; --fr: -26deg; }
-  .tk .ey.fix b:nth-of-type(5) { --fx: 0.9px; --fy: -16.2px; --fr: 3deg; }
-  .tk .ey.fix b:nth-of-type(6) { --fx: 9.3px; --fy: -13.5px; --fr: 32deg; }
+  .tk .ey.fix b:nth-of-type(2) { --fx: -17.0px; --fy: -2.7px; --fr: -77deg; }
+  .tk .ey.fix b:nth-of-type(3) { --fx: -11.4px; --fy: -12.0px; --fr: -40deg; }
+  .tk .ey.fix b:nth-of-type(4) { --fx: -1.3px; --fy: -16.2px; --fr: -4deg; }
+  .tk .ey.fix b:nth-of-type(5) { --fx: 9.3px; --fy: -13.5px; --fr: 32deg; }
   .tk .ey:not(.fix) b { opacity: 0; animation: eyStar 2.4s linear infinite; }
   @keyframes eyStar { 0% { opacity: 0; transform: scale(.35); animation-timing-function: cubic-bezier(.3, .6, .6, 1); } 4% { opacity: .72; } 48% { opacity: .6; } 82%, 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--ro, 30deg)) scale(1.1); } }   /* 눈에서 멈칫 없이 바로 쭉 */
   @media (prefers-reduced-motion: reduce) { .tk .ey:not(.fix) b { animation: none; opacity: .5; transform: translate(calc(var(--x) * .7), calc(var(--y) * .7)); } }
@@ -2501,7 +2500,7 @@ window.DixHolo = (function () {
   }
   function eyFix() { return document.documentElement.classList.contains("pc") || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function eyStars() {
-    if (eyFix()) return "<b></b><b></b><b></b><b></b><b></b><b></b>";
+    if (eyFix()) return "<b></b><b></b><b></b><b></b><b></b>";
     var h = ""; for (var i = 0; i < 6; i++) { var v = eyRnd(), t = 1.9 + Math.random() * 1.3; h += '<b style="' + Object.keys(v).map(function (k) { return k + ":" + v[k]; }).join(";") + ";animation-duration:" + t.toFixed(2) + "s;animation-delay:-" + ((i + Math.random() * .7) / 6 * t).toFixed(2) + 's"></b>'; }
     return h;
   }
