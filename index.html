@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23z7";</script>
+<script>var APP_VERSION = "2026.12.23z8";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -376,7 +376,7 @@
   .tk .tbg, .tk .tbg b { position: absolute; z-index: 0; inset: 0; display: block; }
   .tk .main > .tbg b { -webkit-clip-path: var(--tmo); clip-path: var(--tmo); --g: var(--c1); --gx: 90deg; } .tk .stub > .tbg b { -webkit-clip-path: var(--tso); clip-path: var(--tso); --g: var(--s1); --gx: 270deg; }
   .tk .tbg b { background: radial-gradient(ellipse 40% 46px at 6% 0, color-mix(in srgb, color-mix(in srgb, var(--c1) 35%, #fff) 24%, transparent), transparent), radial-gradient(ellipse 70% 120% at 6% 0, color-mix(in srgb, var(--gb) 32%, transparent), transparent), radial-gradient(ellipse 42% 80% at 82% 100%, color-mix(in srgb, var(--gb) 32%, transparent), transparent), linear-gradient(100deg, color-mix(in srgb, var(--c1) 43%, #2a1433), color-mix(in srgb, var(--c1) 36%, #2a1433)); }   /* 티켓 배경 (WebGL 이 안 되는 PC 등): 셰이더와 같은 오로라 + 테두리 빛을 멈춘 그림으로 */
-  .tk .stub > .tbg b { --m: color-mix(in srgb, var(--c1) 64%, var(--gb)); background: repeating-linear-gradient(152deg, transparent 0 12px, color-mix(in srgb, var(--m) 13%, transparent) 12.6px 23.4px, transparent 24px), linear-gradient(color-mix(in srgb, var(--m) 42%, #2a1433), color-mix(in srgb, var(--m) 31%, #2a1433)); }
+  .tk .stub > .tbg b { --m: color-mix(in srgb, var(--c1) 64%, var(--gb)); background: repeating-linear-gradient(135deg, transparent 0 12px, color-mix(in srgb, var(--m) 13%, transparent) 12.6px 23.4px, transparent 24px), linear-gradient(color-mix(in srgb, var(--m) 42%, #2a1433), color-mix(in srgb, var(--m) 31%, #2a1433)); }
   .tk .tbg::before { content: ''; position: absolute; z-index: 1; inset: 0; background: color-mix(in srgb, var(--c1) 48%, #fff); opacity: .85; }   /* 바깥 얇은 선 */
   .tk .main > .tbg::before { -webkit-clip-path: var(--tmr); clip-path: var(--tmr); } .tk .stub > .tbg::before { -webkit-clip-path: var(--tsr); clip-path: var(--tsr); }
   html:not(.wgl) .tk .stub::before { content: ''; position: absolute; z-index: 1; left: -1.2px; top: var(--tdt, 21px); height: var(--tdh, 91px); width: 2.4px; background: repeating-linear-gradient(var(--bg) 0 var(--tdo, 7px), transparent var(--tdo, 7px) var(--tdp, 12px)); }   /* 떼는 점선: 한 줄로 (두 칸에 반씩 그리면 배율에 따라 두 줄로 어긋남) · 칸 · 간격은 WebGL 과 같음 */
@@ -501,15 +501,15 @@
   html.wgl.eyc .tk .gc.on ~ .ey { background-image: none; }   /* 유령은 티켓 그림에 같이 그려짐 (DixGL 의 ghostDraw) */
   /* 유령 눈에서 나가는 흰 별 여섯 개 · 글자 뒤로 지나감
      · 휴대폰 · 태블릿: 두 눈 중 한쪽(--ex)에서 바로 쭉 나와 왼쪽 위로 떠오르며 사라짐 · 방향 · 거리 · 크기 · 빠르기는 한 번 나올 때마다 무작위 (eyRnd)
-     · PC: 렉이 없게 움직이지 않고 모든 티켓의 똑같은 자리(--fx --fy)에 옅게 고정 */
+     · PC: 렉이 없게 움직이지 않고 모든 티켓의 똑같은 자리(--fx --fy)에 고정 */
   .tk .ey b { position: absolute; left: calc(var(--ex, 10.7px) - var(--z) / 2); top: calc(9.9px - var(--z) / 2); width: var(--z); height: var(--z); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='2.4'/%3E%3C/filter%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='.75'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.3' stroke-linejoin='round'%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23g)' opacity='.7'/%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23s)'/%3E%3C/g%3E%3C/svg%3E") 50% / contain no-repeat; }
-  html.pc .tk .ey b { opacity: .34; transform: translate(var(--fx), var(--fy)); }
-  html.pc .tk .ey b:nth-of-type(1) { --fx: -13px; --fy: -24px; --z: 10px; }
-  html.pc .tk .ey b:nth-of-type(2) { --fx: -39px; --fy: -15px; --z: 12px; }
-  html.pc .tk .ey b:nth-of-type(3) { --fx: -28px; --fy: -43px; --z: 15px; }
-  html.pc .tk .ey b:nth-of-type(4) { --fx: -64px; --fy: -31px; --z: 10.5px; }
-  html.pc .tk .ey b:nth-of-type(5) { --fx: -4px; --fy: -51px; --z: 11.5px; }
-  html.pc .tk .ey b:nth-of-type(6) { --fx: -56px; --fy: -54px; --z: 12.5px; }
+  html.pc .tk .ey b { opacity: var(--o); transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(var(--fs)); }   /* 휴대폰에서 별이 나가는 순간을 그대로 멈춘 모습: 눈 가까이는 작고 진하게 · 멀수록 크고 옅게 */
+  html.pc .tk .ey b:nth-of-type(1) { --ex: 8.8px; --fx: -5.8px; --fy: -13.0px; --fr: -7deg; --fs: 0.48; --o: 0.72; --z: 12px; }
+  html.pc .tk .ey b:nth-of-type(2) { --ex: 8.8px; --fx: -30.5px; --fy: -13.6px; --fr: 21deg; --fs: 0.64; --o: 0.66; --z: 13px; }
+  html.pc .tk .ey b:nth-of-type(3) { --ex: 12.6px; --fx: -3.3px; --fy: -46.9px; --fr: -28deg; --fs: 0.77; --o: 0.58; --z: 11.5px; }
+  html.pc .tk .ey b:nth-of-type(4) { --ex: 8.8px; --fx: -36.0px; --fy: -42.9px; --fr: 34deg; --fs: 0.87; --o: 0.5; --z: 15px; }
+  html.pc .tk .ey b:nth-of-type(5) { --ex: 8.8px; --fx: -76.4px; --fy: -20.5px; --fr: -48deg; --fs: 0.99; --o: 0.36; --z: 13.5px; }
+  html.pc .tk .ey b:nth-of-type(6) { --ex: 12.6px; --fx: -35.2px; --fy: -60.9px; --fr: 33deg; --fs: 1.06; --o: 0.22; --z: 14.5px; }
   html:not(.pc) .tk .ey b { opacity: 0; animation: eyStar 2.4s linear infinite; }
   @keyframes eyStar { 0% { opacity: 0; transform: scale(.35); animation-timing-function: cubic-bezier(.3, .6, .6, 1); } 4% { opacity: .72; } 48% { opacity: .6; } 82%, 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--ro, 30deg)) scale(1.1); } }   /* 눈에서 멈칫 없이 바로 쭉 */
   @media (prefers-reduced-motion: reduce) { html:not(.pc) .tk .ey b { animation: none; opacity: .5; transform: translate(calc(var(--x) * .7), calc(var(--y) * .7)); } }
@@ -1468,7 +1468,7 @@ window.DixGL = (function () {
     "   d=(length((f-vec2(0.,.34))/vec2(.62,.48))-1.)*.48;d=min(d,length(vec2(f.x*.9,f.y-.62))-.30);d=min(d,min((length((h-vec2(.30,-.60))/vec2(.215,.29))-1.)*.215,(length((h-vec2(.78,-.14))/vec2(.20,.26))-1.)*.20))*r;}",
     "  else if(k.w<1.5)d=abs(length(p)-r*.86)-r*.24;else if(k.w<2.5)d=length(p)-r*.62;else d=(a.x+a.y-r*.95)*.7071-r*.18;",
     "  m=max(m,cov(d)*.88);}return m;}",
-    "vec3 stubFill(vec2 p){vec2 q=vec2(p.x-X,p.y);vec3 c=mix(vec3(.165,.078,.2),mix(c1,gb,.36),mix(.42,.31,p.y/W.y)+.1*cov(abs(fract(dot(q,vec2(.469,.883))/24.)-.5)*24.-6.));",   // 오른쪽 칸: 오로라 없이 이웃한 색으로 · 오른쪽 위로 올라가는 두 색 줄무늬 (12px 씩 · .1 = 밝은 줄의 차이) (왼쪽과 다른 색감)
+    "vec3 stubFill(vec2 p){vec2 q=vec2(p.x-X,p.y);vec3 c=mix(vec3(.165,.078,.2),mix(c1,gb,.36),mix(.42,.31,p.y/W.y)+.1*cov(abs(fract(dot(q,vec2(.7071,.7071))/24.)-.5)*24.-6.));",   // 오른쪽 칸: 오로라 없이 이웃한 색으로 · 오른쪽 위로 올라가는 두 색 줄무늬 (12px 씩 · .1 = 밝은 줄의 차이) (왼쪽과 다른 색감)
     " DA=deco(q)*.62;",
     " return c;}",
     "void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/S-P;float d=shape(p),a=cov(d);vec4 o=vec4(0.);",
@@ -2323,7 +2323,7 @@ window.DixHolo = (function () {
   window.addEventListener("resize", function () { requestAnimationFrame(bandFit); });
   function renderList(force) {
     if (editing) { editPend = true; return; }                              // 순서 바꾸는 중엔 다시 그리지 않음 (끝나면 그림)
-    if ((leaving || tearOn) && !force) { leavePend = true; return; }      // 공지가 날아가는 중 · 찢는 중: 끝나고 한 번에 그림 (찢던 티켓이 바뀌지 않게)
+    if ((leaving || tearOn || swingHold()) && !force) { leavePend = true; return; }      // 공지가 날아가는 중 · 찢는 중 · 흔들려고 잡고 있는 중: 끝나고 한 번에 그림 (찢던 티켓이 바뀌지 않게)
     var box = $("listBox");
     if (!state.all) {                                                       // 처음 여는 사람: 받는 동안 뼈대(티켓 2장 + SNS) · 실패하면 안내
       document.documentElement.classList.toggle("skel", !state.err);
@@ -3279,8 +3279,8 @@ window.DixHolo = (function () {
     pick().forEach(function (el) {
       var t = before.get(key(el)); if (t == null || el._out) return;
       var r = el.getBoundingClientRect(), z = zoomOf(el), x = (t[0] - r.left) / z, d = (t[1] - r.top) / z; if (Math.abs(d) < 1 && Math.abs(x) < 1) return;
-      var base = el.style.transform || "";
-      el.animate([{ transform: "translate(" + x + "px, " + d + "px) " + base }, { transform: base || "none" }], { duration: ms || 520, easing: "cubic-bezier(.2, .85, .25, 1)" });
+      el.animate([{ translate: x + "px " + d + "px" }, { translate: "0 0" }],   // transform 이 아니라 translate: 옮겨 가는 동안에도 흔들림(rotate)이 그대로 보임
+        { duration: ms || 520, easing: "cubic-bezier(.2, .85, .25, 1)" });
     });
   }
   // ---------- T.T: 떨어진 공지 ----------
@@ -3412,11 +3412,11 @@ window.DixHolo = (function () {
     setTimeout(function () {                                              // 무더기로 출발 · 아직 '탁' 예정이 없으면 이 카드 착지 순간으로
       delete pileWait[id]; delete pilePos[id]; pileFly[id] = Date.now(); if (!(pileDue > Date.now())) pileDue = Date.now() + PILE_LAND; renderTot();
     }, PILE_LAG);
-    if (leaving || tearOn) { leavePend = true; renderTot(); return; }    // 다른 티켓을 찢는 중이면 목록은 그 뒤에 (찢던 티켓이 사라지지 않게)
+    if (leaving || tearOn || swingHold()) { leavePend = true; renderTot(); return; }    // 다른 티켓을 찢거나 흔드는 중이면 목록은 그 뒤에 (찢던 티켓이 사라지지 않게)
     leavePend = false;
     slideList(function () { renderList(true); });
   }
-  function leaveFlush() { if (leavePend && !leaving && !tearOn) { leavePend = false; slideList(function () { renderList(true); }); } }   // 찢기를 그만뒀을 때 미뤄 둔 목록 정리
+  function leaveFlush() { if (leavePend && !leaving && !tearOn && !swingHold()) { leavePend = false; slideList(function () { renderList(true); }); } }   // 찢기 · 흔들기를 그만뒀을 때 미뤄 둔 목록 정리
   // 압정만 그 자리에서 쏙 뽑혀 튀었다 사라짐 (티켓은 떨어져도 압정은 따로 · 화면에 띄운 복사본으로)
   function pinPop(tk) {
     var r = tk.getBoundingClientRect(); if (!r.width || !Element.prototype.animate) return;
@@ -3476,10 +3476,11 @@ window.DixHolo = (function () {
     fall.onfinish = function () { leaveDone(id); };
   }
 
-  var tearOn = false, swingRelease = function () {};                       // 두 손가락으로 찢는 중 (흔들기 멈춤)
+  var tearOn = false, swingRelease = function () {}, swingHold = function () { return false; };   // swingHold = 지금 티켓을 잡고 있는지                       // 두 손가락으로 찢는 중 (흔들기 멈춤)
   // 티켓을 옆으로 밀어서 흔들기 (미친 듯이 좌우로 흔들면 → 뚝 떨어짐)
   (function () {
-    var cur = null;
+    var cur = null; swingHold = function () { return !!cur; };
+    ["pointerup", "pointercancel"].forEach(function (k) { document.addEventListener(k, function () { setTimeout(leaveFlush, 0); }); });   // 손을 떼면: 미뤄 둔 목록 정리
     $("main").addEventListener("pointerdown", function (e) {
       var el = e.target.closest && e.target.closest(".tks .tk");
       if (editing || tearOn || !el || !e.isPrimary || vZoomed() || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -3490,6 +3491,10 @@ window.DixHolo = (function () {
     $("main").addEventListener("pointermove", function (e) {
       if (!cur || e.pointerId !== cur.pid) return;
       if (editing) { cur = null; return; }                                   // 꾹 눌러 들어 올렸으면 흔들기는 그만
+      if (!cur.el.isConnected) {                                             // 그래도 그 사이 티켓이 새로 그려졌으면: 새 티켓을 이어서 잡음 (옛 티켓을 흔들어 화면은 가만히 있는데 횟수만 쌓이던 것)
+        var ne = swingEl(cur.id); if (!ne) { cur = null; return; }
+        cur.el = ne; if (cur.on) { ne.classList.add("grab"); try { ne.setPointerCapture(e.pointerId); } catch (x) {} }
+      }
       if (tearOn) { cur.el.classList.remove("grab"); cur = null; return; }   // 두 손가락 = 찢기 (각도는 찢기 쪽에서 멈춰 둠)
       var dx = e.clientX - cur.x, dy = e.clientY - cur.y;
       if (!cur.on) {
