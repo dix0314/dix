@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23u";</script>
+<script>var APP_VERSION = "2026.12.23v";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -378,11 +378,12 @@
   .tk .gc { position: absolute; z-index: 0; pointer-events: none; display: none; }
   html.wgl .tk .gc.on { display: block; }
   html.wgl .tk .gc.on + .tbg { display: none; }
+  .tk .tbg .dts { position: absolute; left: 0; top: 0; width: 100%; height: 100%; fill: #fff; overflow: hidden; }   /* 멈춘 티켓의 먼지 점 · 장식 */
   /* CSS 대체 화면 (WebGL 이 안 되는 기기 · 처음 뼈대) */
   .tk .tbg, .tk .tbg b { position: absolute; z-index: 0; inset: 0; display: block; }
   .tk .main > .tbg b { -webkit-clip-path: var(--tmo); clip-path: var(--tmo); --g: var(--c1); --gx: 90deg; } .tk .stub > .tbg b { -webkit-clip-path: var(--tso); clip-path: var(--tso); --g: var(--s1); --gx: 270deg; }
-  .tk .tbg b { background: radial-gradient(ellipse 40% 46px at 6% 0, color-mix(in srgb, color-mix(in srgb, var(--c1) 35%, #fff) 45%, transparent), transparent), radial-gradient(ellipse 70% 120% at 6% 0, color-mix(in srgb, var(--gb) 55%, transparent), transparent), radial-gradient(ellipse 42% 80% at 82% 100%, color-mix(in srgb, var(--gb) 50%, transparent), transparent), linear-gradient(100deg, color-mix(in srgb, var(--c1) 38%, #2a1433), color-mix(in srgb, var(--c1) 30%, #2a1433)); }   /* 티켓 배경 (WebGL 이 안 되는 PC 등): 셰이더와 같은 오로라 + 테두리 빛을 멈춘 그림으로 */
-  .tk .stub > .tbg b { background: radial-gradient(ellipse 100% 80% at 40% 8%, color-mix(in srgb, var(--ga) 50%, transparent), transparent), linear-gradient(100deg, color-mix(in srgb, var(--c1) 30%, #2a1433), color-mix(in srgb, var(--c1) 27%, #2a1433)); }
+  .tk .tbg b { background: radial-gradient(ellipse 40% 46px at 6% 0, color-mix(in srgb, color-mix(in srgb, var(--c1) 35%, #fff) 24%, transparent), transparent), radial-gradient(ellipse 70% 120% at 6% 0, color-mix(in srgb, var(--gb) 32%, transparent), transparent), radial-gradient(ellipse 42% 80% at 82% 100%, color-mix(in srgb, var(--gb) 32%, transparent), transparent), linear-gradient(100deg, color-mix(in srgb, var(--c1) 43%, #2a1433), color-mix(in srgb, var(--c1) 36%, #2a1433)); }   /* 티켓 배경 (WebGL 이 안 되는 PC 등): 셰이더와 같은 오로라 + 테두리 빛을 멈춘 그림으로 */
+  .tk .stub > .tbg b { background: radial-gradient(ellipse 100% 80% at 40% 8%, color-mix(in srgb, var(--ga) 32%, transparent), transparent), linear-gradient(100deg, color-mix(in srgb, var(--c1) 36%, #2a1433), color-mix(in srgb, var(--c1) 34%, #2a1433)); }
   .tk .tbg::before { content: ''; position: absolute; z-index: 1; inset: 0; background: color-mix(in srgb, var(--c1) 48%, #fff); opacity: .85; }   /* 바깥 얇은 선 */
   .tk .main > .tbg::before { -webkit-clip-path: var(--tmr); clip-path: var(--tmr); } .tk .stub > .tbg::before { -webkit-clip-path: var(--tsr); clip-path: var(--tsr); }
   html:not(.wgl) .tk .stub::before { content: ''; position: absolute; z-index: 1; left: -1.2px; top: var(--tdt, 21px); height: var(--tdh, 91px); width: 2.4px; background: repeating-linear-gradient(var(--bg) 0 var(--tdo, 7px), transparent var(--tdo, 7px) var(--tdp, 12px)); }   /* 떼는 점선: 한 줄로 (두 칸에 반씩 그리면 배율에 따라 두 줄로 어긋남) · 칸 · 간격은 WebGL 과 같음 */
@@ -494,14 +495,14 @@
   @media (prefers-reduced-motion: reduce) { .mm.aah { animation: none; } }
   .mm.no { min-width: 72px; gap: 4.5px; }   /* 한마디 없음: … (글이 있을 때와 같은 크기) */
   .mm.no i { width: 5px; height: 5px; border-radius: 50%; background: #8a4a7e; }
-  /* NEW: 사진 안 왼쪽 위 (왼쪽 · 위 여백 같음) · 티켓과 같은 깎인 모서리 (흰 획 + 빨강) · N → E → W 글자에 차례로 노란 불이 지나감 */
+  /* NEW: 사진 안 왼쪽 위 (왼쪽 · 위 여백 같음) · 티켓과 같은 깎인 모서리 (흰 획 + 빨강) · N → E → W 글자에 노란 불이 파파박 지나감 */
   .tk .nw { position: absolute; z-index: 5; top: calc(var(--tk-in) + 7px); left: calc(var(--tk-inl) + 7px); padding: 2px; background: #fff; -webkit-clip-path: var(--c7z); clip-path: var(--c7z); }
   .tk .nw b { display: flex; align-items: center; gap: 1px; height: 20px; padding: 0 9px; background: linear-gradient(#ff5470, #dc1444); -webkit-clip-path: var(--c6z); clip-path: var(--c6z); font: normal 900 13px/1 var(--font-exo); color: #fff; }
   .tk .main:not(.hp) .nw { top: auto; left: auto; right: 14px; bottom: 13px; }   /* 사진 없는 공지: 왼쪽 칸 오른쪽 아래 */
-  .tk .nw i { font-style: inherit; animation: nwLit 2.4s linear infinite; } .tk .nw i:nth-child(2) { animation-name: nwLit2; } .tk .nw i:nth-child(3) { animation-name: nwLit3; }
-  @keyframes nwLit { 0%, 5% { color: #fff; } 10%, 22% { color: #ffe74a; } 32%, 100% { color: #fff; } }
-  @keyframes nwLit2 { 0%, 25% { color: #fff; } 30%, 42% { color: #ffe74a; } 52%, 100% { color: #fff; } }
-  @keyframes nwLit3 { 0%, 45% { color: #fff; } 50%, 62% { color: #ffe74a; } 72%, 100% { color: #fff; } }
+  .tk .nw i { font-style: inherit; animation: nwLit 1.15s step-end infinite; } .tk .nw i:nth-child(2) { animation-name: nwLit2; } .tk .nw i:nth-child(3) { animation-name: nwLit3; }   /* 공사장 화살표 불빛처럼: N·E·W 가 파파박 → 파파박 → 잠깐 쉼 */
+  @keyframes nwLit { 0%, 30% { color: #ffe74a; } 7%, 37%, 100% { color: #fff; } }
+  @keyframes nwLit2 { 0%, 14%, 44%, 100% { color: #fff; } 7%, 37% { color: #ffe74a; } }
+  @keyframes nwLit3 { 0%, 21%, 51%, 100% { color: #fff; } 14%, 44% { color: #ffe74a; } }
   /* 오른쪽 아래: 티켓 색 그대로 눌러 판 딕스 심볼 · 바닥은 유령처럼 물결 (안쪽 위 그늘 + 아래 가장자리 빛) */
   .tk .ey { position: absolute; z-index: 1; right: 3.6px; bottom: 4px; width: 22px; height: 22px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 592 592'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25' color-interpolation-filters='sRGB'%3E%3CfeFlood flood-color='%231c0420' flood-opacity='.26'/%3E%3CfeComposite in2='SourceAlpha' operator='in' result='b'/%3E%3CfeOffset in='SourceAlpha' dx='9' dy='29'/%3E%3CfeGaussianBlur stdDeviation='13' result='o'/%3E%3CfeFlood flood-color='%231c0420' flood-opacity='.78'/%3E%3CfeComposite in2='SourceAlpha' operator='in'/%3E%3CfeComposite in2='o' operator='out' result='i'/%3E%3CfeOffset in='SourceAlpha' dx='5' dy='20' result='p'/%3E%3CfeFlood flood-color='%23fff' flood-opacity='.62'/%3E%3CfeComposite in2='p' operator='in'/%3E%3CfeComposite in2='SourceAlpha' operator='out' result='h'/%3E%3CfeMerge%3E%3CfeMergeNode in='h'/%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='i'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23f)' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='36' d='M60 300C40 130 140 60 256 60C372 60 472 130 452 300C456 360 470 400 492 440C500 462 476 476 452 466C424 454 408 440 384 452C360 464 352 500 320 500C288 500 284 462 256 462C228 462 224 500 192 500C160 500 152 464 128 452C104 440 88 454 60 466C36 476 12 462 20 440C42 400 56 360 60 300ZM164 78C150 30 108 10 62 84M348 78C362 30 404 10 450 84'/%3E%3Cpath stroke-width='40' d='M208 190L188 262M308 190L288 262'/%3E%3C/g%3E%3C/svg%3E") 50% / contain no-repeat; }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
@@ -741,7 +742,7 @@
   .bq #acAiI { width: 26px; height: 26px; display: block; filter: drop-shadow(0 2px 0 rgba(40, 6, 34, .4)); }
   .aibox { position: absolute; z-index: 20; left: 0; right: 0; bottom: calc(100% + 12px); box-sizing: border-box; padding: 12px 12px 12px; border-radius: 22px;
     background: linear-gradient(180deg, #7b3672, #5c2856); box-shadow: 0 0 0 2px #ff9ec8, 0 0 0 5px rgba(255, 158, 200, .18), 0 16px 30px rgba(20, 2, 18, .5); transform-origin: 83.3% calc(100% + 12px);
-    animation: fpIn .3s cubic-bezier(.3, 1.5, .5, 1); text-align: left; }
+    animation: fpIn .16s ease-out; text-align: left; }
   .aibox[hidden] { display: none; }
   .aibox::after { content: ''; position: absolute; left: calc(83.3% - 7px); bottom: -8.5px; width: 16px; height: 16px; box-sizing: border-box; background: #5c2856; transform: rotate(45deg);
     border-right: 2px solid #ff9ec8; border-bottom: 2px solid #ff9ec8; border-radius: 0 0 4px 0; }
@@ -757,8 +758,8 @@
     background: linear-gradient(rgba(92, 40, 86, 0), #5c2856 85%); }
   .aibox .ailw.more::after { opacity: 1; }
   .aibox .ailw > .sbar { right: -8px; }   /* 막대는 말풍선 바깥 여백에 */   /* 아래에 댓글이 더 있을 때만 */
-  .aic { display: flex; align-items: flex-start; gap: 9px; animation: aiIn .35s calc(var(--i, 0) * 520ms + 80ms) cubic-bezier(.3, 1.4, .5, 1) both; }
-  @keyframes aiIn { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+  .aic { display: flex; align-items: flex-start; gap: 9px; animation: aiIn .16s calc(var(--i, 0) * 25ms) ease-out both; }
+  @keyframes aiIn { from { opacity: 0; transform: translateY(5px); } }
   .aic .av { flex: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }   /* 캐릭터만 (뒷배경 없음) */
   .aic .av svg { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 0 rgba(30, 6, 26, .4)); }
   .aic .ab { min-width: 0; flex: 1 1 auto; padding: 8px 11px 9px; border-radius: 4px 14px 14px 14px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 190, 222, .22); }
@@ -1118,15 +1119,17 @@
   .tl { position: absolute; z-index: -1; width: 28px; height: 14px; bottom: -12px; left: calc(50% - 14px); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath fill='%235c2856' d='M4 0V2.75L12.6 11.4Q14 12.8 15.4 11.4L24 2.75V0Z'/%3E%3Cpath fill='none' stroke='%23ff9ec8' stroke-width='1.5' stroke-linejoin='round' d='M0 2.75H4L12.6 11.4Q14 12.8 15.4 11.4L24 2.75H28'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }   /* 말풍선 꼬리: 테두리와 이어지는 선 · 끝은 살짝 둥글게 */
   .aibox > .tl { left: calc(83.3% - 14px); }
   .dxb > .tl { bottom: auto; top: -12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cg transform='matrix(1 0 0 -1 0 14)'%3E%3Cpath fill='%237b3672' d='M4 0V2.75L12.6 11.4Q14 12.8 15.4 11.4L24 2.75V0Z'/%3E%3Cpath fill='none' stroke='%23ff9ec8' stroke-width='1.5' stroke-linejoin='round' d='M0 2.75H4L12.6 11.4Q14 12.8 15.4 11.4L24 2.75H28'/%3E%3C/g%3E%3C/svg%3E"); }
-  .aic .ab, .fpick .fnow { position: relative; border-radius: 0; box-shadow: none; -webkit-clip-path: var(--c10z); clip-path: var(--c10z); }
-  .aic .ab::after, .fpick .fnow::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 190, 222, .3); -webkit-clip-path: var(--c10r); clip-path: var(--c10r); }
-  .aic .ab { -webkit-clip-path: var(--abz); clip-path: var(--abz); } .aic .ab::after { -webkit-clip-path: var(--abr); clip-path: var(--abr); }   /* 말하는 쪽(왼쪽 위)만 그냥 둥글게 */
+  .fpick .fnow { position: relative; border-radius: 0; box-shadow: none; -webkit-clip-path: var(--c10z); clip-path: var(--c10z); }
+  .fpick .fnow::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255, 190, 222, .3); -webkit-clip-path: var(--c10r); clip-path: var(--c10r); }
   .aic .av { margin-top: -5px; transform-origin: 50% 90%; }
-  /* 말하는 느낌: 말풍선 꼬리가 캐릭터를 가리킴 · 지금 말하는 캐릭터(.say)는 까딱까딱 + 말풍선이 살짝 밝아짐 (차례는 aiTalk) */
-  .aic { position: relative; }
-  .aic::before { content: ''; position: absolute; left: 38px; top: 11px; width: 9px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath fill='%23fff' fill-opacity='.1' d='M9 .75L1.6 5Q.6 5.8 1.7 6.6L9 11.25Z'/%3E%3Cpath fill='none' stroke='%23ffbede' stroke-opacity='.42' stroke-width='1.5' stroke-linejoin='round' d='M9 .75L1.6 5Q.6 5.8 1.7 6.6L9 11.25'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-  .aic .ab { transition: background-color .25s; } .aic.say .ab { background: rgba(255, 255, 255, .17); }
-  .aic .ab::after { -webkit-mask: linear-gradient(#000 11.5px, transparent 11.5px 22px, #000 22px) 0 0 / 3px 100% no-repeat, linear-gradient(#000, #000) 3px 0 / 100% 100% no-repeat; mask: linear-gradient(#000 11.5px, transparent 11.5px 22px, #000 22px) 0 0 / 3px 100% no-repeat, linear-gradient(#000, #000) 3px 0 / 100% 100% no-repeat; }   /* 꼬리가 붙는 자리만 테두리를 비움 */
+  /* 말하는 느낌: 이름은 말풍선 위에 작게 · 말풍선은 테두리 없이 한 색으로 글 길이만큼만 · 꼬리가 캐릭터를 가리킴 · 지금 말하는 캐릭터(.say)는 까딱까딱 (차례는 aiTalk) */
+  .aic { gap: 13px; }
+  .aibox .ail { gap: 11px; }
+  .aic .ab { position: relative; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .aic .ab b { margin: 0 0 4px 1px; }
+  .aic .ab p { box-sizing: border-box; width: fit-content; max-width: 100%; padding: 6px 12px 7px; background: #8b4f85; color: #fff; line-height: 1.5; -webkit-clip-path: var(--c7z); clip-path: var(--c7z); transition: background-color .2s; }
+  .aic .ab::before { content: ''; position: absolute; left: -7px; top: 26px; width: 8px; height: 11px; background: #8b4f85; -webkit-clip-path: polygon(0 50%, 100% 0, 100% 100%); clip-path: polygon(0 50%, 100% 0, 100% 100%); transition: background-color .2s; }
+  .aic.say .ab p, .aic.say .ab::before { background: #9d5f96; }
   .aic.say .av { animation: aiSay .36s ease-in-out 4; }
   @keyframes aiSay { 0%, 100% { transform: none; } 30% { transform: translateY(-4px) rotate(-5deg) scale(.97, 1.05); } 65% { transform: translateY(0) rotate(4deg) scale(1.05, .95); } }
   @media (prefers-reduced-motion: reduce) { html:not(.pc) .aic.say .av { animation: none; } }
@@ -1447,10 +1450,10 @@ window.DixGL = (function () {
     // 티켓 배경 = 오로라 + 고인 빛: 어두운 바탕에 티켓 색(c1) → 안쪽에서 천천히 섞이는 오로라 두 장(ga · gb) → 왼쪽 위와 오른쪽 아래에 은은하게 고인 빛 (br = 두 빛의 세기) · ga · gb 는 티켓 색에서 색상만 돌린 색 (tgHue)
     "float so(float x){return x*x*(3.-2.*x);}",
     "float el(vec2 p,vec2 c,vec2 r){return max(0.,1.-length((p-c)/r));}",
-    "vec3 tb(vec2 p){vec3 c=mix(vec3(.165,.078,.2),c1,mix(0.38,0.27,clamp((p.x+p.y*.18)/W.x,0.,1.)));vec2 z=vec2(W.x*.29,W.y*.8);",
-    " float e=.5-.5*cos(T*.174533),f=.5-.5*cos(T*.134254);c=mix(c,ga,.4*el(p,vec2(W.x*(.89-.22*e),W.y*(.05+.42*e)),z*(1.+.15*e)));c=mix(c,gb,.4*el(p,vec2(W.x*(.59+.255*f),W.y*(1.-.38*f)),z*(1.+.1*f)));",
-    " vec2 l1=vec2(W.x*.06,0.),l2=vec2(W.x*.74,W.y);c=mix(c,gb,.7*br.x*so(el(p,l1,vec2(W.x*.62,W.y*1.25))));c=mix(c,ga,.52*br.y*so(el(p,l2,vec2(W.x*.42,W.y*.95))));",
-    " c=mix(c,mix(vec3(1.),c1,.35),.55*br.x*so(el(p,l1,vec2(W.x*.34,46.)))+.24*br.y*so(el(p,l2,vec2(W.x*.24,34.))));",
+    "vec3 tb(vec2 p){vec3 c=mix(vec3(.165,.078,.2),c1,mix(0.43,0.34,clamp((p.x+p.y*.18)/W.x,0.,1.)));vec2 z=vec2(W.x*.29,W.y*.8);",
+    " float e=.5-.5*cos(T*.698132),f=.5-.5*cos(T*.483322);z*=1.25;c=mix(c,ga,.36*so(el(p,vec2(W.x*(.98-.5*e),W.y*(.05+.6*e)),z)));c=mix(c,gb,.34*so(el(p,vec2(W.x*(.42+.5*f),W.y*(1.05-.6*f)),z)));",   // 9초 · 13초에 한 번 오감 (936초로 나누어지는 때라 되감아도 안 튐)
+    " vec2 l1=vec2(W.x*.06,0.),l2=vec2(W.x*.74,W.y);c=mix(c,gb,.42*br.x*so(el(p,l1,vec2(W.x*.62,W.y*1.25))));c=mix(c,ga,.3*br.y*so(el(p,l2,vec2(W.x*.42,W.y*.95))));",
+    " c=mix(c,mix(vec3(1.),c1,.35),.3*br.x*so(el(p,l1,vec2(W.x*.34,46.)))+.14*br.y*so(el(p,l2,vec2(W.x*.24,34.))));",
     " return c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}",   // 눈에 안 보이는 1단계 섞기: 매끈한 그라데이션에 띠가 지지 않게
     "float DA=0.;",   // 오른쪽 칸 장식(발바닥 등)의 진하기: 투명한 유리 위에서도 보이게
     "vec3 mainFill(vec2 p){vec2 u=p/vec2(X,W.y);",
@@ -1608,17 +1611,31 @@ window.DixGL = (function () {
     gauge(now, performance.now() - t1);
     if (go) raf = requestAnimationFrame(frame);
   }
-  // 티켓 속 먼지: 아래에서 위로 살랑살랑 떠오르며 나타났다 사라짐 · [x, y, 반지름, 진하기] · 멈춘 화면에선 안 그림
+  // 티켓 속 먼지: 아래에서 위로 살랑살랑 떠오르며 나타났다 사라짐 · [x, y, 반지름, 진하기]
   var DU = new Float32Array(48);
   function dustOf(id, now, x0, W, H) {
-    if (still()) return DU.fill(0);
-    var t = (now - t00) / 1000 + 40;
+    var t = still() ? 43 : (now - t00) / 1000 + 40;                       // 멈춘 화면(움직임을 끈 PC 등): 먼지가 제자리에 점점이 박힌 무늬로
     for (var i = 0; i < 12; i++) {
       var life = 6.5 + (i % 5) * .9, q = t / life + i * .377 + id * .13, n = Math.floor(q), k = q - n, r = function (m) { var v = Math.sin(id * 12.9898 + i * 78.233 + n * 37.719 + m * 4.581) * 43758.5453; return v - Math.floor(v); };
       DU[i * 4] = x0 + 6 + (W - x0 - 14) * r(3) + Math.sin(k * 6 + r(1) * 6.28) * (2 + 3 * r(2)); DU[i * 4 + 1] = H - 4 - H * .25 * r(4) - (H * (.5 + .2 * r(7))) * k;
       DU[i * 4 + 2] = .7 + r(5); DU[i * 4 + 3] = i > 8 ? 0 : Math.sin(Math.PI * k) * (.35 + .4 * r(6));   // 한 번에 아홉 알까지만
     }
     return DU;
+  }
+  // WebGL 이 안 되는 PC 의 멈춘 티켓: 셰이더와 같은 먼지 점 · 장식을 그림으로 (stub = 오른쪽 칸)
+  function dots(id, stub) {
+    var h = "", r = function (m) { var v = Math.sin(id * 12.9898 + m * 78.233) * 43758.5453; return v - Math.floor(v); }, i, n = stub ? 3 : 7;
+    for (i = 0; i < n; i++) h += '<circle cx="' + (stub ? 8 + 84 * r(i + 40) : 44 + (i + r(i)) * 7.4).toFixed(1) + '%" cy="' + (14 + (T.h - 28) * r(i + 20)).toFixed(1) + '" r="' + (.7 + r(i + 60) * .9).toFixed(2) + '" opacity="' + (.35 + .4 * r(i + 80)).toFixed(2) + '"/>';
+    if (stub) {
+      var d = decoOf(id); h += '<g opacity=".55">';
+      for (i = 0; i < 5; i++) {
+        var x = d[i * 4], y = d[i * 4 + 1], z = d[i * 4 + 2] * .9, k = d[i * 4 + 3], g = "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + z.toFixed(2) + ")";
+        if (k < .5) { var t = x * 1.73 + y * .37; h += '<g transform="' + g + " rotate(" + ((t - Math.floor(t) - .5) * 63).toFixed(0) + ')"><ellipse cy=".4" rx=".62" ry=".5"/><ellipse cx="-.3" cy="-.6" rx=".215" ry=".29"/><ellipse cx=".3" cy="-.6" rx=".215" ry=".29"/><ellipse cx="-.78" cy="-.14" rx=".2" ry=".26"/><ellipse cx=".78" cy="-.14" rx=".2" ry=".26"/></g>'; }
+        else h += k < 1.5 ? '<circle transform="' + g + '" r=".86" fill="none" stroke="#fff" stroke-width=".48"/>' : k < 2.5 ? '<circle transform="' + g + '" r=".62"/>' : '<path transform="' + g + '" d="M0-1.1L1.1 0 0 1.1-1.1 0Z"/>';
+      }
+      h += "</g>";
+    }
+    return '<svg class="dts" aria-hidden="true">' + h + "</svg>";
   }
   // 오른쪽 칸 장식의 자리 · 크기 · 종류: 공지 번호로 섞은 무작위 → 공지마다 다르고, 같은 공지는 늘 같음 · 얼굴 · 말풍선 · NEW · 홈 · 모서리 조각은 피함
   var decos = {};
@@ -1696,7 +1713,7 @@ window.DixGL = (function () {
     return true;
   }
   function keys(k, f) { for (var i = 1; i < f.length; i++) if (k <= f[i][0]) { var a = f[i - 1], b = f[i], t = (k - a[0]) / (b[0] - a[0] || 1); return a.slice(1).map(function (v, j) { return v + (b[j + 1] - v) * t; }); } return f[f.length - 1].slice(1); }   // [때, 값들…] 사이를 이음
-  return { on: function () { return ok; }, sync: sync, paint: function (el) { if (ok) { paint(el, performance.now()); if (ro) ro.observe(el); wake(); } }, wake: wake, tear: tear, scraps: scraps, bridges: BR, level: function () { return lv; }, pop: pop, keys: keys, still: still, clear: function (h) { layers.forEach(function (l) { if (l.h === h) l.a = []; }); } };
+  return { dots: dots, on: function () { return ok; }, sync: sync, paint: function (el) { if (ok) { paint(el, performance.now()); if (ro) ro.observe(el); wake(); } }, wake: wake, tear: tear, scraps: scraps, bridges: BR, level: function () { return lv; }, pop: pop, keys: keys, still: still, clear: function (h) { layers.forEach(function (l) { if (l.h === h) l.a = []; }); } };
 })();
 </script>
 <script>
@@ -2475,7 +2492,7 @@ window.DixHolo = (function () {
     if (ps) pickColor(n, ps);                                             // 사진 색 뽑기 (이미 뽑았으면 그냥 지나감)
     return '<div class="tk' + (ps === null ? " nophoto" : "") + (nw ? " unread" : " read") + (fav[n.id] ? " mk" : "") + '" data-id="' + n.id + '" tabindex="0" role="button" aria-label="' + esc(n.title) + (nw ? " (새 소식)" : "") + (mt ? " · 딕스: " + esc(mt) : "") + '" style="' + vars(n) + '">' +
       '<i class="tack">' + TACK + "</i>" +
-      '<div class="main' + (ps === null ? "" : " hp") + '"' + phW(n.photo) + '><canvas class="gc"></canvas><span class="tbg"><b></b></span><i class="hole"></i>' +   // 배경(WebGL 캔버스 · CSS 대체) · 압정 구멍: 종이에 뚫린 것 → 찢거나 떨어질 때 종이와 같이 움직임
+      '<div class="main' + (ps === null ? "" : " hp") + '"' + phW(n.photo) + '><canvas class="gc"></canvas><span class="tbg"><b></b>' + DixGL.dots(n.id) + '</span><i class="hole"></i>' +   // 배경(WebGL 캔버스 · CSS 대체) · 압정 구멍: 종이에 뚫린 것 → 찢거나 떨어질 때 종이와 같이 움직임
         (ps === null ? "" : ps ? '<div class="ph"><div class="pi"><img src="' + esc(ps) + '" alt="" data-p="' + esc(n.photo) + '"></div></div>'
           : '<div class="ph ph0' + (ps === "" ? " wait" : "") + '"><div class="pi"><span class="ldc"><img src="img/' + (ps === "" ? "symbol0.svg" : "symbol2.svg") + '" alt="">' +
             (ps === "" ? '<i class="spn">' + SPIN + "</i>" : "") + "</span></div></div>") +     // 받는 중: 스티커 딕스 + 머리 위 빙글 · 못 받음: 회색
@@ -2485,7 +2502,7 @@ window.DixHolo = (function () {
           : '<span class="chip inf"><i>' + ICON_INF + "</i></span>") +
         (nw ? '<span class="nw"><b><i>N</i><i>E</i><i>W</i></b></span>' : "") +                            // NEW 는 왼쪽 칸 안에 → 뜯을 때 같이 움직임
       "</div>" +
-      '<div class="stub"><canvas class="gc"></canvas><span class="tbg"><b></b></span><i class="ey" aria-hidden="true"></i>' + '<img class="fc" src="' + faceOf(n) + '" alt="">' + memoHtml(n) +
+      '<div class="stub"><canvas class="gc"></canvas><span class="tbg"><b></b>' + DixGL.dots(n.id, 1) + '</span><i class="ey" aria-hidden="true"></i>' + '<img class="fc" src="' + faceOf(n) + '" alt="">' + memoHtml(n) +
       "</div>" +
       "</div>";
   }
@@ -2913,23 +2930,23 @@ window.DixHolo = (function () {
     var l = $("acAi").querySelector(".ail"), w = l.parentNode, chk = function () { w.classList.toggle("more", l.scrollTop + l.clientHeight < scH(l) - 6); sbarUpd(l); };
     l.addEventListener("scroll", chk, { passive: true }); requestAnimationFrame(chk); sbarWatch(l, chk);   // 아래에 더 있으면 흐림 + 오른쪽 막대
   }
-  // 대화하듯: 열면 위에서부터 한 명씩 말하며 나타나고(0.52초 간격), 다 나온 뒤엔 화면에 보이는 캐릭터가 차례로 까딱거림
+  // 댓글은 열자마자 다 보이고, 화면에 보이는 캐릭터가 차례로 까딱거림
   var talkT = 0;
   function aiTalk() {
     clearTimeout(talkT); var i = 0, rows = $("acAi").querySelectorAll(".aic"), n = rows.length, l = $("acAi").querySelector(".ail"); if (!n) return;
     (function next() {
       if ($("acAi").hidden || !rows[0].isConnected) return;
-      var first = i < Math.min(n, 8), r = rows[i % n], b = l.getBoundingClientRect(), q;
-      if (!first) for (q = 0; q < n; q++) { var x = r.getBoundingClientRect(); if (x.top + 20 > b.top && x.top + 30 < b.bottom) break; i++; r = rows[i % n]; }   // 가려진 줄은 건너뜀
+      var r = rows[i % n], b = l.getBoundingClientRect(), q;
+      for (q = 0; q < n; q++) { var x = r.getBoundingClientRect(); if (x.top + 20 > b.top && x.top + 30 < b.bottom) break; i++; r = rows[i % n]; }   // 가려진 줄은 건너뜀
       Array.prototype.forEach.call(rows, function (e) { e.classList.remove("say"); }); void r.offsetWidth; r.classList.add("say"); i++;
-      talkT = setTimeout(next, first && i < Math.min(n, 8) ? 520 : 1900);
+      talkT = setTimeout(next, 1700);
     })();
   }
   $("acAiBtn").onclick = function (e) {
     e.stopPropagation(); var box = $("acAi");
     if (box.hidden) { aiFill(find(state.act)); $("acPick").hidden = true; }
     box.hidden = !box.hidden;
-    if (!box.hidden) { var l = box.querySelector(".ail"); if (l) l.dispatchEvent(new Event("scroll")); clearTimeout(talkT); talkT = setTimeout(aiTalk, 80); }
+    if (!box.hidden) { var l = box.querySelector(".ail"); if (l) l.dispatchEvent(new Event("scroll")); clearTimeout(talkT); talkT = setTimeout(aiTalk, 200); }
   };
   var popEat = 0;                                                         // 방금 바깥 눌러 말풍선을 닫음 → 이어지는 클릭으로 창까지 닫히지 않게
   document.addEventListener("pointerdown", function (e) { var b = $("acAi"); if (!b.hidden && !e.target.closest(".aiw")) { b.hidden = true; popEat = Date.now(); } });
