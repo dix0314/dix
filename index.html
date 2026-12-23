@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.23z5";</script>
+<script>var APP_VERSION = "2026.12.23z6";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -502,16 +502,16 @@
   /* 유령 눈에서 나가는 흰 별 여섯 개 · 글자 뒤로 지나감
      · 휴대폰 · 태블릿: 두 눈 중 한쪽(--ex)에서 바로 쭉 나와 왼쪽 위로 떠오르며 사라짐 · 방향 · 거리 · 크기 · 빠르기는 한 번 나올 때마다 무작위 (eyRnd)
      · PC: 렉이 없게 움직이지 않고 모든 티켓의 똑같은 자리(--fx --fy)에 옅게 고정 */
-  .tk .ey b { position: absolute; left: calc(var(--ex, 10.7px) - var(--z) / 2); top: calc(9.9px - var(--z) / 2); width: var(--z); height: var(--z); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Cg fill='%23fff' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'%3E%3Cpath d='M12.00 4.20L14.53 8.92L19.80 9.87L16.09 13.73L16.82 19.03L12.00 16.70L7.18 19.03L7.91 13.73L4.20 9.87L9.47 8.92Z' filter='url(%23g)' opacity='.55'/%3E%3Cpath d='M12.00 4.20L14.53 8.92L19.80 9.87L16.09 13.73L16.82 19.03L12.00 16.70L7.18 19.03L7.91 13.73L4.20 9.87L9.47 8.92Z' filter='url(%23s)'/%3E%3C/g%3E%3C/svg%3E") 50% / contain no-repeat; }
-  html.pc .tk .ey b { opacity: .38; transform: translate(var(--fx), var(--fy)); }
-  html.pc .tk .ey b:nth-of-type(1) { --fx: -11.1px; --fy: -21.3px; --z: 8.7px; }
-  html.pc .tk .ey b:nth-of-type(2) { --fx: -22.8px; --fy: -29.5px; --z: 10.9px; }
-  html.pc .tk .ey b:nth-of-type(3) { --fx: -16.8px; --fy: -41.1px; --z: 9.4px; }
-  html.pc .tk .ey b:nth-of-type(4) { --fx: -29.9px; --fy: -49.7px; --z: 13.0px; }
-  html.pc .tk .ey b:nth-of-type(5) { --fx: -26.2px; --fy: -63.4px; --z: 8.7px; }
-  html.pc .tk .ey b:nth-of-type(6) { --fx: -44.3px; --fy: -58.7px; --z: 10.2px; }
+  .tk .ey b { position: absolute; left: calc(var(--ex, 10.7px) - var(--z) / 2); top: calc(9.9px - var(--z) / 2); width: var(--z); height: var(--z); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='2.4'/%3E%3C/filter%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='.75'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.3' stroke-linejoin='round'%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23g)' opacity='.7'/%3E%3Cpath d='M12.00 3.80L14.70 8.68L20.18 9.74L16.37 13.82L17.05 19.36L12.00 17.00L6.95 19.36L7.63 13.82L3.82 9.74L9.30 8.68Z' filter='url(%23s)'/%3E%3C/g%3E%3C/svg%3E") 50% / contain no-repeat; }
+  html.pc .tk .ey b { opacity: .34; transform: translate(var(--fx), var(--fy)); }
+  html.pc .tk .ey b:nth-of-type(1) { --fx: -11.1px; --fy: -21.3px; --z: 9.9px; }
+  html.pc .tk .ey b:nth-of-type(2) { --fx: -22.8px; --fy: -29.5px; --z: 12.4px; }
+  html.pc .tk .ey b:nth-of-type(3) { --fx: -16.8px; --fy: -41.1px; --z: 10.7px; }
+  html.pc .tk .ey b:nth-of-type(4) { --fx: -29.9px; --fy: -49.7px; --z: 14.8px; }
+  html.pc .tk .ey b:nth-of-type(5) { --fx: -26.2px; --fy: -63.4px; --z: 9.9px; }
+  html.pc .tk .ey b:nth-of-type(6) { --fx: -44.3px; --fy: -58.7px; --z: 11.5px; }
   html:not(.pc) .tk .ey b { opacity: 0; animation: eyStar 2.4s linear infinite; }
-  @keyframes eyStar { 0% { opacity: 0; transform: scale(.35); animation-timing-function: cubic-bezier(.3, .6, .6, 1); } 4% { opacity: .95; } 48% { opacity: .85; } 82%, 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--ro, 30deg)) scale(1.1); } }   /* 눈에서 멈칫 없이 바로 쭉 */
+  @keyframes eyStar { 0% { opacity: 0; transform: scale(.35); animation-timing-function: cubic-bezier(.3, .6, .6, 1); } 4% { opacity: .72; } 48% { opacity: .6; } 82%, 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--ro, 30deg)) scale(1.1); } }   /* 눈에서 멈칫 없이 바로 쭉 */
   @media (prefers-reduced-motion: reduce) { html:not(.pc) .tk .ey b { animation: none; opacity: .5; transform: translate(calc(var(--x) * .7), calc(var(--y) * .7)); } }
   /* 상시(∞): 바는 빈칸 + 그 위에 옅은 ∞ */
   .tk .chip.inf { padding: 0 4px; }
@@ -988,6 +988,7 @@
   #updbg .pdix { position: absolute; z-index: -1; left: 50%; top: -68px; width: 92px; height: 92px; margin-left: -46px; }
   #updbg h3 { padding: 0; font: 700 19px/1.35 var(--font-title); word-break: keep-all; } #updbg h3::before { display: none; }
   #updNote { margin: 12px 0 0; padding: 11px 14px; background: rgba(40, 8, 34, .45); font: 500 13.5px/1.65 var(--font-body); color: #ffe6f2; word-break: keep-all; }
+  #updNote .pl { text-align: left; }   /* 패치 목록은 왼쪽 정렬 (한 줄 안내는 가운데 그대로) */
   #updNote b { display: block; font: 700 12px/1.6 var(--font-num); color: #ffb3d3; }
   .navfill { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: env(safe-area-inset-bottom); z-index: 200; background: var(--bg); pointer-events: none; }
   .android .navfill { display: block; }
@@ -2496,7 +2497,7 @@ window.DixHolo = (function () {
   // 유령 눈의 별: 나올 때마다 새로 정하는 무작위 값 (각도 60도 안팎 · 두 눈 중 하나)
   function eyRnd() {
     var a = (60 + (Math.random() * 2 - 1) * 24) * Math.PI / 180, d = 52 + Math.random() * 38;
-    return { "--ex": (Math.random() < .5 ? 8.8 : 12.6) + "px", "--x": (-Math.cos(a) * d).toFixed(1) + "px", "--y": (-Math.sin(a) * d).toFixed(1) + "px", "--z": (7.5 + Math.random() * 6).toFixed(1) + "px", "--ro": Math.round(Math.random() * 120 - 60) + "deg" };
+    return { "--ex": (Math.random() < .5 ? 8.8 : 12.6) + "px", "--x": (-Math.cos(a) * d).toFixed(1) + "px", "--y": (-Math.sin(a) * d).toFixed(1) + "px", "--z": (9 + Math.random() * 6).toFixed(1) + "px", "--ro": Math.round(Math.random() * 120 - 60) + "deg" };
   }
   function eyStars() {
     if (document.documentElement.classList.contains("pc")) return "<b></b><b></b><b></b><b></b><b></b><b></b>";
@@ -4107,7 +4108,7 @@ window.DixHolo = (function () {
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = ["26. 12. 23", "[티켓] 디자인과 질감을 유리로 변경", "[티켓] 뜯을 때의 질감을 유리로 변경", "[티켓] 속 유령 캐릭터 추가", "[AI 댓글] 내부 UI 개선", "[사이트] 라운딩 디자인 대폭 개선", "[메모] 기능 삭제"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
+  var UPD_NOTE = ["26. 12. 23", "[티켓] 디자인과 질감을 유리로 변경", "[티켓] 뜯을 때의 질감을 유리로 변경", "[티켓] 속 유령 캐릭터 추가", "[공지 내부] UI 정돈", "[AI 댓글] UI 개선 및 애니메이션 추가", "[사이트] 라운딩 디자인 대폭 개선", "[메모] 기능 삭제"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
   var VER_KEY = "notice_ver", bg = document.getElementById("updbg"), mode = "", told = false;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -4134,7 +4135,7 @@ window.DixHolo = (function () {
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") popClose(); });
   var prev = get(VER_KEY);
   set(VER_KEY, APP_VERSION);
-  if (prev && prev !== APP_VERSION) setTimeout(function () { note("신규 버전으로 패치되었습니다!", "<b>" + UPD_NOTE[0] + "</b>" + UPD_NOTE.slice(1).join("<br>")); }, 900);
+  if (prev && prev !== APP_VERSION) setTimeout(function () { note("신규 버전으로 패치되었습니다!", '<div class="pl"><b>' + UPD_NOTE[0] + "</b>" + UPD_NOTE.slice(1).join("<br>") + "</div>"); }, 900);
 
   function forceUpdate() { popup("force", "신규 패치가 준비되었습니다!", "새로운 버전으로 업데이트 해주세요!", "업데이트"); }
   //  · 새로 열기: 서비스 워커가 화면을 맡고 있으면 그냥 새로고침 · 아니면(사생활 보호 모드 · 앱 안 브라우저 등) 주소 끝을 바꿔 브라우저 저장본을 건너뜀
