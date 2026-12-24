@@ -8,7 +8,7 @@
 //          (이미 있는 건 그대로 두고, 화면에서 쓸 때 뒤에서 새 파일인지 확인해 바꿔 둠 · 하나가 실패해도 업데이트는 됨)
 //  · 첫 화면 주소("./")는 따로 받지 않음: 페이지를 열 때는 늘 index.html 저장본을 씀 (같은 파일을 두 번 받지 않게)
 //  · v144: 그림 · 글꼴(STATIC)은 쓸 때마다 확인하지 않고 하루에 한 번만 뒤에서 확인 (같은 이름으로 바꾼 그림은 늦어도 하루 뒤 반영)
-var CACHE = "notice-app-v243", STATIC = "notice-static-v1", FONTS = "notice-fonts-v2";
+var CACHE = "notice-app-v247", STATIC = "notice-static-v1", FONTS = "notice-fonts-v2";
 var STATIC_RECHECK = 24 * 60 * 60 * 1000;                                // 그림 · 글꼴: 이만큼 지났을 때만 새 파일인지 물어봄
 var APP_FILES = ["./index.html", "./manifest.json"];                    // 앱 코드: 버전마다 꼭 새로 받음
 var STATIC_FILES = ["./icon-192.png", "./icon-512.png",                 // 그림 · 글꼴: 없을 때만 받음 (같은 이름으로 바꾼 그림은 쓸 때 뒤에서 새로 받아 둠)
@@ -27,6 +27,7 @@ function stamp(res) {                                                   // 그�
   var h = new Headers(res.headers); h.set("x-sw-at", String(Date.now()));
   return res.blob().then(function (b) { return new Response(b, { status: res.status, statusText: res.statusText, headers: h }); });
 }
+var REDRAWN = ["./img/symbol10.svg"];                                   // 같은 이름으로 다시 그린 그림: 이미 저장돼 있어도 앱이 바뀔 때 새로 받음 (못 받으면 예전 그림 그대로)
 self.addEventListener("install", function (e) {
   e.waitUntil(Promise.all([
     caches.open(CACHE).then(function (c) {                              // 앱 코드: 하나라도 실패하면 이번 업데이트는 다음에 다시
@@ -35,8 +36,8 @@ self.addEventListener("install", function (e) {
     caches.open(STATIC).then(function (c) {                             // 그림 · 글꼴: 이미 있으면 그대로 · 예전 보관함에 있으면 옮겨 옴 · 실패해도 괜찮음
       return Promise.all(STATIC_FILES.map(function (f) {
         return c.match(f).then(function (hit) {
-          if (hit) return;
-          return caches.match(f, { ignoreSearch: true }).then(function (old) {
+          if (hit && REDRAWN.indexOf(f) < 0) return;
+          return (hit ? Promise.resolve(null) : caches.match(f, { ignoreSearch: true })).then(function (old) {
             return old ? c.put(f, old) : fresh(f).then(stamp).then(function (res) { return c.put(f, res); });
           });
         }).catch(function () {});

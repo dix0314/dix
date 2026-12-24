@@ -5,7 +5,7 @@
 <!-- ▼▼▼ 딕스Dix Apps Script 웹앱 주소(/exec 로 끝남)를 따옴표 안에 넣어 주세요 ▼▼▼ -->
 <script>var API_URL = "https://script.google.com/macros/s/AKfycbzepdlGfm0iDf0HoKJzZGGkgUqCnJ0hv6reyybnHio4xSzX2lst3WVD2YzdrPNG_YsGxQ/exec";</script>
 <!-- ▲▲▲ -->
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>딕스Dix</title>
 <!-- 공유한 주소의 미리보기 카드 (카톡 등): 이름 · 문구 · 그림 · 그림은 전체 주소여야 읽힘 · 카톡은 한 번 읽은 카드를 한동안 기억함 -->
 <meta name="description" content="딕스 공식 사이트 OPEN!">
@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.24f";</script>
+<script>var APP_VERSION = "2026.12.24j";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -155,8 +155,8 @@
 
   /* ---------- 넓은 화면(태블릿 · 펼친 폴더블): 앱 전체를 왼쪽 · 가운데 · 오른쪽으로 옮김 ---------- */
   main, .sheet, .toasts { translate: var(--shift, 0px) 0; }
-  html { touch-action: manipulation; }                       /* 두 손가락 확대는 되고 · 두 번 톡톡 확대는 안 됨 */
-  html.wide, html.wide body { touch-action: pan-y pinch-zoom; }
+  html, body { touch-action: pan-x pan-y; }                  /* 화면 확대 막음: 두 손가락 · 두 번 톡톡 모두 (스크롤은 그대로) */
+  html.wide, html.wide body { touch-action: pan-y; }
   html.vzoom, html.vzoom body, html.vzoom:not(.editing) .tks .tk, html.vzoom:not(.editing) .sns a, html.vzoom .aibox .ail { touch-action: manipulation !important; }   /* 확대해서 보는 중: 티켓 위에서도 화면을 옮기고 · 다시 줄일 수 있게 */
   .mvh { display: none; }
   html.wide .mvh {
@@ -782,9 +782,7 @@
     display: flex; align-items: center; justify-content: center; animation: fpCell .34s calc(var(--i, 0) * 22ms + 60ms) cubic-bezier(.3, 1.6, .5, 1) both; transition: transform .15s; }
   .fpick button img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1.5px 0 rgba(120, 20, 70, .3)); }
   .fpick button span { position: absolute; left: 0; right: 0; bottom: 3.5px; font: 700 9.5px/1 var(--font-body); color: #fff; text-shadow: 0 1px 0 rgba(130, 20, 80, .55); text-align: center; white-space: nowrap; }
-  .fpick button.sel { background: radial-gradient(120% 95% at 50% 28%, #fffdf2 0%, #ffe08a 100%); }   /* 지금 표정: 노란 상자 */
-  .fpick button.sel span { color: #a3265f; text-shadow: none; }
-  .fpick button.sel::before { background: rgba(196, 120, 20, .45) !important; }
+  .fpick button.sel::after { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(180deg, #fff3b8, #ffc94d); -webkit-clip-path: polygon(evenodd, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px, 10px 0, 11.24px 3px, calc(100% - 11.24px) 3px, calc(100% - 3px) 11.24px, calc(100% - 3px) calc(100% - 11.24px), calc(100% - 11.24px) calc(100% - 3px), 11.24px calc(100% - 3px), 3px calc(100% - 11.24px), 3px 11.24px, 11.24px 3px); clip-path: polygon(evenodd, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px, 10px 0, 11.24px 3px, calc(100% - 11.24px) 3px, calc(100% - 3px) 11.24px, calc(100% - 3px) calc(100% - 11.24px), calc(100% - 11.24px) calc(100% - 3px), 11.24px calc(100% - 3px), 3px calc(100% - 11.24px), 3px 11.24px, 11.24px 3px); }   /* 지금 표정: 바탕은 같고 노란 테두리만 */
   @keyframes fpCell { from { transform: translateY(6px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
   .fpick button:active { transform: scale(.92); }
   @media (hover: hover) { .fpick button:hover { transform: translateY(-3px) rotate(-3deg); } }
@@ -2586,6 +2584,8 @@ window.DixHolo = (function () {
 
   // ---------- 창 열고 닫기 ----------
   // 두 손가락으로 화면을 확대해서 보는 중인지: 그동안은 흔들기 · 찢기 · 순서 바꾸기 · 창 끌어내리기를 쉼 (화면 옮기기 · 줄이기와 겹치지 않게)
+  // 아이폰은 위 설정을 무시할 때가 있어 두 손가락 확대 신호도 직접 막음 (이미 확대된 화면은 다시 줄일 수 있게 둠)
+  ["gesturestart", "gesturechange"].forEach(function (k) { document.addEventListener(k, function (e) { if (!vZoomed()) e.preventDefault(); }, { passive: false }); });
   function vZoomed() { var v = window.visualViewport; return !!v && v.scale > 1.02; }
   if (window.visualViewport) visualViewport.addEventListener("resize", function () { document.documentElement.classList.toggle("vzoom", vZoomed()); });
   // 창이 열려 있는 동안 뒤 화면이 스크롤되지 않게 고정 (아이폰 포함) · 닫으면 보던 자리로
@@ -2936,7 +2936,7 @@ window.DixHolo = (function () {
   function faceUi() {
     var id = state.act, n = id != null && find(id);
     $("acFace").src = n ? faceOf(n) : "img/symbol.svg";
-    var now = n ? faceOf(n).replace(/^img\/|\.svg$/g, "") : "";      // 지금 쓰는 표정 = 밝은 상자(.sel)
+    var now = n ? faceOf(n).replace(/^img\/|\.svg$/g, "") : "";      // 지금 쓰는 표정 = 테두리 상자(.sel)
     $("acPick").innerHTML = '<i class="tl"></i><div class="fph"><span class="fpt">표정 변경<small>해당 공지의 딕스 표정이 교체됩니다</small></span></div>' +
       FACES.map(function (f, i) { var on = f[0] === now; return '<button type="button" data-f="' + f[0] + '" aria-label="' + f[1] + (on ? " (지금 표정)" : "") + '"' + (on ? ' class="sel" aria-pressed="true"' : "") + ' style="--i:' + i + '"><img src="img/' + f[0] + '.svg" alt=""><span>' + f[1] + "</span></button>"; }).join("");
   }
@@ -2976,7 +2976,7 @@ window.DixHolo = (function () {
     e.stopPropagation(); faceUi(); $("acAi").hidden = true; var pk = $("acPick"); pk.hidden = !pk.hidden;
     if (!pk.hidden) faceRise();
   };
-  // 말풍선이 닫히면: 고르지 않았으면 얼굴이 밝은 상자에서 버튼으로 다시 내려옴 · 골랐으면 버튼에 새 얼굴이 바로
+  // 말풍선이 닫히면: 고르지 않았으면 얼굴이 테두리 상자에서 버튼으로 다시 내려옴 · 골랐으면 버튼에 새 얼굴이 바로
   new MutationObserver(function () {
     var pk = $("acPick"), src = $("acFace"); if (!pk.hidden || !faceRise.open) return;   // 열려 있다가 닫힐 때 한 번만 (같은 '닫힘'이 또 와도 무시)
     faceRise.open = false;
@@ -2988,7 +2988,7 @@ window.DixHolo = (function () {
     var dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2), sc = r0.width / r1.width;
     fl.animate([{ transform: "none" }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + sc + ")" }], { duration: 300, easing: "cubic-bezier(.4, 0, .3, 1)", fill: "forwards" }).onfinish = function () { fl.remove(); src.style.opacity = ""; };
   }).observe($("acPick"), { attributes: true, attributeFilter: ["hidden"] });
-  // 말풍선을 열 때: 표정 버튼의 지금 얼굴이 밝은 상자(지금 표정) 안으로 쓰윽 올라가 쏙 들어감
+  // 말풍선을 열 때: 표정 버튼의 지금 얼굴이 테두리 상자(지금 표정) 안으로 쓰윽 올라가 쏙 들어감
   function faceRise() {
     var pk = $("acPick"), src = $("acFace"), dst = pk.querySelector("button.sel img"); if (!dst || !Element.prototype.animate) return;
     var bt = dst.parentNode; pk.style.animation = bt.style.animation = "none"; var r1 = dst.getBoundingClientRect(); pk.style.animation = bt.style.animation = "";   // 말풍선이 다 펴졌을 때의 자리
