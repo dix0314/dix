@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.24k";</script>
+<script>var APP_VERSION = "2026.12.24l";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -892,8 +892,9 @@
   .dv-b.fold.more .dv-t { -webkit-mask: linear-gradient(#000 calc(100% - 78px), rgba(0, 0, 0, .28) calc(100% - 36px), transparent calc(100% - 6px)); mask: linear-gradient(#000 calc(100% - 78px), rgba(0, 0, 0, .28) calc(100% - 36px), transparent calc(100% - 6px)); }   /* 아래에 더 있을 때만 스르륵 흐려짐 */
   .dv-b.fold.up .dv-t { -webkit-mask: linear-gradient(transparent, #000 26px); mask: linear-gradient(transparent, #000 26px); }   /* 내려 읽는 중엔 위쪽도 살짝 흐림 */
   .dv-b.fold.up.more .dv-t { -webkit-mask: linear-gradient(transparent, #000 26px, #000 calc(100% - 78px), rgba(0, 0, 0, .28) calc(100% - 36px), transparent calc(100% - 6px)); mask: linear-gradient(transparent, #000 26px, #000 calc(100% - 78px), rgba(0, 0, 0, .28) calc(100% - 36px), transparent calc(100% - 6px)); }
-  .dv-t.reveal { animation: dvReveal .4s ease-out; }   /* 펼칠 때: 가려졌던 아래쪽이 스르륵 또렷해짐 */
-  @keyframes dvReveal { from { -webkit-mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); mask: linear-gradient(#000 40%, rgba(0, 0, 0, .25)); } }
+  @property --dvh { syntax: "<length>"; inherits: false; initial-value: 188px; }
+  .dv-t.reveal { -webkit-mask: linear-gradient(#000 calc(var(--dvh) - 78px), rgba(0, 0, 0, .28) calc(var(--dvh) - 36px), transparent calc(var(--dvh) - 6px)); mask: linear-gradient(#000 calc(var(--dvh) - 78px), rgba(0, 0, 0, .28) calc(var(--dvh) - 36px), transparent calc(var(--dvh) - 6px)); animation: dvReveal .45s cubic-bezier(.3, .1, .3, 1) both; }   /* 펼칠 때: 접힌 모습 그대로에서 흐린 끝자락만 아래로 내려감 → 이미 보이던 줄은 다시 어두워지지 않음 */
+  @keyframes dvReveal { from { --dvh: 188px; } to { --dvh: var(--dvend, 1200px); } }
   .dv-b.fold { position: relative; padding-bottom: 0; } .dv-b.open { position: relative; padding-bottom: 50px; }   /* 접힘: 상자 높이는 그대로 · 글이 상자 끝까지 이어지다 버튼 뒤로 스르륵 사라짐 / 펼침: 마지막 줄이 버튼에 안 가리게 자리를 둠 */
   /* 전체 / 접기: 상자 아래 가운데 작은 알약 [● 전체] · 동그라미는 그대로 두고 안의 화살표만 돎 */
   .dv-fold { display: none; position: absolute; z-index: 2; left: 50%; bottom: 10px; transform: translateX(-50%); align-items: center; gap: 6px; height: 30px; box-sizing: border-box; margin: 0; padding: 0 12px 0 4px;
@@ -2682,7 +2683,7 @@ window.DixHolo = (function () {
       foldMap[state.act] = 1; saveFold();
       b.classList.remove("fold", "more", "up"); b.classList.add("open"); f.querySelector("span").textContent = "접기"; t.scrollTop = 0; sbarUpd(t);
       dvIn.scrollTo({ top: Math.max(0, b.offsetTop - document.querySelector("#acSheet .dvTop").offsetHeight - 8), behavior: "smooth" });   // 내용 첫 줄이 맨 위로
-      t.classList.add("reveal"); setTimeout(function () { t.classList.remove("reveal"); dvMoreSet(); }, 450);
+      t.style.setProperty("--dvend", t.offsetHeight + 80 + "px"); t.classList.add("reveal"); setTimeout(function () { t.classList.remove("reveal"); dvMoreSet(); }, 480);
     } else {                                                              // 접기: 내용 맨 위가 보이게 올려 줌
       delete foldMap[state.act]; saveFold(); t.style.maxHeight = "";
       b.classList.remove("open"); b.classList.add("fold"); f.querySelector("span").textContent = "전체"; t.scrollTop = 0; dvTChk(t);
