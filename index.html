@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.25a";</script>
+<script>var APP_VERSION = "2026.12.25d";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -863,10 +863,10 @@
   .dv-ph.none > span svg { width: 30px; height: 30px; opacity: .7; }
   .dv-ph.none.hasled > span { margin-top: 22px; }
   /* 사진 이름표 (C 3줄 이미지 설명) · 사진 왼쪽 위: 짙은 자주 전광판 (꺼진 점 무늬) + 흰 글자 (위아래 여백 같음 · 가끔 살짝 깜빡임) · 길면 오른쪽에서 왼쪽으로 흐름 */
-  .dv-ph .led { position: absolute; z-index: 2; left: 11px; top: 11px; width: max-content; max-width: calc(100% - 22px); box-sizing: border-box; overflow: hidden; text-align: left; pointer-events: none; padding: 9px 12px 7px;
+  .dv-ph .led { position: absolute; z-index: 2; left: 8px; top: 8px;   /* 사진 테두리(2px) 안쪽에서 6px */ width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; overflow: hidden; text-align: left; pointer-events: none; padding: 9px 12px 7px;
     background: radial-gradient(circle, rgba(255, 190, 222, .2) 0 .6px, transparent .95px) 0 0 / 3px 3px, linear-gradient(180deg, rgba(92, 34, 82, .94), rgba(56, 18, 50, .95)); -webkit-clip-path: var(--c7z); clip-path: var(--c7z); }
   .dv-ph .led::after { content: ''; position: absolute; inset: 0; background: rgba(255, 158, 200, .6); -webkit-clip-path: var(--c7r); clip-path: var(--c7r); }
-  .dv-ph .led.run { right: 11px; width: auto; }                                                  /* 흐르는 글: 판이 사진 폭만큼 */
+  .dv-ph .led.run { right: 8px; width: auto; }                                                  /* 흐르는 글: 판이 사진 폭만큼 */
   .dv-ph .led .lt { display: block; width: max-content; white-space: nowrap; }
   .dv-ph .led .au { display: none; }
   .dv-ph .led .tx { display: block; white-space: nowrap; color: #fff; font: 700 14px/14px var(--font-title); text-shadow: 0 0 7px rgba(255, 170, 212, .75);
