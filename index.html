@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.24l";</script>
+<script>var APP_VERSION = "2026.12.25a";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -782,6 +782,9 @@
     display: flex; align-items: center; justify-content: center; animation: fpCell .34s calc(var(--i, 0) * 22ms + 60ms) cubic-bezier(.3, 1.6, .5, 1) both; transition: transform .15s; }
   .fpick button img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1.5px 0 rgba(120, 20, 70, .3)); }
   .fpick button span { position: absolute; left: 0; right: 0; bottom: 3.5px; font: 700 9.5px/1 var(--font-body); color: #fff; text-shadow: 0 1px 0 rgba(130, 20, 80, .55); text-align: center; white-space: nowrap; }
+  .fpick button.base { background: radial-gradient(120% 95% at 50% 28%, #cdbcff 0%, #8f74e0 100%); }   /* 이 공지의 기본 표정(시트 <N>): 보라 상자 */
+  .fpick button.base::before { background: rgba(60, 25, 140, .42) !important; }
+  .fpick button.base span { text-shadow: 0 1px 0 rgba(55, 25, 130, .7); }
   .fpick button.sel::after { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(180deg, #ff5ca6, #c90f66); -webkit-clip-path: polygon(evenodd, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px, 10px 0, 11.24px 3px, calc(100% - 11.24px) 3px, calc(100% - 3px) 11.24px, calc(100% - 3px) calc(100% - 11.24px), calc(100% - 11.24px) calc(100% - 3px), 11.24px calc(100% - 3px), 3px calc(100% - 11.24px), 3px 11.24px, 11.24px 3px); clip-path: polygon(evenodd, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px, 10px 0, 11.24px 3px, calc(100% - 11.24px) 3px, calc(100% - 3px) 11.24px, calc(100% - 3px) calc(100% - 11.24px), calc(100% - 11.24px) calc(100% - 3px), 11.24px calc(100% - 3px), 3px calc(100% - 11.24px), 3px 11.24px, 11.24px 3px); }   /* 지금 표정: 바탕은 같고 찐한 분홍 테두리만 */
   @keyframes fpCell { from { transform: translateY(6px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
   .fpick button:active { transform: scale(.92); }
@@ -825,6 +828,7 @@
     }
   .dvTeeth { position: sticky; z-index: 3; top: calc(var(--dvth, 64px) - 7px); height: 42px; margin: -7px 2px -35px; pointer-events: none; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
     -webkit-mask: linear-gradient(#000 9px, rgba(0, 0, 0, .6) 20px, transparent); mask: linear-gradient(#000 9px, rgba(0, 0, 0, .6) 20px, transparent); }   /* 제목 줄 아래 톱니 틈: 뒤로 지나가는 내용을 살짝 흐리게 (톱니는 제목 줄이 위에서 덮음) */
+  .dvTeeth { opacity: 0; transition: opacity .16s; } .dvIn.scd .dvTeeth { opacity: 1; }   /* 내려 읽을 때만 켬 (맨 위에선 사진 위 테두리가 뿌옇지 않게) */
   .dvTop h3 { position: relative; flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0 0; font-family: var(--font-title); font-weight: 700; font-size: 22px;   /* 소식 창 제목 = 세방고딕 2.0 */ line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .dvTop h3::before { display: none; }
@@ -839,7 +843,7 @@
   .dvBody { padding: 4px 16px calc(14px + env(safe-area-inset-bottom) * .35); }   /* 아이폰 아래 여백 줄임 */
   html.ios .dvBody { padding-bottom: 10px; }   /* 아이폰: 맨 아래 버튼 밑 여백 10px */
   .sheet.dv::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--panel2); box-shadow: inset 2px 0 0 var(--panelEdge), inset -2px 0 0 var(--panelEdge); pointer-events: none; }   /* 창 아래 틈이 생겨도 창 색으로 메움 */
-  .dv-ph { position: relative; margin: 12px 0 0; -webkit-clip-path: var(--dzz); clip-path: var(--dzz); overflow: hidden; background: var(--deep); container-type: inline-size; }
+  .dv-ph { position: relative; margin: 10px 0 0;   /* 창 왼쪽 테두리 2px 만큼 위도 줄임 → 위 · 왼쪽 여백이 같아 보임 */ -webkit-clip-path: var(--dzz); clip-path: var(--dzz); overflow: hidden; background: var(--deep); container-type: inline-size; }
   .dv-ph::after { content: ''; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: var(--edge, var(--panelEdge)); -webkit-clip-path: var(--dzrp); clip-path: var(--dzrp); }   /* 티켓 사진과 같은 깎인 모서리 + 티켓 색 획 */
   .dv-ph:not(.ld):not(.none) { box-sizing: border-box; padding: 2px; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; }   /* 상자는 늘 16:9 · 사진은 비율 그대로 안에 쏙 */
   .dv-ph img { position: relative; display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
@@ -2405,7 +2409,8 @@ window.DixHolo = (function () {
   // 남은 비율에 따라 얼굴: 지난 시간 ~33% 보통 · ~77% 살짝 급함 · 그 뒤 다급
   var MYFACE_KEY = "notice_myface_v1", myFaces = {};                       // 소식별로 내가 고른 표정
   try { myFaces = JSON.parse(localStorage.getItem(MYFACE_KEY) || "{}") || {}; } catch (e) {}
-  function faceOf(n) { var m = myFaces[n.id] ? null : FACE_TAG.exec(n.memo == null ? "" : n.memo); return "img/" + (myFaces[n.id] || (m && FACE_NO[m[1] - 1] || "symbol")) + ".svg"; }   // 내가 고른 표정 · 없으면 시트에서 정한 표정(<N>) · 그것도 없으면 기본 얼굴 (남은 시간 따라 바뀌던 자동 표정은 뺌)
+  function faceSet(n) { var m = FACE_TAG.exec(n.memo == null ? "" : n.memo); return m && FACE_NO[m[1] - 1] || ""; }   // 시트에서 정한 기본 표정 (없으면 빈칸)
+  function faceOf(n) { return "img/" + (myFaces[n.id] || faceSet(n) || "symbol") + ".svg"; }   // 내가 고른 표정 · 없으면 시트에서 정한 표정(<N>) · 그것도 없으면 기본 얼굴 (남은 시간 따라 바뀌던 자동 표정은 뺌)
   // 티켓 사진 칸 폭의 최대 = 사진 원래 비율(--pr)에 맞춘 폭 → 확대되지 않음 · 비율은 사진 주소별로 기억
   var RATIO_KEY = "notice_ratio_v1", imgRatio = {};
   try { imgRatio = JSON.parse(localStorage.getItem(RATIO_KEY) || "{}") || {}; } catch (e) {}
@@ -2726,7 +2731,7 @@ window.DixHolo = (function () {
   }
   function dvTChk(t) { var b = t.parentNode; b.classList.toggle("more", b.classList.contains("fold") && t.scrollTop + t.clientHeight < t.scrollHeight - 6); b.classList.toggle("up", b.classList.contains("fold") && t.scrollTop > 4); sbarUpd(t); }
   $("acCard").addEventListener("scroll", function (e) { if (e.target.classList && e.target.classList.contains("dv-t")) dvTChk(e.target); }, true);
-  function dvMoreSet() { var d = document.querySelector("#acSheet .dvIn"); if (d) d.classList.toggle("more", d.scrollHeight - d.scrollTop - d.clientHeight > 10); }
+  function dvMoreSet() { var d = document.querySelector("#acSheet .dvIn"); if (d) { d.classList.toggle("more", d.scrollHeight - d.scrollTop - d.clientHeight > 10); d.classList.toggle("scd", d.scrollTop > 3); } }
   document.querySelector("#acSheet .dvIn").addEventListener("scroll", dvMoreSet, { passive: true });
   document.querySelector("#acSheet .dvMore i").addEventListener("click", function () { var d = document.querySelector("#acSheet .dvIn"); d.scrollTo({ top: d.scrollHeight, behavior: "smooth" }); });
   window.addEventListener("resize", dvMoreSet);
@@ -2938,8 +2943,9 @@ window.DixHolo = (function () {
     var id = state.act, n = id != null && find(id);
     $("acFace").src = n ? faceOf(n) : "img/symbol.svg";
     var now = n ? faceOf(n).replace(/^img\/|\.svg$/g, "") : "";      // 지금 쓰는 표정 = 테두리 상자(.sel)
+    var bs = n ? faceSet(n) : "";                                          // 시트에서 정한 이 공지의 기본 표정 = 보라 상자(.base) · 고른 것과 따로
     $("acPick").innerHTML = '<i class="tl"></i><div class="fph"><span class="fpt">표정 변경<small>해당 공지의 딕스 표정이 교체됩니다</small></span></div>' +
-      FACES.map(function (f, i) { var on = f[0] === now; return '<button type="button" data-f="' + f[0] + '" aria-label="' + f[1] + (on ? " (지금 표정)" : "") + '"' + (on ? ' class="sel" aria-pressed="true"' : "") + ' style="--i:' + i + '"><img src="img/' + f[0] + '.svg" alt=""><span>' + f[1] + "</span></button>"; }).join("");
+      FACES.map(function (f, i) { var on = f[0] === now, ba = f[0] === bs, cl = (on ? "sel" : "") + (ba ? " base" : ""); return '<button type="button" data-f="' + f[0] + '" aria-label="' + f[1] + (ba ? " (기본 표정)" : "") + (on ? " (지금 표정)" : "") + '"' + (cl ? ' class="' + cl.trim() + '"' : "") + (on ? ' aria-pressed="true"' : "") + ' style="--i:' + i + '"><img src="img/' + f[0] + '.svg" alt=""><span>' + f[1] + "</span></button>"; }).join("");
   }
   // AI 댓글: 시트 F열 (젬: … / 클: …) → 말풍선에 두 친구가 한마디씩
   $("acAiBtn").querySelector(".bi").innerHTML = ICON_AI;
