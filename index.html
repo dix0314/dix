@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.26g";</script>
+<script>var APP_VERSION = "2026.12.26h";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -81,7 +81,7 @@
         });
         out.push(out[0]); return out.map(function (q) { return (q[0] > W / 2 ? "calc(100% - " + n2(W - q[0]) + "px)" : n2(q[0]) + "px") + " " + (q[1] > h / 2 ? "calc(100% - " + n2(h - q[1]) + "px)" : n2(q[1]) + "px"); }).join(", ");
       }
-      V[o[1] + "z"] = "polygon(" + path(0) + ")"; V[o[1] + "i"] = "polygon(" + path(.6) + ")"; V[o[1] + "r"] = "polygon(evenodd, " + path(0) + ", " + path(line2) + ")"; V[o[1] + "rp"] = "polygon(evenodd, " + path(0) + ", " + path(2.3) + ")"; if (o[1] === "--z") V["--zg"] = "polygon(evenodd, " + path(0) + ", " + path(3) + ")"; if (o[1] === "--dz") V["--dzg"] = "polygon(evenodd, " + path(0) + ", " + path(3) + ")";   // --zg · --dzg = 이너 스트로크 (사진 안쪽의 반투명한 흰 띠): 티켓 사진 · 공지 창 사진 모두 3px (포트폴리오 사이트와 같음)
+      V[o[1] + "z"] = "polygon(" + path(0) + ")"; V[o[1] + "i"] = "polygon(" + path(.6) + ")"; V[o[1] + "r"] = "polygon(evenodd, " + path(0) + ", " + path(line2) + ")"; V[o[1] + "rp"] = "polygon(evenodd, " + path(0) + ", " + path(2.3) + ")"; if (o[1] === "--z") V["--zg"] = "polygon(evenodd, " + path(0) + ", " + path(3) + ")"; if (o[1] === "--dz") V["--dzg"] = "polygon(evenodd, " + path(0) + ", " + path(4) + ")";   // --zg · --dzg = 이너 스트로크 (사진 안쪽의 반투명한 흰 띠): 티켓 사진 3px · 공지 창 사진 4px
         // --zrp = PC 용 조금 두꺼운 획   // --zr = 사진 위에 얹는 분홍 획 (고리 모양)
     });
     for (var k in V) document.documentElement.style.setProperty(k, V[k]);
@@ -845,8 +845,8 @@
   .sheet.dv::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--panel2); box-shadow: inset 2px 0 0 var(--panelEdge), inset -2px 0 0 var(--panelEdge); pointer-events: none; }   /* 창 아래 틈이 생겨도 창 색으로 메움 */
   .dv-ph { position: relative; margin: 10px 0 0;   /* 창 왼쪽 테두리 2px 만큼 위도 줄임 → 위 · 왼쪽 여백이 같아 보임 */ -webkit-clip-path: var(--dzz); clip-path: var(--dzz); overflow: hidden; background: var(--deep); container-type: inline-size; }
   .dv-pw { position: relative; margin: 10px 0 0; } .dv-pw > .dv-ph { margin: 0; }
-  .dv-pw .phs { position: absolute; inset: -1px; pointer-events: none; filter: blur(3.5px); } .dv-pw .phs::before { content: ''; position: absolute; inset: 0; background: rgba(24, 5, 22, .8); -webkit-clip-path: var(--dzz); clip-path: var(--dzz); }   /* 사진 둘레를 고르게 감싸는 그림자: 안쪽(::before)을 사진과 같은 팔각형으로 자른 뒤 바깥(.phs)에서 흐리게 → 깎인 모서리도 그대로 따라감 (한 칸에 같이 쓰면 흐린 부분이 잘림) */
-  .dv-ph:not(.sk)::before { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: rgba(255, 255, 255, .24); -webkit-clip-path: var(--dzg); clip-path: var(--dzg); }   /* 획 대신 이너 스트로크 (티켓 사진과 같은 느낌) */
+  .dv-pw .phs { position: absolute; inset: -1px; pointer-events: none; filter: blur(3.5px); } .dv-pw .phs::before { content: ''; position: absolute; inset: 0; background: rgba(24, 5, 22, .5); -webkit-clip-path: var(--dzz); clip-path: var(--dzz); }   /* 사진 둘레를 고르게 감싸는 그림자: 안쪽(::before)을 사진과 같은 팔각형으로 자른 뒤 바깥(.phs)에서 흐리게 → 깎인 모서리도 그대로 따라감 (한 칸에 같이 쓰면 흐린 부분이 잘림) */
+  .dv-ph:not(.sk)::before { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: rgba(255, 255, 255, .3); -webkit-clip-path: var(--dzg); clip-path: var(--dzg); }   /* 획 대신 이너 스트로크 (티켓 사진과 같은 느낌) */
   .dv-ph:not(.ld):not(.none) { box-sizing: border-box; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; }   /* 상자는 늘 16:9 · 사진은 비율 그대로 안에 쏙 */
   .dv-ph img { position: relative; display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
   .dv-ph .bk { position: absolute; inset: -12%; background: center / cover no-repeat; filter: blur(14px) brightness(.55) saturate(1.15); }   /* 남는 곳: 같은 사진을 흐리고 어둡게 */
