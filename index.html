@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.26c";</script>
+<script>var APP_VERSION = "2026.12.26d";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -845,7 +845,7 @@
   .sheet.dv::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--panel2); box-shadow: inset 2px 0 0 var(--panelEdge), inset -2px 0 0 var(--panelEdge); pointer-events: none; }   /* 창 아래 틈이 생겨도 창 색으로 메움 */
   .dv-ph { position: relative; margin: 10px 0 0;   /* 창 왼쪽 테두리 2px 만큼 위도 줄임 → 위 · 왼쪽 여백이 같아 보임 */ -webkit-clip-path: var(--dzz); clip-path: var(--dzz); overflow: hidden; background: var(--deep); container-type: inline-size; }
   .dv-pw { position: relative; margin: 10px 0 0; border-bottom: 5px solid transparent; } .dv-pw > .dv-ph { margin: 0; }
-  .dv-pw::before { content: ''; position: absolute; inset: 0; translate: 0 5px; pointer-events: none; background: var(--deep); -webkit-clip-path: var(--dzz); clip-path: var(--dzz); }   /* 사진 아래 두툼한 그림자 (버튼과 같은 느낌): 하얀 사진도 창에서 또렷하게 떠 보임 · 사진 칸은 모양대로 잘려서 바깥 상자(.dv-pw)에 그림 */
+  .dv-pw::before { content: ''; position: absolute; inset: 3px 2px -3px; translate: 0 4px; pointer-events: none; border-radius: 18px; background: rgba(24, 5, 22, .6); filter: blur(8px); }   /* 사진 뒤로 은은하게 번지는 그림자: 하얀 사진도 창에서 떠 보임 · 사진 칸은 모양대로 잘려서 바깥 상자(.dv-pw)에 그림 */
   .dv-ph:not(.sk)::before { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: rgba(255, 255, 255, .34); -webkit-clip-path: var(--dzg); clip-path: var(--dzg); }   /* 획 대신 이너 스트로크 (티켓 사진과 같은 느낌) */
   .dv-ph:not(.ld):not(.none) { box-sizing: border-box; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; }   /* 상자는 늘 16:9 · 사진은 비율 그대로 안에 쏙 */
   .dv-ph img { position: relative; display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
