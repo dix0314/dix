@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2026.12.25e";</script>
+<script>var APP_VERSION = "2026.12.26a";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -65,7 +65,7 @@
     (function () { var L = H - 2 * T.dash, n = Math.floor((L + 5) / 11), st = (L + 5) / n, pd = Math.round(st), hd = Math.round(st - 5), sp = (n - 1) * pd + hd;
       V["--tdt"] = (T.dash + Math.round((L - sp) / 2)) + "px"; V["--tdh"] = sp + "px"; V["--tdo"] = hd + "px"; V["--tdp"] = pd + "px"; })();
     // 사진 모양: 네 모서리가 티켓처럼 깎이고 둥근 사각형 · 획은 모든 변을 안쪽으로 똑같이 line2 만큼 들여서 만듦 → 어디서나 같은 두께 · 모서리도 티켓(round)처럼 둥글림
-    [[9, "--z"], [4, "--c4"], [10, "--ab", 2], [16, "--dz"], [16.9, "--dzq"], [12.9, "--c12q"], [5, "--c5"], [6, "--c6"], [7, "--c7"], [10, "--c10"], [12, "--c12"], [9.7, "--zo"], [10.2, "--zp"], [18, "--c18", 1], [16.2, "--c16", 1]].forEach(function (o) {                      // [깎인 크기, 이름] · --z 티켓 사진 · --dz 공지 창 큰 사진 · --c7 · --c10 · --c12 작은 칸 · 알림 · 버튼 (끝 글자 z = 채움 · r / rp = 얇은 / 두꺼운 획)
+    [[9, "--z"], [4, "--c4"], [10, "--ab", 2], [16, "--dz"], [16.9, "--dzq"], [12.9, "--c12q"], [5, "--c5"], [6, "--c6"], [7, "--c7"], [10, "--c10"], [12, "--c12"], [18, "--c18", 1], [16.2, "--c16", 1]].forEach(function (o) {                      // [깎인 크기, 이름] · --z 티켓 사진 · --dz 공지 창 큰 사진 · --c7 · --c10 · --c12 작은 칸 · 알림 · 버튼 (끝 글자 z = 채움 · r / rp = 얇은 / 두꺼운 획)
       var h = 1000, W = 1000, line2 = 1.5, c = o[0], r = T.round * c / T.cut;   // 네 모서리 모두 같은 모양 (위 · 오른쪽 끝에서 잰 값은 100% 기준) → 높이가 바뀌어도 그대로   // c 깎인 크기 · r 둥글기
       var P = [[c, 0, r], [W - c, 0, r], [W, c, r], [W, h - c, r], [W - c, h, r], [c, h, r], [0, h - c, r], [0, c, r]];   // [x, y, 둥글기] 시계 방향 (x 가 500 보다 크면 오른쪽 끝에서 잰 값)
       if (o[2] === 1) P = [[c, 0, r], [W - c, 0, r], [W, c, r], [W, h, 0], [0, h, 0], [0, c, r]];   // 1 = 위쪽 두 모서리만 (아래에서 올라오는 창)
@@ -81,7 +81,8 @@
         });
         out.push(out[0]); return out.map(function (q) { return (q[0] > W / 2 ? "calc(100% - " + n2(W - q[0]) + "px)" : n2(q[0]) + "px") + " " + (q[1] > h / 2 ? "calc(100% - " + n2(h - q[1]) + "px)" : n2(q[1]) + "px"); }).join(", ");
       }
-      V[o[1] + "z"] = "polygon(" + path(0) + ")"; V[o[1] + "i"] = "polygon(" + path(.6) + ")"; V[o[1] + "r"] = "polygon(evenodd, " + path(0) + ", " + path(line2) + ")"; V[o[1] + "rp"] = "polygon(evenodd, " + path(0) + ", " + path(2.3) + ")";   // --zrp = PC 용 조금 두꺼운 획   // --zr = 사진 위에 얹는 분홍 획 (고리 모양)
+      V[o[1] + "z"] = "polygon(" + path(0) + ")"; V[o[1] + "i"] = "polygon(" + path(.6) + ")"; V[o[1] + "r"] = "polygon(evenodd, " + path(0) + ", " + path(line2) + ")"; V[o[1] + "rp"] = "polygon(evenodd, " + path(0) + ", " + path(2.3) + ")"; if (o[1] === "--z") V["--zg"] = "polygon(evenodd, " + path(0) + ", " + path(3) + ")"; if (o[1] === "--dz") V["--dzg"] = "polygon(evenodd, " + path(2) + ", " + path(6) + ")";   // --zg · --dzg = 이너 스트로크 (사진 안쪽의 반투명한 흰 띠): 티켓 사진 3px · 공지 창 사진은 획(2px) 안쪽으로 4px
+        // --zrp = PC 용 조금 두꺼운 획   // --zr = 사진 위에 얹는 분홍 획 (고리 모양)
     });
     for (var k in V) document.documentElement.style.setProperty(k, V[k]);
   })(TICKET);
@@ -396,15 +397,14 @@
   .tk .tack .hd { fill: var(--pin1, #ff6fae); transition: fill .4s; }   /* 핀 머리 = 티켓 색 */
   .tk .tack .hl { stroke: var(--pin2, #e2468a); transition: stroke .4s; }
   /* 원본 사진: 티켓처럼 네 모서리를 깎은 칸 (모양은 맨 위 TICKET 에서 계산)
-     · 선 = 티켓 색을 어둡게(--acc) → 배경 · 티켓 테두리와 겹쳐 보이지 않음 · 사진 둘레 어두운 그늘은 WebGL 이 그림
+     · 획 없이 사진 안쪽에 이너 스트로크(반투명한 흰 띠) · 사진 둘레 어두운 그늘은 WebGL 이 그림
      · 액자: 폰 = 왼쪽에 정사각형 (아주 좁은 폰은 정사각형 그대로 조금 작게) · 넓은 티켓(PC · 태블릿) = 사진 비율대로 늘려서 자르지 않고 통째로
      · 사진은 잘리지 않고 통째로 가운데에 · 못 채운 곳은 어두운 티켓색 바탕 + 밝은 빗금 */
   .tk .main { --hi: calc(var(--tk-h) - 2 * var(--tk-in)); --room: calc(100cqw - var(--tk-stub) - var(--tk-inl)); --sq: min(var(--hi), max(72px, var(--room) - 119px));   /* --sq 정사각형 한 변 · --pw 사진 칸 폭 · --ph 높이 */
     --pw: var(--sq); --ph: var(--sq); --tx: 18px; }
   .tk .main.hp { --tx: calc(var(--tk-inl) + var(--pw) + 7px); }           /* 글자가 시작하는 자리: 사진 오른쪽 · 사진 없는 공지는 왼쪽 끝부터 */
   .tk .ph { position: absolute; z-index: 1; left: var(--tk-inl); top: calc((var(--tk-h) - var(--ph)) / 2); height: var(--ph); width: var(--pw); }
-  .tk .ph::after { content: ''; position: absolute; z-index: 2; inset: -1.2px; background: rgba(255, 255, 255, .55); background: color-mix(in srgb, var(--edge, #ffd0e6) 55%, rgba(255, 255, 255, .75)); -webkit-clip-path: var(--zor); clip-path: var(--zor); pointer-events: none; }
-  html.pc .tk .ph::after { inset: -2px; -webkit-clip-path: var(--zprp); clip-path: var(--zprp); }   /* PC: 사진 획 살짝 두껍게 · 획은 사진 바깥에 두름 (사진을 가리지 않게) · 0.3px 만 겹쳐서 가장자리 계단 현상을 숨김 */
+  .tk .ph::after { content: ''; position: absolute; z-index: 2; inset: 0; background: rgba(255, 255, 255, .34); -webkit-clip-path: var(--zg); clip-path: var(--zg); pointer-events: none; }   /* 획 대신 이너 스트로크: 사진 안쪽 가장자리에 비치는 흰 띠 */
   .tk .ph .pi { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .14) 0 2px, transparent 2px 7px), linear-gradient(rgba(10, 0, 8, .45), rgba(10, 0, 8, .45)), var(--acc, #6f3a68);
     -webkit-clip-path: var(--zz); clip-path: var(--zz); }
@@ -845,6 +845,7 @@
   .sheet.dv::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--panel2); box-shadow: inset 2px 0 0 var(--panelEdge), inset -2px 0 0 var(--panelEdge); pointer-events: none; }   /* 창 아래 틈이 생겨도 창 색으로 메움 */
   .dv-ph { position: relative; margin: 10px 0 0;   /* 창 왼쪽 테두리 2px 만큼 위도 줄임 → 위 · 왼쪽 여백이 같아 보임 */ -webkit-clip-path: var(--dzz); clip-path: var(--dzz); overflow: hidden; background: var(--deep); container-type: inline-size; }
   .dv-ph::after { content: ''; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: var(--edge, var(--panelEdge)); -webkit-clip-path: var(--dzrp); clip-path: var(--dzrp); }   /* 티켓 사진과 같은 깎인 모서리 + 티켓 색 획 */
+  .dv-ph:not(.sk)::before { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: rgba(255, 255, 255, .34); -webkit-clip-path: var(--dzg); clip-path: var(--dzg); }   /* 획 바로 안쪽의 이너 스트로크 (티켓 사진과 같은 느낌) */
   .dv-ph:not(.ld):not(.none) { box-sizing: border-box; padding: 2px; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; }   /* 상자는 늘 16:9 · 사진은 비율 그대로 안에 쏙 */
   .dv-ph img { position: relative; display: block; width: auto; max-width: 100%; height: auto; max-height: 56.25cqw; margin: 0 auto; }
   .dv-ph .bk { position: absolute; inset: -12%; background: center / cover no-repeat; filter: blur(14px) brightness(.55) saturate(1.15); }   /* 남는 곳: 같은 사진을 흐리고 어둡게 */
@@ -4123,7 +4124,7 @@ window.DixHolo = (function () {
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = ["26. 12. 24", "[티켓] 디자인과 질감을 유리로 변경", "[티켓] 뜯을 때의 효과도 함께 변경", "[티켓] 속 유령 캐릭터 추가", "[티켓] 이미지 배치 개선", "[공지 내부] UI 배치 개선", "[AI 댓글] UI 개선 및 애니메이션 추가", "[사이트] 라운딩 디자인 대폭 개선"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
+  var UPD_NOTE = ["26. 12. 26", "[이미지] 이너 스트로크 효과 추가"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
   var VER_KEY = "notice_ver", bg = document.getElementById("updbg"), mode = "", told = false;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
