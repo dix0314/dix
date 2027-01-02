@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://dix0314.github.io/dix/">
 <meta property="og:image" content="https://dix0314.github.io/dix/icon-512.png">
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) -->
-<script>var APP_VERSION = "2027.01.01a";</script>
+<script>var APP_VERSION = "2027.01.03a";</script>
 <script>
   // ---------- 첫 화면 준비 (그리기 전에): 처음 여는 사람은 뼈대(스켈레톤) ----------
   //  · 저장된 공지 목록이 없으면(처음 열었거나 기록을 지움) html.skel → 티켓 2장 · SNS 버튼이 회색 뼈대로 반짝이다가 불러오면 진짜로 바뀜
@@ -3023,14 +3023,13 @@ window.DixHolo = (function () {
     var l = $("acAi").querySelector(".ail"), w = l.parentNode, chk = function () { w.classList.toggle("more", l.scrollTop + l.clientHeight < scH(l) - 6); sbarUpd(l); };
     l.addEventListener("scroll", chk, { passive: true }); requestAnimationFrame(chk); sbarWatch(l, chk);   // 아래에 더 있으면 흐림 + 오른쪽 막대
   }
-  // 댓글은 열자마자 다 보이고, 화면에 보이는 캐릭터가 차례로 딱 3번씩(0.36초 × 3) 통통거리고 바로 다음 캐릭터로
+  // 댓글은 열자마자 다 보이고, 스크롤에 가려진 캐릭터까지 전체가 위에서부터 차례로 딱 3번씩(0.36초 × 3) 통통거리고 바로 다음 캐릭터로
   var talkT = 0;
   function aiTalk() {
-    clearTimeout(talkT); var i = 0, rows = $("acAi").querySelectorAll(".aic"), n = rows.length, l = $("acAi").querySelector(".ail"); if (!n) return;
+    clearTimeout(talkT); var i = 0, rows = $("acAi").querySelectorAll(".aic"), n = rows.length; if (!n) return;
     (function next() {
       if ($("acAi").hidden || !rows[0].isConnected) return;
-      var r = rows[i % n], b = l.getBoundingClientRect(), q;
-      for (q = 0; q < n; q++) { var x = r.getBoundingClientRect(); if (x.top + 20 > b.top && x.top + 30 < b.bottom) break; i++; r = rows[i % n]; }   // 가려진 줄은 건너뜀
+      var r = rows[i % n];
       Array.prototype.forEach.call(rows, function (e) { e.classList.remove("say"); }); void r.offsetWidth; r.classList.add("say"); i++;
       talkT = setTimeout(next, 1150);
     })();
@@ -4255,7 +4254,7 @@ window.DixHolo = (function () {
 //  · ★ 앱을 고칠 때마다: 맨 위 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 // =============================================================
 (function () {
-  var UPD_NOTE = ["27. 01. 01", "[디자인] 디자인 락다운 현상 개선", "[디자인] 그래픽 자동 복구 시스템 적용"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
+  var UPD_NOTE = ["27. 01. 03", "[디자인] AI 댓글 애니메이션 전체 재생 적용"];   // 패치 팝업에 나오는 글: [날짜, 한 줄씩 …]
   var VER_KEY = "notice_ver", bg = document.getElementById("updbg"), mode = "", told = false;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
